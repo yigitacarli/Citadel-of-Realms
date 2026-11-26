@@ -83,6 +83,13 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 30
 text = "Yükseltmeler"
 
+[node name="DevBoostButton" type="Button" parent="CenterBox/Card/VBox"]
+custom_minimum_size = Vector2(440, 62)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+text = "Test: +50.000 Altın & +200 Elmas"
+
 [node name="ResetButton" type="Button" parent="CenterBox/Card/VBox"]
 custom_minimum_size = Vector2(240, 54)
 layout_mode = 2

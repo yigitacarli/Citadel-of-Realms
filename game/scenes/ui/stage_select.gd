@@ -14,6 +14,7 @@ var _max_page: int = 49
 @onready var _prev_btn: Button = $Margin/VBox/RealmNav/PrevRealm
 @onready var _realm_label: Label = $Margin/VBox/RealmNav/RealmLabel
 @onready var _next_btn: Button = $Margin/VBox/RealmNav/NextRealm
+@onready var _jump500_btn: Button = $Margin/VBox/RealmNav/Jump500
 @onready var _grid: GridContainer = $Margin/VBox/Center/StageGrid
 
 
@@ -22,8 +23,12 @@ func _ready() -> void:
 	_upgrade_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(UPGRADE_SCENE))
 	_prev_btn.pressed.connect(_change_page.bind(-1))
 	_next_btn.pressed.connect(_change_page.bind(1))
+	_jump500_btn.pressed.connect(func() -> void:
+		_realm_page = _max_page
+		_populate_stages()
+	)
 	_max_page = maxi(0, (DataDB.get_stage_count() - 1) / 10)
-	_realm_page = clampi((GameState.highest_unlocked_stage - 1) / 10, 0, _max_page)
+	_realm_page = 0
 	_currency_label.text = "Altın: %d  •  Elmas: %d" % [GameState.gold, GameState.gems]
 	_populate_stages()
 

@@ -6,7 +6,7 @@ signal progress_changed
 
 var gold: int = 0
 var gems: int = 0
-var highest_unlocked_stage: int = 1
+var highest_unlocked_stage: int = 500 # DEV: all stages unlocked for playtesting
 var current_stage: int = 1
 var stage_stars: Dictionary = {}
 var upgrade_levels: Dictionary = {}
@@ -147,7 +147,7 @@ func to_save_dict() -> Dictionary:
 func load_from_dict(data: Dictionary) -> void:
 	gold = maxi(0, int(data.get("gold", 0)))
 	gems = maxi(0, int(data.get("gems", 0)))
-	highest_unlocked_stage = maxi(1, int(data.get("highest_unlocked_stage", 1)))
+	highest_unlocked_stage = maxi(500, int(data.get("highest_unlocked_stage", 500))) # DEV: keep all 500 unlocked
 	current_stage = maxi(1, int(data.get("current_stage", 1)))
 	var raw_stars: Variant = data.get("stage_stars", {})
 	stage_stars = (raw_stars as Dictionary).duplicate(true) if raw_stars is Dictionary else {}
