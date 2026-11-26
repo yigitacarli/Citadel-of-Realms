@@ -3,7 +3,7 @@ extends Node2D
 
 const ARROW_SCENE: PackedScene = preload("res://scenes/projectiles/arrow.tscn")
 const MIN_AIM_ANGLE_DEG: float = -65.0
-const MAX_AIM_ANGLE_DEG: float = 72.0
+const MAX_AIM_ANGLE_DEG: float = 65.0
 const MULTISHOT_SPREAD_DEG: float = 3.0
 
 @export var fire_interval: float = 0.26
@@ -16,6 +16,7 @@ var projectiles_container: Node2D = null
 var firing_enabled: bool = true
 
 var _is_holding: bool = false
+var _pending_tap_shot: bool = false
 var _active_touch_index: int = -1
 var _target_angle: float = 0.0
 var _current_angle: float = 0.0
@@ -29,6 +30,7 @@ var _recoil: float = 0.0
 func _unhandled_input(event: InputEvent) -> void:
 	if not firing_enabled:
 		_is_holding = false
+		_pending_tap_shot = false
 		_active_touch_index = -1
 		return
 
@@ -36,6 +38,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
 		if touch.pressed:
 			_is_holding = true
+			_pending_tap_shot = true
 			_active_touch_index = touch.index
 			_update_aim_from_screen_pos(touch.position)
 		elif touch.index == _active_touch_index:
@@ -50,6 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_is_holding = mb.pressed
 			if mb.pressed:
+				_pending_tap_shot = true
 				_update_aim_from_screen_pos(mb.position)
 	elif event is InputEventMouseMotion:
 		if _is_holding:
@@ -62,33 +66,40 @@ func _process(delta: float) -> void:
 		_cooldown = maxf(0.0, _cooldown - delta)
 
 	if _recoil > 0.0:
-		_recoil = maxf(0.0, _recoil - 65.0 * delta)
+		_recoil = maxf(0.0, _recoil - 75.0 * delta)
 		_bow_pivot.position.x = -_recoil
 
-	if not firing_enabled or not _is_holding:
+	if not firing_enabled:
 		return
 
-	var snap_t: float = minf(1.0, delta / 0.05)
+	if not _is_holding and not _pending_tap_shot:
+		return
+
+	var snap_t: float = minf(1.0, delta / 0.035)
 	_current_angle = lerp_angle(_current_angle, _target_angle, snap_t)
 	_bow_pivot.rotation = _current_angle
 
-	if absf(angle_difference(_current_angle, _target_angle)) < deg_to_rad(6.0) and _cooldown <= 0.0:
+	if absf(angle_difference(_current_angle, _target_angle)) < deg_to_rad(8.0) and _cooldown <= 0.0:
+		_current_angle = _target_angle
+		_bow_pivot.rotation = _current_angle
 		_fire_volley()
 		_cooldown = fire_interval
+		_pending_tap_shot = false
 
 
 func set_firing_enabled(enabled: bool) -> void:
 	firing_enabled = enabled
 	if not enabled:
 		_is_holding = false
+		_pending_tap_shot = false
 		_active_touch_index = -1
 
 
 func _update_aim_from_screen_pos(screen_pos: Vector2) -> void:
 	var world_pos: Vector2 = get_canvas_transform().affine_inverse() * screen_pos
 	var dir: Vector2 = world_pos - _bow_pivot.global_position
-	if dir.x < 12.0:
-		dir.x = 12.0
+	if dir.x < 16.0:
+		dir.x = 16.0
 	var raw_angle: float = dir.angle()
 	_target_angle = clampf(raw_angle, deg_to_rad(MIN_AIM_ANGLE_DEG), deg_to_rad(MAX_AIM_ANGLE_DEG))
 

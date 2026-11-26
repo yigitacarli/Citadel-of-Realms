@@ -5,31 +5,36 @@
 [node name="Archer" type="Node2D"]
 script = ExtResource("1_archer")
 
-[node name="Body" type="ColorRect" parent="."]
-offset_left = -18.0
-offset_top = -36.0
-offset_right = 18.0
-offset_bottom = 26.0
-color = Color(0.24, 0.52, 0.85, 1)
+[node name="TurretMount" type="Polygon2D" parent="."]
+color = Color(0.34, 0.25, 0.16, 1)
+polygon = PackedVector2Array(-24, -22, 16, -22, 24, -10, 24, 10, 16, 22, -24, 22)
 
-[node name="Head" type="ColorRect" parent="."]
-offset_left = -13.0
-offset_top = -60.0
-offset_right = 13.0
-offset_bottom = -36.0
-color = Color(0.95, 0.8, 0.65, 1)
+[node name="MountRing" type="Polygon2D" parent="."]
+color = Color(0.55, 0.52, 0.48, 1)
+polygon = PackedVector2Array(-10, -14, 10, -14, 14, 0, 10, 14, -10, 14, -14, 0)
 
 [node name="BowPivot" type="Node2D" parent="."]
-position = Vector2(8, -12)
+
+[node name="Stock" type="Polygon2D" parent="BowPivot"]
+color = Color(0.58, 0.36, 0.17, 1)
+polygon = PackedVector2Array(-26, -7, 36, -5, 42, 0, 36, 5, -26, 7)
+
+[node name="MetalRail" type="Polygon2D" parent="BowPivot"]
+color = Color(0.75, 0.78, 0.82, 1)
+polygon = PackedVector2Array(-8, -3, 38, -2, 38, 2, -8, 3)
 
 [node name="BowLimb" type="Polygon2D" parent="BowPivot"]
-color = Color(0.68, 0.44, 0.2, 1)
-polygon = PackedVector2Array(8, -32, 22, -16, 26, 0, 22, 16, 8, 32, 4, 28, 16, 14, 19, 0, 16, -14, 4, -28)
+color = Color(0.78, 0.58, 0.24, 1)
+polygon = PackedVector2Array(12, -48, 28, -34, 34, -8, 34, 8, 28, 34, 12, 48, 6, 43, 20, 28, 24, 6, 24, -6, 20, -28, 6, -43)
 
 [node name="BowString" type="Line2D" parent="BowPivot"]
-points = PackedVector2Array(6, -30, 2, 0, 6, 30)
-width = 2.0
-default_color = Color(0.92, 0.92, 0.92, 0.85)
+points = PackedVector2Array(10, -44, -6, 0, 10, 44)
+width = 3.0
+default_color = Color(0.95, 0.94, 0.88, 0.9)
+
+[node name="LoadedBolt" type="Polygon2D" parent="BowPivot"]
+color = Color(0.94, 0.96, 1, 1)
+polygon = PackedVector2Array(-4, -2, 36, -2, 46, 0, 36, 2, -4, 2)
 
 [node name="Muzzle" type="Marker2D" parent="BowPivot"]
-position = Vector2(30, 0)
+position = Vector2(46, 0)

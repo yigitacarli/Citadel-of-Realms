@@ -23,6 +23,7 @@ offset_left = -26.0
 offset_top = -6.0
 offset_right = 26.0
 offset_bottom = 4.0
+mouse_filter = 2
 color = Color(0, 0, 0, 0.3)
 
 [node name="Body" type="ColorRect" parent="Visual"]
@@ -30,6 +31,7 @@ offset_left = -26.0
 offset_top = -72.0
 offset_right = 26.0
 offset_bottom = 0.0
+mouse_filter = 2
 color = Color(0.76, 0.24, 0.22, 1)
 
 [node name="Eye" type="ColorRect" parent="Visual/Body"]
@@ -38,6 +40,7 @@ offset_left = 6.0
 offset_top = 14.0
 offset_right = 18.0
 offset_bottom = 24.0
+mouse_filter = 2
 color = Color(1, 0.92, 0.35, 1)
 
 [node name="HpBar" type="ProgressBar" parent="."]

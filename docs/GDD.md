@@ -20,7 +20,7 @@ Battle (1 stage, 3–8 waves) → Loot (gold, gems) → Upgrade screen → Next 
 ```
 
 ## 4. Battle
-- **View:** landscape, side view. Castle wall on the **left** (anchored near the left edge, ~x 180–260), archer on top. Enemies spawn off-screen right, walk left across a multi-lane Y-band (`y` 560–940 with Y-sorting), stop at the wall and attack it.
+- **View:** landscape, side view. Castle wall on the **left** (anchored near the left edge, ~x 180–260), with a mounted **automatic crossbow / ballista (arbalet)** centered on the wall (no human character on the tower, like Defender II/III). Enemies spawn off-screen right, walk left across a multi-lane Y-band (`y` 560–940 with Y-sorting), stop at the wall and attack it.
 - **Aim & Fire:** touch/hold anywhere on the battlefield to rotate the bow toward the pointer and **auto-fire straight-line arrows** (no gravity) on cooldown; drag to track targets; release to stop firing. Aiming listens via `_unhandled_input` so UI buttons never trigger stray shots.
 - **Hit Feel:** arrows apply a brief micro-slow on hit; enemy HP bars stay hidden until damaged (~1 s visibility); wall HP and mana bars smoothly interpolate; wall hits trigger brief flash + tiered screen shake.
 - **Wall HP:** reaches 0 → defeat. Survive all waves → victory with 1–3 stars (by remaining wall HP: ≥80% = 3★, ≥40% = 2★, >0% = 1★).
