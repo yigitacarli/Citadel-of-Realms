@@ -142,7 +142,7 @@ func _cast_skill(skill_id: String) -> void:
 			if e.position.distance_to(impact_pos) <= radius:
 				e.take_hit(dmg, 12.0, "wind")
 				e.apply_stun(stun_dur)
-		_spawn_skill_flash(impact_pos, radius, Color(0.45, 0.82, 1.0, 0.65))
+		VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
 		trigger_shake(10.0)
 	elif skill_id == "fire_rain":
 		var burn_dps: int = int(params.get("burn_dps", 8))
@@ -151,7 +151,7 @@ func _cast_skill(skill_id: String) -> void:
 			if e.position.distance_to(impact_pos) <= radius:
 				e.take_hit(dmg, 6.0, "fire")
 				e.apply_burn(burn_dps, burn_dur)
-		_spawn_skill_flash(impact_pos, radius, Color(1.0, 0.42, 0.16, 0.55))
+		VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
 		trigger_shake(12.0)
 
 	_update_mana_text()
@@ -252,7 +252,13 @@ func _on_wave_started(wave_index: int, total_waves: int) -> void:
 func _on_enemy_spawned(enemy: EnemyBase) -> void:
 	enemy.attacked_wall.connect(castle.take_damage)
 	enemy.fired_projectile.connect(_on_enemy_fired_projectile)
+	enemy.damaged.connect(_on_enemy_damaged)
 	enemy.died.connect(_on_enemy_died)
+
+
+func _on_enemy_damaged(world_pos: Vector2, amount: int, is_crit: bool) -> void:
+	VfxHelper.spawn_damage_number(projectiles, world_pos, amount, is_crit)
+	VfxHelper.spawn_hit_sparks(projectiles, world_pos + Vector2(0.0, 26.0))
 
 
 func _on_enemy_fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool) -> void:
