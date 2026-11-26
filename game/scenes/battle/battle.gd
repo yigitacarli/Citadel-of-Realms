@@ -9,6 +9,7 @@ var _shake_decay: float = 28.0
 var _is_battle_over: bool = false
 
 @onready var castle: Castle = $Castle
+@onready var archer: Archer = $Archer
 @onready var entities: Node2D = $Entities
 @onready var projectiles: Node2D = $Projectiles
 @onready var camera: Camera2D = $Camera2D
@@ -20,6 +21,7 @@ var _is_battle_over: bool = false
 func _ready() -> void:
 	castle.damaged.connect(_on_castle_damaged)
 	castle.destroyed.connect(_on_castle_destroyed)
+	archer.projectiles_container = projectiles
 	_display_hp = float(castle.max_hp)
 	hp_bar.max_value = float(castle.max_hp)
 	hp_bar.value = _display_hp
@@ -62,5 +64,6 @@ func _on_castle_damaged(_current_hp: int, _max_hp: int, is_heavy: bool) -> void:
 
 func _on_castle_destroyed() -> void:
 	_is_battle_over = true
+	archer.set_firing_enabled(false)
 	_update_hp_text()
 	set_wave_text("Kale Yıkıldı!")

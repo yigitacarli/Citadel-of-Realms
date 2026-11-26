@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
 [ext_resource type="PackedScene" path="res://scenes/battle/castle.tscn" id="2_castle"]
+[ext_resource type="PackedScene" path="res://scenes/battle/archer.tscn" id="3_archer"]
 
 [node name="Battle" type="Node2D"]
 script = ExtResource("1_battle")
@@ -48,6 +49,9 @@ offset_bottom = 1180.0
 color = Color(0.15, 0.14, 0.13, 1)
 
 [node name="Castle" parent="." instance=ExtResource("2_castle")]
+
+[node name="Archer" parent="." instance=ExtResource("3_archer")]
+position = Vector2(205, 315)
 
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
