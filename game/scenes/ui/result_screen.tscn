@@ -30,7 +30,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="CenterBox"]
-custom_minimum_size = Vector2(560, 400)
+custom_minimum_size = Vector2(680, 440)
 layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="CenterBox/Panel"]
@@ -56,9 +56,25 @@ theme_override_font_sizes/font_size = 28
 text = "Öldürülen Düşman: 0\nKazanılan Altın: 0"
 horizontal_alignment = 1
 
-[node name="RestartButton" type="Button" parent="CenterBox/Panel/VBox"]
-custom_minimum_size = Vector2(320, 84)
+[node name="Buttons" type="HBoxContainer" parent="CenterBox/Panel/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 30
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="NextButton" type="Button" parent="CenterBox/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(210, 78)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Sonraki Bölüm"
+
+[node name="RestartButton" type="Button" parent="CenterBox/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(190, 78)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
 text = "Tekrar Oyna"
+
+[node name="MenuButton" type="Button" parent="CenterBox/Panel/VBox/Buttons"]
+custom_minimum_size = Vector2(180, 78)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Bölümler"

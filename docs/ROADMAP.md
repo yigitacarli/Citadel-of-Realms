@@ -18,7 +18,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 
 ## Phase 2: Core loop
 - [x] **T2.1** `GameState` + `SaveManager` (gold, stage progress, upgrade levels).
-- [ ] **T2.2** Main menu → stage select (10 stages, locked/unlocked, stars).
+- [x] **T2.2** Main menu → stage select (10 stages, locked/unlocked, stars).
 - [ ] **T2.3** Upgrade screen driven by `data/upgrades.json` (bow damage, fire rate, wall HP, mana).
 - [ ] **T2.4** Mana bar + 2 skills (e.g. Lightning Strike, Fire Rain) with cooldowns.
 - [ ] **T2.5** `scripts/combat.gd` with element system + GUT unit tests.

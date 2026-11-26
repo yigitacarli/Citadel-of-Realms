@@ -40,6 +40,8 @@ func _ready() -> void:
 	wave_spawner.enemy_spawned.connect(_on_enemy_spawned)
 	wave_spawner.all_waves_cleared.connect(_on_all_waves_cleared)
 	result_screen.restart_requested.connect(_on_restart_requested)
+	result_screen.next_stage_requested.connect(_on_next_stage_requested)
+	result_screen.stage_select_requested.connect(_on_stage_select_requested)
 	_display_hp = float(castle.max_hp)
 	hp_bar.max_value = float(castle.max_hp)
 	hp_bar.value = _display_hp
@@ -139,8 +141,19 @@ func _on_all_waves_cleared() -> void:
 	SaveManager.save_game()
 	_update_gold_text()
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
-	result_screen.show_result(true, stars, _kills, _gold_earned)
+	var has_next: bool = _stage_id < DataDB.get_stage_count()
+	result_screen.show_result(true, stars, _kills, _gold_earned, has_next)
 
 
 func _on_restart_requested() -> void:
 	get_tree().reload_current_scene()
+
+
+func _on_next_stage_requested() -> void:
+	GameState.current_stage = mini(_stage_id + 1, DataDB.get_stage_count())
+	SaveManager.save_game()
+	get_tree().reload_current_scene()
+
+
+func _on_stage_select_requested() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/stage_select.tscn")
