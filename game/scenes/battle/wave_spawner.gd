@@ -18,6 +18,8 @@ var wall_front_x: float = 260.0
 
 var _waves: Array = []
 var _boss_id: String = ""
+var _hp_mult: float = 1.0
+var _atk_mult: float = 1.0
 var _current_wave: int = -1
 var _spawn_queue: Array[Dictionary] = []
 var _wave_clock: float = 0.0
@@ -34,6 +36,8 @@ func start_stage(stage_id: int) -> void:
 	_waves = stage.get("waves", [])
 	var raw_boss: Variant = stage.get("boss", null)
 	_boss_id = str(raw_boss) if raw_boss != null else ""
+	_hp_mult = float(stage.get("hp_mult", 1.0))
+	_atk_mult = float(stage.get("atk_mult", 1.0))
 	_current_wave = -1
 	_alive_count = 0
 	_spawn_queue.clear()
@@ -112,6 +116,8 @@ func _spawn_enemy(enemy_id: String, is_boss: bool = false) -> void:
 	var data: Dictionary = DataDB.get_enemy(enemy_id)
 	if data.is_empty():
 		return
+	data["hp"] = maxi(10, int(round(float(data.get("hp", 30)) * _hp_mult)))
+	data["atk"] = maxi(2, int(round(float(data.get("atk", 6)) * _atk_mult)))
 
 	var scene_path: String = str(data.get("scene", "res://scenes/enemies/enemy_base.tscn"))
 	var packed: PackedScene = _get_cached_scene(scene_path)

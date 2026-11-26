@@ -78,6 +78,32 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Yükseltmeler"
 
+[node name="RealmNav" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PrevRealm" type="Button" parent="Margin/VBox/RealmNav"]
+custom_minimum_size = Vector2(220, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "← Önceki Diyar"
+
+[node name="RealmLabel" type="Label" parent="Margin/VBox/RealmNav"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.42, 1)
+theme_override_font_sizes/font_size = 32
+text = "Karanlık Orman  •  Bölüm 1 – 10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextRealm" type="Button" parent="Margin/VBox/RealmNav"]
+custom_minimum_size = Vector2(220, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Sonraki Diyar →"
+
 [node name="Center" type="CenterContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3

@@ -41,12 +41,16 @@ Main Menu → Stage Select (1–500+) → Battle (Waves + Roguelite Card Picks +
 | **Büyü (Magic)** | Max Mana, Mana Regen, Spell Upgrades (Lightning Strike, Fire Rain, Frost Nova) |
 - **Dual Currencies:** **Gold** (every kill + stage clear, scales smoothly with stage number) for everyday stat levels (up to Lv 50–100+); **Gems** (stars, milestones, bosses) for major unlocks (Multishot, Turret Slots, Lava Moat, Spell Evolutions).
 
-## 6. Realms & Modes
-- **4 Dark-Fantasy Realms** (each with tactical identity, cycling across 500+ stages):
-  1. **Karanlık Orman** (Dark Forest): Balanced baseline, fast wolves & shamans.
-  2. **Kızıl Çöl** (Crimson Desert): Armored beetles & sandstorm surges.
-  3. **Donmuş Zirve** (Frozen Peak): Frost-resistant foes (Fire combos shine).
-  4. **Volkanik Yarık** (Volcanic Rift): Fire-resistant brutes (Frost + Lightning critical).
+## 6. Realms & Modes (8-Realm Multiverse — Data-Driven in `realms.json`)
+Defender III had 4 fantasy worlds; **Defender IV expands to 8 distinct realms** (plus Ascension cycles up to **500+ stages**), each defined in `game/data/realms.json`:
+1. **Karanlık Orman** (Bölüm 1–10): Dark Forest — balanced baseline, fast wolves, shamans & Forest Guardian boss.
+2. **Kızıl Çöl** (Bölüm 11–20): Crimson Desert — armored beetles, sandstorm surges & Desert Titan boss.
+3. **Donmuş Zirve** (Bölüm 21–30): Frozen Peak — frost-resistant foes where Fire combos shine.
+4. **Volkanik Yarık** (Bölüm 31–40): Volcanic Rift — fire-resistant lava brutes where Frost + Lightning are critical.
+5. **Gölge Mezarlığı** (Bölüm 41–50): Shadow Necropolis — phantoms, necromancers & Lich Lord boss.
+6. **Buhar & Çark Kenti** (Bölüm 51–60): Steampunk Citadel — clockwork spiders, airship bombers & Automaton boss.
+7. **Neon Siber Şehir** (Bölüm 61–70): Cyberpunk Megacity — hover-drones, cyber-assassins, shielded mechs & AI Core boss.
+8. **Kozmik Hiçlik** (Bölüm 71–80+): Cosmic Void — rift walkers, star-eyes & Void Emperor boss (then cycles into Ascension tiers up to 500+).
 - **Endless Mode:** Local high-score survival with overtime difficulty ramp after 3 minutes.
 
 ## 7. Platforms

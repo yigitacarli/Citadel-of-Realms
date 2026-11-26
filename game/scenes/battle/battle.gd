@@ -47,6 +47,11 @@ func _ready() -> void:
 	archer.arrow_damage = GameState.get_bow_damage()
 	archer.fire_interval = GameState.get_fire_interval()
 	archer.arrow_count = GameState.get_arrow_count()
+	archer.crit_chance = GameState.get_crit_chance()
+	archer.arrow_knockback = GameState.get_arrow_knockback()
+	var realm: Dictionary = DataDB.get_realm_for_stage(_stage_id)
+	var bg_node: Sprite2D = $Background/ForestBg
+	bg_node.modulate = Color(str(realm.get("tint", "#ffffff")))
 	_max_mana = GameState.get_max_mana()
 	_mana_regen = GameState.get_mana_regen()
 	_mana = _max_mana
@@ -218,7 +223,7 @@ func _commit_skill_at(impact_pos: Vector2) -> void:
 	_mana -= mana_cost
 	_skill_cooldowns[skill_id] = float(skill.get("cooldown", 8.0))
 	var params: Dictionary = skill.get("params", {})
-	var dmg: int = int(params.get("damage", 40))
+	var dmg: int = int(round(float(params.get("damage", 40)) * GameState.get_spell_power_mult()))
 	var radius: float = float(params.get("radius", 230.0))
 	var enemies: Array[EnemyBase] = _get_living_enemies()
 
@@ -373,7 +378,7 @@ func _on_boss_spawned(boss_name: String) -> void:
 
 func _on_enemy_died(_enemy: EnemyBase, gold: int) -> void:
 	_kills += 1
-	_gold_earned += gold
+	_gold_earned += maxi(1, int(round(float(gold) * GameState.get_bonus_gold_mult())))
 	_update_gold_text()
 
 

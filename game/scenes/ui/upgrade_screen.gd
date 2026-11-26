@@ -3,34 +3,50 @@ extends Control
 const STAGE_SELECT_SCENE := "res://scenes/ui/stage_select.tscn"
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 
+var _active_category: String = "bow"
+
 @onready var _back_btn: Button = $Margin/VBox/Header/BackButton
 @onready var _menu_btn: Button = $Margin/VBox/Header/MenuButton
 @onready var _currency_label: Label = $Margin/VBox/Header/CurrencyLabel
+@onready var _tab_bow: Button = $Margin/VBox/Tabs/TabBow
+@onready var _tab_wall: Button = $Margin/VBox/Tabs/TabWall
+@onready var _tab_magic: Button = $Margin/VBox/Tabs/TabMagic
 @onready var _list_box: VBoxContainer = $Margin/VBox/Scroll/ListBox
 
 
 func _ready() -> void:
 	_back_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(STAGE_SELECT_SCENE))
 	_menu_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_MENU_SCENE))
+	_tab_bow.pressed.connect(_select_tab.bind("bow"))
+	_tab_wall.pressed.connect(_select_tab.bind("wall"))
+	_tab_magic.pressed.connect(_select_tab.bind("magic"))
+	_rebuild_ui()
+
+
+func _select_tab(cat: String) -> void:
+	_active_category = cat
+	AudioManager.play_sfx("ui_click", -5.0, 0.05)
 	_rebuild_ui()
 
 
 func _rebuild_ui() -> void:
 	_currency_label.text = "Altın: %d   •   Elmas: %d" % [GameState.gold, GameState.gems]
+	_tab_bow.disabled = (_active_category == "bow")
+	_tab_wall.disabled = (_active_category == "wall")
+	_tab_magic.disabled = (_active_category == "magic")
+
 	for child in _list_box.get_children():
 		child.queue_free()
 
-	for upg in DataDB.get_all_upgrades():
+	for upg in DataDB.get_all_upgrades(_active_category):
 		_list_box.add_child(_create_upgrade_row(upg))
 
 
 func _create_upgrade_row(upg: Dictionary) -> PanelContainer:
 	var uid: String = str(upg["id"])
-	var max_lvl: int = int(upg.get("max_level", 5))
+	var max_lvl: int = int(upg.get("max_level", 10))
 	var cur_lvl: int = GameState.get_upgrade_level(uid)
-	var base_cost: float = float(upg.get("base_cost", 50))
-	var cost_growth: float = float(upg.get("cost_growth", 1.5))
-	var cost: int = maxi(1, int(round(base_cost * pow(cost_growth, float(cur_lvl)))))
+	var cost: int = DataDB.get_upgrade_cost(upg, cur_lvl)
 	var currency: String = str(upg.get("currency", "gold"))
 	var currency_label: String = "Elmas" if currency == "gems" else "Altın"
 
@@ -41,16 +57,9 @@ func _create_upgrade_row(upg: Dictionary) -> PanelContainer:
 	var unit: String = str(upg.get("unit", ""))
 
 	var panel := PanelContainer.new()
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 16)
-	panel.add_child(margin)
-
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 24)
-	margin.add_child(hbox)
+	panel.add_child(hbox)
 
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -71,7 +80,7 @@ func _create_upgrade_row(upg: Dictionary) -> PanelContainer:
 	info.add_child(desc)
 
 	var buy_btn := Button.new()
-	buy_btn.custom_minimum_size = Vector2(280, 74)
+	buy_btn.custom_minimum_size = Vector2(290, 72)
 	buy_btn.add_theme_font_size_override("font_size", 24)
 	if cur_lvl >= max_lvl:
 		buy_btn.text = "MAKSİMUM"

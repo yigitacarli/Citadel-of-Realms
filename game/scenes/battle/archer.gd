@@ -11,6 +11,7 @@ const MULTISHOT_SPREAD_DEG: float = 3.0
 @export var arrow_speed: float = 1350.0
 @export var arrow_knockback: float = 18.0
 @export var arrow_count: int = 1
+@export var crit_chance: float = 0.05
 
 var projectiles_container: Node2D = null
 var firing_enabled: bool = true
@@ -115,7 +116,8 @@ func _fire_volley() -> void:
 		var offset: float = float(i) * deg_to_rad(MULTISHOT_SPREAD_DEG) - half_span
 		var arrow: Arrow = ARROW_SCENE.instantiate() as Arrow
 		parent_node.add_child(arrow)
-		arrow.setup(_muzzle.global_position, _current_angle + offset, arrow_damage, arrow_speed, arrow_knockback)
+		var is_crit: bool = randf() < crit_chance
+		arrow.setup(_muzzle.global_position, _current_angle + offset, arrow_damage, arrow_speed, arrow_knockback, is_crit)
 
 	_recoil = 10.0
 	_bow_pivot.position.x = -_recoil

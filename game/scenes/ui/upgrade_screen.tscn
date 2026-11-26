@@ -78,6 +78,29 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Ana Menü"
 
+[node name="Tabs" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="TabBow" type="Button" parent="Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(280, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Arbalet"
+
+[node name="TabWall" type="Button" parent="Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(280, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Kale & Savunma"
+
+[node name="TabMagic" type="Button" parent="Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(280, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Büyü & Mana"
+
 [node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3

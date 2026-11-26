@@ -64,16 +64,44 @@ func get_bow_damage() -> int:
 
 
 func get_fire_interval() -> float:
-	var rate: float = maxf(1.0, get_upgrade_value("fire_rate", 3.8, 0.45))
-	return clampf(1.0 / rate, 0.08, 0.6)
+	var rate: float = maxf(1.0, get_upgrade_value("fire_rate", 3.8, 0.35))
+	return clampf(1.0 / rate, 0.06, 0.6)
 
 
 func get_arrow_count() -> int:
 	return clampi(int(round(get_upgrade_value("multishot", 1.0, 1.0))), 1, 5)
 
 
+func get_crit_chance() -> float:
+	return clampf(get_upgrade_value("crit_chance", 5.0, 2.0) / 100.0, 0.0, 0.75)
+
+
+func get_arrow_knockback() -> float:
+	return maxf(0.0, get_upgrade_value("knockback", 18.0, 3.5))
+
+
+func get_bonus_gold_mult() -> float:
+	return 1.0 + maxf(0.0, get_upgrade_value("bonus_gold", 0.0, 10.0) / 100.0)
+
+
 func get_wall_max_hp() -> int:
-	return maxi(50, int(round(get_upgrade_value("wall_hp", 200.0, 60.0))))
+	return maxi(50, int(round(get_upgrade_value("wall_hp", 200.0, 65.0))))
+
+
+func get_turret_slots() -> int:
+	return clampi(int(round(get_upgrade_value("turret_slots", 0.0, 1.0))), 0, 2)
+
+
+func get_turret_damage() -> int:
+	return maxi(5, int(round(get_upgrade_value("turret_damage", 18.0, 6.0))))
+
+
+func has_lava_moat() -> bool:
+	return get_upgrade_level("lava_moat") > 0
+
+
+func get_lava_dps() -> int:
+	return maxi(4, int(round(get_upgrade_value("lava_damage", 10.0, 4.0))))
 
 
 func get_max_mana() -> float:
@@ -82,6 +110,10 @@ func get_max_mana() -> float:
 
 func get_mana_regen() -> float:
 	return maxf(2.0, get_upgrade_value("mana_regen", 6.0, 1.5))
+
+
+func get_spell_power_mult() -> float:
+	return maxf(1.0, get_upgrade_value("spell_power", 100.0, 15.0) / 100.0)
 
 
 func get_stage_stars(stage_id: int) -> int:

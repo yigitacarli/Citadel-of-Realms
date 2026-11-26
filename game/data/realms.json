@@ -1,0 +1,82 @@
+[
+  {
+    "id": "forest",
+    "index": 0,
+    "name": "Karanlık Orman",
+    "stage_start": 1,
+    "stage_end": 10,
+    "tint": "#ffffff",
+    "enemies": ["grunt", "runner", "flyer", "ranged", "tank"],
+    "boss": "boss_forest"
+  },
+  {
+    "id": "desert",
+    "index": 1,
+    "name": "Kızıl Çöl",
+    "stage_start": 11,
+    "stage_end": 20,
+    "tint": "#d9a973",
+    "enemies": ["grunt", "runner", "ranged", "tank", "flyer"],
+    "boss": "boss_forest"
+  },
+  {
+    "id": "snow",
+    "index": 2,
+    "name": "Donmuş Zirve",
+    "stage_start": 21,
+    "stage_end": 30,
+    "tint": "#9ec8eb",
+    "enemies": ["grunt", "flyer", "ranged", "tank", "runner"],
+    "boss": "boss_forest"
+  },
+  {
+    "id": "volcano",
+    "index": 3,
+    "name": "Volkanik Yarık",
+    "stage_start": 31,
+    "stage_end": 40,
+    "tint": "#d97862",
+    "enemies": ["tank", "ranged", "runner", "flyer", "grunt"],
+    "boss": "boss_forest"
+  },
+  {
+    "id": "shadow",
+    "index": 4,
+    "name": "Gölge Mezarlığı",
+    "stage_start": 41,
+    "stage_end": 50,
+    "tint": "#9c82c9",
+    "enemies": ["flyer", "ranged", "runner", "tank", "grunt"],
+    "boss": "boss_forest"
+  },
+  {
+    "id": "steampunk",
+    "index": 5,
+    "name": "Buhar & Çark Kenti",
+    "stage_start": 51,
+    "stage_end": 60,
+    "tint": "#c7a46b",
+    "enemies": ["tank", "flyer", "ranged", "grunt", "runner"],
+    "boss": "boss_forest"
+  },
+  {
+    "id": "cyberpunk",
+    "index": 6,
+    "name": "Neon Siber Şehir",
+    "stage_start": 61,
+    "stage_end": 70,
+    "tint": "#69c7d9",
+    "enemies": ["runner", "flyer", "ranged", "tank", "grunt"],
+    "boss": "boss_forest"
+  },
+  {
+    "id": "cosmic",
+    "index": 7,
+    "name": "Kozmik Hiçlik",
+    "stage_start": 71,
+    "stage_end": 80,
+    "tint": "#7c68c9",
+    "enemies": ["ranged", "flyer", "tank", "runner", "grunt"],
+    "boss": "boss_forest"
+  }
+]
