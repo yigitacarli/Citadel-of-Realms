@@ -67,3 +67,7 @@ Naming: files `snake_case`, classes `PascalCase` (`class_name EnemyBase`), autol
 - Android: needs Android SDK + JDK 17 + debug keystore (Godot Editor Settings → Export → Android). Export preset "Android", arm64-v8a, min SDK 24.
 - iOS: on the owner's Mac with Xcode; export preset "iOS" → Xcode project → archive. **Last phase.**
 - `build/` is git-ignored.
+
+
+### Fortress hub UI
+`scenes/ui/fortress_hub.tscn` provides the four-tab hub. `fortress_cards.gd` builds data-driven equipment, research, relic, material and merchant cards; `fortress_actions.gd` delegates mutations to `InventoryService` and `GameState`. `fortress_style.gd` uses the painted UI kit with `StyleBoxTexture` and the hub uses a dedicated full-screen painted background. State-changing actions save through `SaveManager`. The stage selector and main menu lead to the hub.

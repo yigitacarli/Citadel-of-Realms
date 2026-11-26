@@ -2,7 +2,7 @@ extends Control
 
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
-const UPGRADE_SCENE := "res://scenes/ui/upgrade_screen.tscn"
+const UPGRADE_SCENE := "res://scenes/ui/fortress_hub.tscn"
 
 var _realm_page: int = 0
 var _max_page: int = 49

@@ -109,6 +109,10 @@ static func unlock_turret(gs: Node, db: Node, turret_id: String) -> bool:
 	return true
 
 
+static func get_turret_level_cost(turret: Dictionary, current_level: int) -> int:
+	return maxi(30, int(round((55.0 + float(current_level) * 35.0) * _rarity_cost_mult(str(turret.get("rarity", "common"))))))
+
+
 static func level_up_turret(gs: Node, db: Node, turret_id: String) -> bool:
 	if not gs.owned_turrets.has(turret_id):
 		return false
@@ -117,7 +121,7 @@ static func level_up_turret(gs: Node, db: Node, turret_id: String) -> bool:
 	var lvl: int = int(state.get("level", 1))
 	if lvl >= int(t.get("max_level", 40)):
 		return false
-	var cost: int = maxi(30, int(round((55.0 + float(lvl) * 35.0) * _rarity_cost_mult(str(t.get("rarity", "common"))))))
+	var cost: int = get_turret_level_cost(t, lvl)
 	if not gs.spend_currency("gold", cost):
 		return false
 	state["level"] = lvl + 1
