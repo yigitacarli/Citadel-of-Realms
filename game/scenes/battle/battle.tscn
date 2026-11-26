@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
 [ext_resource type="PackedScene" path="res://scenes/battle/castle.tscn" id="2_castle"]
 [ext_resource type="PackedScene" path="res://scenes/battle/archer.tscn" id="3_archer"]
 [ext_resource type="Script" path="res://scenes/battle/wave_spawner.gd" id="4_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="5_result"]
 
 [node name="Battle" type="Node2D"]
 script = ExtResource("1_battle")
@@ -124,3 +125,21 @@ theme_override_font_sizes/font_size = 34
 text = "Bölüm 1 • Hazır"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="GoldLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = 80.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
+text = "Altın: 0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ResultScreen" parent="HUD" instance=ExtResource("5_result")]

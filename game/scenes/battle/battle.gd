@@ -20,6 +20,8 @@ var _kills: int = 0
 @onready var hp_bar: ProgressBar = $HUD/TopBar/HpPanel/HpBar
 @onready var hp_label: Label = $HUD/TopBar/HpPanel/HpLabel
 @onready var wave_label: Label = $HUD/TopBar/WaveLabel
+@onready var gold_label: Label = $HUD/TopBar/GoldLabel
+@onready var result_screen: ResultScreen = $HUD/ResultScreen
 
 
 func _ready() -> void:
@@ -31,10 +33,12 @@ func _ready() -> void:
 	wave_spawner.wave_started.connect(_on_wave_started)
 	wave_spawner.enemy_spawned.connect(_on_enemy_spawned)
 	wave_spawner.all_waves_cleared.connect(_on_all_waves_cleared)
+	result_screen.restart_requested.connect(_on_restart_requested)
 	_display_hp = float(castle.max_hp)
 	hp_bar.max_value = float(castle.max_hp)
 	hp_bar.value = _display_hp
 	_update_hp_text()
+	_update_gold_text()
 	wave_spawner.start_stage(_stage_id)
 
 
@@ -67,6 +71,19 @@ func _update_hp_text() -> void:
 	hp_label.text = "Kale Canı: %d / %d" % [castle.current_hp, castle.max_hp]
 
 
+func _update_gold_text() -> void:
+	gold_label.text = "Altın: %d" % _gold_earned
+
+
+func _compute_stars() -> int:
+	var ratio: float = castle.get_hp_ratio()
+	if ratio >= 0.8:
+		return 3
+	if ratio >= 0.4:
+		return 2
+	return 1
+
+
 func _on_castle_damaged(_current_hp: int, _max_hp: int, is_heavy: bool) -> void:
 	_update_hp_text()
 	trigger_shake(14.0 if is_heavy else 6.0)
@@ -80,6 +97,7 @@ func _on_castle_destroyed() -> void:
 	wave_spawner.stop()
 	_update_hp_text()
 	set_wave_text("Yenilgi — Kale Yıkıldı!")
+	result_screen.show_result(false, 0, _kills, _gold_earned)
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
@@ -94,6 +112,7 @@ func _on_enemy_spawned(enemy: EnemyBase) -> void:
 func _on_enemy_died(_enemy: EnemyBase, gold: int) -> void:
 	_kills += 1
 	_gold_earned += gold
+	_update_gold_text()
 
 
 func _on_all_waves_cleared() -> void:
@@ -101,4 +120,13 @@ func _on_all_waves_cleared() -> void:
 		return
 	_is_battle_over = true
 	archer.set_firing_enabled(false)
+	var stage: Dictionary = DataDB.get_stage(_stage_id)
+	var reward: Dictionary = stage.get("reward", {})
+	_gold_earned += int(reward.get("gold", 0))
+	_update_gold_text()
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
+	result_screen.show_result(true, _compute_stars(), _kills, _gold_earned)
+
+
+func _on_restart_requested() -> void:
+	get_tree().reload_current_scene()

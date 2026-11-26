@@ -1,0 +1,64 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/result_screen.gd" id="1_result"]
+
+[node name="ResultScreen" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_result")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.62)
+
+[node name="CenterBox" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(560, 400)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterBox/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterBox/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "ZAFER!"
+horizontal_alignment = 1
+
+[node name="StarsLabel" type="Label" parent="CenterBox/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "★ ★ ★"
+horizontal_alignment = 1
+
+[node name="StatsLabel" type="Label" parent="CenterBox/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Öldürülen Düşman: 0\nKazanılan Altın: 0"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="CenterBox/Panel/VBox"]
+custom_minimum_size = Vector2(320, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 30
+text = "Tekrar Oyna"

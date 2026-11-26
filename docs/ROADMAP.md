@@ -13,7 +13,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [x] **T1.3** `EnemyBase` (`Area2D`): spawns on the right in a Y-lane, walks left, stops at the wall, attacks on an interval, shows temporary HP bar on damage, brief hit-slow, dies on 0 HP.
 - [x] **T1.4** `DataDB` autoload (`autoload/data_db.gd`) plus `data/enemies.json` and `data/stages.json`. Spawner reads stage 1 waves.
 - [x] **T1.5** 3 enemy types: grunt, runner, flyer.
-- [ ] **T1.6** Win/lose result screen (Turkish UI); restart button.
+- [x] **T1.6** Win/lose result screen (Turkish UI); restart button.
 *Phase accept:* the owner can play one full stage on Windows and it feels responsive.
 
 ## Phase 2: Core loop
