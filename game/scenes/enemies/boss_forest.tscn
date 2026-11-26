@@ -1,14 +1,27 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_forest.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_boss"]
+size = Vector2(165, 280)
 
 [node name="BossForest" instance=ExtResource("1_base")]
-scale = Vector2(2.05, 1.95)
 is_heavy = true
 
-[node name="Body" parent="Visual" index="1"]
-color = Color(0.16, 0.48, 0.26, 1)
+[node name="CollisionShape2D" parent="." index="0"]
+position = Vector2(0, -142)
+shape = SubResource("RectangleShape2D_boss")
 
-[node name="Crown" type="Polygon2D" parent="Visual" index="2"]
-color = Color(0.96, 0.78, 0.22, 1)
-polygon = PackedVector2Array(-24, -72, -20, -90, -8, -76, 0, -94, 8, -76, 20, -90, 24, -72)
+[node name="Shadow" parent="Visual" index="0"]
+scale = Vector2(2.6, 1.7)
+
+[node name="Sprite" parent="Visual" index="1"]
+position = Vector2(0, -152)
+texture = ExtResource("2_tex")
+
+[node name="HpBar" parent="." index="2"]
+offset_left = -86.0
+offset_top = -324.0
+offset_right = 86.0
+offset_bottom = -306.0

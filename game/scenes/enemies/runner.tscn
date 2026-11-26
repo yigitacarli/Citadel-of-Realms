@@ -1,9 +1,14 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemy_runner.png" id="2_tex"]
 
 [node name="Runner" instance=ExtResource("1_base")]
-scale = Vector2(0.82, 0.72)
 
-[node name="Body" parent="Visual" index="1"]
-color = Color(0.92, 0.56, 0.16, 1)
+[node name="Sprite" parent="Visual" index="1"]
+position = Vector2(0, -48)
+texture = ExtResource("2_tex")
+
+[node name="HpBar" parent="." index="2"]
+offset_top = -114.0
+offset_bottom = -102.0

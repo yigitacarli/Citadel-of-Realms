@@ -5,12 +5,12 @@ signal damaged(current_hp: int, max_hp: int, is_heavy: bool)
 signal destroyed
 
 @export var max_hp: int = 200
-@export var wall_front_x: float = 260.0
+@export var wall_front_x: float = 340.0
 
 var current_hp: int = 200
 var _flash_timer: float = 0.0
 
-@onready var _wall_body: ColorRect = $WallBody
+@onready var _wall_sprite: Sprite2D = $WallSprite
 
 
 func _ready() -> void:
@@ -21,14 +21,14 @@ func _process(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		var t: float = _flash_timer / 0.18
-		_wall_body.modulate = Color(1.0, 1.0 - 0.55 * t, 1.0 - 0.55 * t, 1.0)
+		_wall_sprite.modulate = Color(1.0 + 0.35 * t, 1.0 - 0.45 * t, 1.0 - 0.45 * t, 1.0)
 
 
 func reset_hp() -> void:
 	current_hp = max_hp
 	_flash_timer = 0.0
-	if _wall_body != null:
-		_wall_body.modulate = Color.WHITE
+	if _wall_sprite != null:
+		_wall_sprite.modulate = Color.WHITE
 
 
 func take_damage(amount: int, is_heavy: bool = false) -> void:

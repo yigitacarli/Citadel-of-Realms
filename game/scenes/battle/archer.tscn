@@ -1,40 +1,17 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/archer.gd" id="1_archer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/crossbow.png" id="2_xbow_tex"]
 
 [node name="Archer" type="Node2D"]
 script = ExtResource("1_archer")
 
-[node name="TurretMount" type="Polygon2D" parent="."]
-color = Color(0.34, 0.25, 0.16, 1)
-polygon = PackedVector2Array(-24, -22, 16, -22, 24, -10, 24, 10, 16, 22, -24, 22)
-
-[node name="MountRing" type="Polygon2D" parent="."]
-color = Color(0.55, 0.52, 0.48, 1)
-polygon = PackedVector2Array(-10, -14, 10, -14, 14, 0, 10, 14, -10, 14, -14, 0)
-
 [node name="BowPivot" type="Node2D" parent="."]
 
-[node name="Stock" type="Polygon2D" parent="BowPivot"]
-color = Color(0.58, 0.36, 0.17, 1)
-polygon = PackedVector2Array(-26, -7, 36, -5, 42, 0, 36, 5, -26, 7)
-
-[node name="MetalRail" type="Polygon2D" parent="BowPivot"]
-color = Color(0.75, 0.78, 0.82, 1)
-polygon = PackedVector2Array(-8, -3, 38, -2, 38, 2, -8, 3)
-
-[node name="BowLimb" type="Polygon2D" parent="BowPivot"]
-color = Color(0.78, 0.58, 0.24, 1)
-polygon = PackedVector2Array(12, -48, 28, -34, 34, -8, 34, 8, 28, 34, 12, 48, 6, 43, 20, 28, 24, 6, 24, -6, 20, -28, 6, -43)
-
-[node name="BowString" type="Line2D" parent="BowPivot"]
-points = PackedVector2Array(10, -44, -6, 0, 10, 44)
-width = 3.0
-default_color = Color(0.95, 0.94, 0.88, 0.9)
-
-[node name="LoadedBolt" type="Polygon2D" parent="BowPivot"]
-color = Color(0.94, 0.96, 1, 1)
-polygon = PackedVector2Array(-4, -2, 36, -2, 46, 0, 36, 2, -4, 2)
+[node name="CrossbowSprite" type="Sprite2D" parent="BowPivot"]
+position = Vector2(14, 0)
+scale = Vector2(0.82, 0.82)
+texture = ExtResource("2_xbow_tex")
 
 [node name="Muzzle" type="Marker2D" parent="BowPivot"]
-position = Vector2(46, 0)
+position = Vector2(78, 0)

@@ -6,6 +6,7 @@ enum State { WALK, ATTACK, DEAD }
 signal died(enemy: EnemyBase, gold_reward: int)
 signal attacked_wall(damage: int, is_heavy: bool)
 signal fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool)
+signal damaged(world_pos: Vector2, amount: int, is_crit: bool)
 
 @export var enemy_id: String = "grunt"
 @export var max_hp: int = 30
@@ -26,7 +27,7 @@ signal fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool)
 var current_hp: int = 30
 var element_resist: Dictionary = {}
 var state: State = State.WALK
-var wall_stop_x: float = 260.0
+var wall_stop_x: float = 340.0
 
 var _attack_timer: float = 0.0
 var _hit_slow_timer: float = 0.0
@@ -41,7 +42,7 @@ var _lunge_x: float = 0.0
 var _death_timer: float = 0.0
 
 @onready var _visual: Node2D = $Visual
-@onready var _body: ColorRect = $Visual/Body
+@onready var _sprite: Sprite2D = $Visual/Sprite
 @onready var _hp_bar: ProgressBar = $HpBar
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -84,8 +85,11 @@ func setup_from_dict(data: Dictionary, wall_x: float) -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		_death_timer += delta
-		modulate.a = maxf(0.0, 1.0 - _death_timer / 0.25)
-		if _death_timer >= 0.25:
+		var progress: float = minf(1.0, _death_timer / 0.3)
+		_visual.rotation = progress * 0.9
+		_visual.position = Vector2(progress * 26.0, progress * 14.0)
+		modulate.a = maxf(0.0, 1.0 - progress)
+		if _death_timer >= 0.3:
 			queue_free()
 		return
 
@@ -97,22 +101,23 @@ func _physics_process(delta: float) -> void:
 		_burn_tick_timer += delta
 		if _burn_tick_timer >= 0.5:
 			_burn_tick_timer -= 0.5
-			take_hit(maxi(1, int(round(float(_burn_dps) * 0.5))), 0.0)
+			take_hit(maxi(1, int(round(float(_burn_dps) * 0.5))), 0.0, "fire")
 			if state == State.DEAD:
 				return
 
 	if _stun_timer > 0.0:
 		_stun_timer = maxf(0.0, _stun_timer - delta)
-		_body.modulate = Color(0.7, 0.9, 1.4, 1.0)
+		_sprite.modulate = Color(0.7, 0.9, 1.45, 1.0)
+		_visual.rotation = sin(_stun_timer * 40.0) * 0.05
 		return
 
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
-		_body.modulate = Color(1.6, 1.6, 1.6, 1.0) if _flash_timer > 0.0 else Color.WHITE
+		_sprite.modulate = Color(1.6, 1.6, 1.6, 1.0) if _flash_timer > 0.0 else Color.WHITE
 	elif _burn_timer > 0.0:
-		_body.modulate = Color(1.3, 0.75, 0.55, 1.0)
+		_sprite.modulate = Color(1.35, 0.72, 0.52, 1.0)
 	else:
-		_body.modulate = Color.WHITE
+		_sprite.modulate = Color.WHITE
 
 	if _hp_bar_timer > 0.0:
 		_hp_bar_timer = maxf(0.0, _hp_bar_timer - delta)
@@ -120,30 +125,35 @@ func _physics_process(delta: float) -> void:
 			_hp_bar.visible = false
 
 	if _lunge_x < 0.0:
-		_lunge_x = minf(0.0, _lunge_x + 120.0 * delta)
+		_lunge_x = minf(0.0, _lunge_x + 140.0 * delta)
 
 	match state:
 		State.WALK:
 			var speed_mult: float = 0.5 if _hit_slow_timer > 0.0 else 1.0
 			position.x -= move_speed * speed_mult * delta
-			_walk_time += delta * speed_mult
-			var bob_amp: float = 7.0 if flying else 4.0
-			_visual.position = Vector2(_lunge_x, sin(_walk_time * 9.0) * bob_amp)
+			_walk_time += delta * speed_mult * (1.2 if move_speed > 140.0 else 1.0)
+			var bounce: float = absf(sin(_walk_time * 7.5)) * (10.0 if flying else 6.0)
+			_visual.position = Vector2(_lunge_x, -bounce)
+			_visual.rotation = sin(_walk_time * 7.5) * (0.09 if flying else 0.06)
+			var squash: float = sin(_walk_time * 15.0) * 0.035
+			_visual.scale = Vector2(1.0 - squash, 1.0 + squash)
 			if position.x <= wall_stop_x:
 				position.x = wall_stop_x
 				state = State.ATTACK
 				_attack_timer = attack_interval * 0.35
 		State.ATTACK:
 			_visual.position = Vector2(_lunge_x, 0.0)
+			_visual.rotation = _lunge_x * 0.008
+			_visual.scale = Vector2.ONE
 			if position.x > wall_stop_x + 8.0:
 				state = State.WALK
 				return
 			_attack_timer -= delta
 			if _attack_timer <= 0.0:
 				_attack_timer = attack_interval
-				_lunge_x = -14.0
+				_lunge_x = -18.0
 				if ranged:
-					fired_projectile.emit(global_position + Vector2(-28.0, -48.0), atk, is_heavy)
+					fired_projectile.emit(global_position + Vector2(-36.0, -68.0), atk, is_heavy)
 				else:
 					attacked_wall.emit(atk, is_heavy)
 
@@ -160,6 +170,7 @@ func take_hit(raw_damage: int, knockback: float = 0.0, atk_element: String = "no
 	_hp_bar_timer = 1.2
 	_hp_bar.value = float(current_hp)
 	_hp_bar.visible = true
+	damaged.emit(global_position + Vector2(0.0, -90.0), final_damage, is_crit)
 
 	var push: float = knockback * (1.0 - knockback_resist)
 	if push > 0.0:

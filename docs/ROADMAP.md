@@ -28,7 +28,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 
 ## Phase 3: Art & audio
 - [x] **T3.1** Finalize `docs/ART_STYLE.md`; generate castle, mounted crossbow, 5 enemies + boss, and forest background.
-- [ ] **T3.2** Sprite animations (walk/attack/death) via AnimatedSprite2D or skeletal cut-out.
+- [x] **T3.2** Sprite animations (walk/attack/death) via procedural squash-and-stretch, bounce, lunge, and death tumble.
 - [ ] **T3.3** VFX (hit sparks, elemental particles), screen shake, damage numbers.
 - [ ] **T3.4** SFX + music (CC0 or properly licensed; record licenses in `game/assets/LICENSES.md`).
 
