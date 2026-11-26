@@ -1,0 +1,80 @@
+[
+  {
+    "id": "bow_damage",
+    "category": "bow",
+    "name": "Arbalet Hasarı",
+    "desc": "Her okun verdiği temel hasarı artırır.",
+    "max_level": 10,
+    "base_cost": 40,
+    "cost_growth": 1.45,
+    "base_value": 12.0,
+    "value_growth": 4.0,
+    "unit": "hasar",
+    "currency": "gold"
+  },
+  {
+    "id": "fire_rate",
+    "category": "bow",
+    "name": "Atış Hızı",
+    "desc": "Saniyedeki otomatik atış hızını artırır.",
+    "max_level": 8,
+    "base_cost": 50,
+    "cost_growth": 1.5,
+    "base_value": 3.8,
+    "value_growth": 0.45,
+    "unit": "ok/sn",
+    "currency": "gold"
+  },
+  {
+    "id": "multishot",
+    "category": "bow",
+    "name": "Çoklu Ok",
+    "desc": "Aynı anda atılan ok sayısını artırır (en fazla 5).",
+    "max_level": 4,
+    "base_cost": 2,
+    "cost_growth": 2.0,
+    "base_value": 1.0,
+    "value_growth": 1.0,
+    "unit": "ok",
+    "currency": "gems"
+  },
+  {
+    "id": "wall_hp",
+    "category": "wall",
+    "name": "Kale Duvarı Canı",
+    "desc": "Kalenin dayanıklılığını artırır.",
+    "max_level": 10,
+    "base_cost": 35,
+    "cost_growth": 1.4,
+    "base_value": 200.0,
+    "value_growth": 60.0,
+    "unit": "can",
+    "currency": "gold"
+  },
+  {
+    "id": "mana_max",
+    "category": "magic",
+    "name": "Maksimum Mana",
+    "desc": "Büyüler için toplam mana havuzunu büyütür.",
+    "max_level": 8,
+    "base_cost": 45,
+    "cost_growth": 1.45,
+    "base_value": 100.0,
+    "value_growth": 25.0,
+    "unit": "mana",
+    "currency": "gold"
+  },
+  {
+    "id": "mana_regen",
+    "category": "magic",
+    "name": "Mana Yenilenmesi",
+    "desc": "Savaş sırasında saniyede dolan manayı artırır.",
+    "max_level": 8,
+    "base_cost": 55,
+    "cost_growth": 1.5,
+    "base_value": 6.0,
+    "value_growth": 1.5,
+    "unit": "mana/sn",
+    "currency": "gold"
+  }
+]
