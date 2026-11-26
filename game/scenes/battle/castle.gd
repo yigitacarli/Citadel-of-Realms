@@ -5,7 +5,7 @@ signal damaged(current_hp: int, max_hp: int, is_heavy: bool)
 signal destroyed
 
 @export var max_hp: int = 200
-@export var wall_front_x: float = 340.0
+@export var wall_front_x: float = 300.0
 
 var current_hp: int = 200
 var _flash_timer: float = 0.0

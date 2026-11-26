@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
 [ext_resource type="PackedScene" path="res://scenes/battle/castle.tscn" id="2_castle"]
@@ -8,18 +8,25 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/forest_bg.png" id="6_bg"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
-bg_color = Color(0.78, 0.18, 0.18, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+bg_color = Color(0.82, 0.16, 0.16, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mana"]
-bg_color = Color(0.18, 0.52, 0.88, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+bg_color = Color(0.16, 0.54, 0.92, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wave"]
+bg_color = Color(0.92, 0.72, 0.22, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="Battle" type="Node2D"]
 script = ExtResource("1_battle")
@@ -37,7 +44,7 @@ texture = ExtResource("6_bg")
 [node name="Castle" parent="." instance=ExtResource("2_castle")]
 
 [node name="Archer" parent="." instance=ExtResource("3_archer")]
-position = Vector2(288, 600)
+position = Vector2(215, 540)
 
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -53,27 +60,89 @@ script = ExtResource("4_spawner")
 layout_mode = 3
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 160.0
+offset_bottom = 96.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="HpPanel" type="Panel" parent="HUD/TopBar"]
+[node name="MenuButton" type="Button" parent="HUD/TopBar"]
 layout_mode = 0
-offset_left = 28.0
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 140.0
+offset_bottom = 72.0
+theme_override_font_sizes/font_size = 22
+text = "Menü"
+
+[node name="GoldLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 0
+offset_left = 164.0
 offset_top = 18.0
+offset_right = 430.0
+offset_bottom = 68.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
+theme_override_font_sizes/font_size = 26
+text = "Altın: 0  •  Elmas: 0"
+vertical_alignment = 1
+
+[node name="WaveLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -660.0
+offset_top = 12.0
+offset_right = -28.0
+offset_bottom = 52.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "Bölüm 1 • Dalga 1 / 3"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="WaveProgressBar" type="ProgressBar" parent="HUD/TopBar"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -460.0
+offset_top = 56.0
+offset_right = -28.0
+offset_bottom = 76.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_wave")
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="BottomStatus" type="PanelContainer" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -126.0
 offset_right = 468.0
-offset_bottom = 78.0
+offset_bottom = -16.0
+grow_vertical = 0
 mouse_filter = 2
 
-[node name="HpBar" type="ProgressBar" parent="HUD/TopBar/HpPanel"]
+[node name="VBox" type="VBoxContainer" parent="HUD/BottomStatus"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="HpRow" type="Control" parent="HUD/BottomStatus/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HpBar" type="ProgressBar" parent="HUD/BottomStatus/VBox/HpRow"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = -10.0
-offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -82,45 +151,7 @@ max_value = 200.0
 value = 200.0
 show_percentage = false
 
-[node name="HpLabel" type="Label" parent="HUD/TopBar/HpPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 22
-text = "Kale Canı: 200 / 200"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ManaPanel" type="Panel" parent="HUD/TopBar"]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 86.0
-offset_right = 468.0
-offset_bottom = 136.0
-mouse_filter = 2
-
-[node name="ManaBar" type="ProgressBar" parent="HUD/TopBar/ManaPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = -10.0
-offset_bottom = -8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_mana")
-max_value = 100.0
-value = 100.0
-show_percentage = false
-
-[node name="ManaLabel" type="Label" parent="HUD/TopBar/ManaPanel"]
+[node name="HpLabel" type="Label" parent="HUD/BottomStatus/VBox/HpRow"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -129,78 +160,72 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 20
+text = "Kale Canı: 200 / 200"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ManaRow" type="Control" parent="HUD/BottomStatus/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ManaBar" type="ProgressBar" parent="HUD/BottomStatus/VBox/ManaRow"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_mana")
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="ManaLabel" type="Label" parent="HUD/BottomStatus/VBox/ManaRow"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
 text = "Mana: 100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="WaveLabel" type="Label" parent="HUD/TopBar"]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -280.0
-offset_top = 24.0
-offset_right = 280.0
-offset_bottom = 80.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 34
-text = "Bölüm 1 • Hazır"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="GoldLabel" type="Label" parent="HUD/TopBar"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -280.0
-offset_top = 24.0
-offset_right = -28.0
-offset_bottom = 80.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 30
-text = "Altın: 0"
-horizontal_alignment = 2
-vertical_alignment = 1
-
 [node name="SkillBar" type="HBoxContainer" parent="HUD"]
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 3
+anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -520.0
-offset_top = -102.0
-offset_right = 520.0
-offset_bottom = -16.0
-grow_horizontal = 2
+offset_left = -940.0
+offset_top = -104.0
+offset_right = -20.0
+offset_bottom = -18.0
+grow_horizontal = 0
 grow_vertical = 0
-theme_override_constants/separation = 20
-alignment = 1
+theme_override_constants/separation = 16
+alignment = 2
 
 [node name="LightningButton" type="Button" parent="HUD/SkillBar"]
-custom_minimum_size = Vector2(320, 82)
+custom_minimum_size = Vector2(290, 82)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "Yıldırım (35 Mana)"
 
 [node name="FireRainButton" type="Button" parent="HUD/SkillBar"]
-custom_minimum_size = Vector2(320, 82)
+custom_minimum_size = Vector2(290, 82)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "Ateş Yağmuru (50 Mana)"
 
 [node name="FrostNovaButton" type="Button" parent="HUD/SkillBar"]
-custom_minimum_size = Vector2(320, 82)
+custom_minimum_size = Vector2(290, 82)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "Buz Dondurma (40 Mana)"
 
 [node name="ResultScreen" parent="HUD" instance=ExtResource("5_result")]

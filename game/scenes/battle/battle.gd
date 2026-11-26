@@ -26,11 +26,13 @@ var _kills: int = 0
 @onready var projectiles: Node2D = $Projectiles
 @onready var wave_spawner: WaveSpawner = $WaveSpawner
 @onready var camera: Camera2D = $Camera2D
-@onready var hp_bar: ProgressBar = $HUD/TopBar/HpPanel/HpBar
-@onready var hp_label: Label = $HUD/TopBar/HpPanel/HpLabel
-@onready var mana_bar: ProgressBar = $HUD/TopBar/ManaPanel/ManaBar
-@onready var mana_label: Label = $HUD/TopBar/ManaPanel/ManaLabel
+@onready var hp_bar: ProgressBar = $HUD/BottomStatus/VBox/HpRow/HpBar
+@onready var hp_label: Label = $HUD/BottomStatus/VBox/HpRow/HpLabel
+@onready var mana_bar: ProgressBar = $HUD/BottomStatus/VBox/ManaRow/ManaBar
+@onready var mana_label: Label = $HUD/BottomStatus/VBox/ManaRow/ManaLabel
 @onready var wave_label: Label = $HUD/TopBar/WaveLabel
+@onready var wave_progress: ProgressBar = $HUD/TopBar/WaveProgressBar
+@onready var menu_btn: Button = $HUD/TopBar/MenuButton
 @onready var gold_label: Label = $HUD/TopBar/GoldLabel
 @onready var lightning_btn: Button = $HUD/SkillBar/LightningButton
 @onready var fire_rain_btn: Button = $HUD/SkillBar/FireRainButton
@@ -71,6 +73,7 @@ func _ready() -> void:
 	lightning_btn.button_down.connect(_begin_skill_aim.bind("lightning_strike"))
 	fire_rain_btn.button_down.connect(_begin_skill_aim.bind("fire_rain"))
 	frost_nova_btn.button_down.connect(_begin_skill_aim.bind("frost_nova"))
+	menu_btn.pressed.connect(_on_stage_select_requested)
 
 	_display_hp = float(castle.max_hp)
 	hp_bar.max_value = float(castle.max_hp)
@@ -302,7 +305,7 @@ func _update_mana_text() -> void:
 
 
 func _update_gold_text() -> void:
-	gold_label.text = "Altın: %d" % _gold_earned
+	gold_label.text = "Altın: %d  •  Elmas: %d" % [GameState.gold + _gold_earned, GameState.gems]
 
 
 func _compute_stars() -> int:
@@ -339,6 +342,8 @@ func _on_castle_destroyed() -> void:
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
 	set_wave_text("Bölüm %d • Dalga %d / %d" % [_stage_id, wave_index, total_waves])
+	if wave_progress != null and total_waves > 0:
+		wave_progress.value = (float(wave_index - 1) / float(total_waves)) * 100.0
 
 
 func _on_enemy_spawned(enemy: EnemyBase) -> void:
@@ -388,6 +393,8 @@ func _on_all_waves_cleared() -> void:
 	GameState.record_stage_victory(_stage_id, stars, _gold_earned, bonus_gems)
 	SaveManager.save_game()
 	_update_gold_text()
+	if wave_progress != null:
+		wave_progress.value = 100.0
 	AudioManager.play_sfx("victory", -2.0, 0.0)
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
 	var has_next: bool = _stage_id < DataDB.get_stage_count()

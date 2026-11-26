@@ -38,7 +38,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 
 ## Phase 5: Defender IV Identity, Polish & Content (Windows First)
 - [x] **T5.1** Drag-to-aim spell targeting, Frost Nova, rich skill VFX, and element combos (Ice+Lightning Shatter, Ice+Fire Steam).
-- [ ] **T5.2** Top-down 2.5D dark-fantasy arena, full-height left castle rampart with 2 turret pads, and clean Defender-style HUD (bottom-left HP/Mana, bottom-right skills, top wave progress bar).
+- [x] **T5.2** Top-down 2.5D dark-fantasy arena, full-height left castle rampart with 2 turret pads, and clean Defender-style HUD (bottom-left HP/Mana, bottom-right skills, top wave progress bar).
 - [ ] **T5.3** Economy & 500+ stage scaling: procedural Stage 11–500+ generator (every 10th mini-boss, every 50th mega-boss), 3-tab Upgrade Hub (Arbalet / Kale / Büyü) with long-term levels, Crit, Knockback, Bonus Gold, and Spell upgrades.
 - [ ] **T5.4** Fortress defenses: 2 mountable wall auto-turrets + upgradeable front-of-wall Lava Moat.
 - [ ] **T5.5** Roguelite wave card selection: pick 1 of 3 temporary buffs between waves (ricochet, explosive shots, crit mana, etc.).
