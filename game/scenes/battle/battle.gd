@@ -52,6 +52,7 @@ func _ready() -> void:
 	var realm: Dictionary = DataDB.get_realm_for_stage(_stage_id)
 	var bg_node: Sprite2D = $Background/ForestBg
 	bg_node.modulate = Color(str(realm.get("tint", "#ffffff")))
+	_setup_fortress_defenses()
 	_max_mana = GameState.get_max_mana()
 	_mana_regen = GameState.get_mana_regen()
 	_mana = _max_mana
@@ -166,6 +167,27 @@ func trigger_shake(strength: float) -> void:
 func set_wave_text(text: String) -> void:
 	if wave_label != null:
 		wave_label.text = text
+
+
+func _setup_fortress_defenses() -> void:
+	var slots: int = GameState.get_turret_slots()
+	var turret_dmg: int = GameState.get_turret_damage()
+	var markers: Array[NodePath] = [NodePath("Castle/TurretSlotTop"), NodePath("Castle/TurretSlotBottom")]
+	for i in range(mini(slots, markers.size())):
+		var m: Marker2D = get_node_or_null(markers[i]) as Marker2D
+		if m != null:
+			var turret := WallTurret.new()
+			turret.position = m.global_position
+			turret.damage = turret_dmg
+			turret.entities_container = entities
+			turret.projectiles_container = projectiles
+			add_child(turret)
+
+	if GameState.has_lava_moat():
+		var moat := LavaMoat.new()
+		moat.dps = GameState.get_lava_dps()
+		moat.entities_container = entities
+		add_child(moat)
 
 
 func _screen_to_world(screen_pos: Vector2) -> Vector2:
