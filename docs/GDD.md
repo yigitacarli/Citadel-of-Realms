@@ -11,7 +11,7 @@ Patterns worth keeping:
 - **Skills:** cost mana, have a cooldown, level 1–5, then evolve I → II → III (e.g. 1 blade → 3 → 5).
 - **Stage data** is just rows of `monster, quantity, start_time` plus an optional boss. Simple and data-driven.
 Patterns to **avoid**: aggressive IAP, monthly cards, energy timers, gacha.
-> Deeper reverse-engineering (damage formula, difficulty curve, economy) is an open task: see ROADMAP T0.3.
+> See [T0.3 research findings](RESEARCH.md) for damage, stage scaling, economy, and enemy behavior.
 
 ## 3. Core loop
 ```

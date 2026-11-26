@@ -5,7 +5,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 ## Phase 0: Setup
 - [ ] **T0.1** Install Godot 4.4+ stable (e.g. `winget install GodotEngine.GodotEngine`) and make `godot` callable from a terminal. *Accept:* `godot --version` prints 4.4+.
 - [ ] **T0.2** Open `game/project.godot`, create `scenes/main/main.tscn` (a Label "Defender IV"), set it as the main scene. *Accept:* F5 shows the label; the headless check passes.
-- [ ] **T0.3** *(optional, inspiration)* Deeper analysis of `reverse-engineering/*.apk` using the REA tool or jadx/apktool: damage formula, difficulty curve across stages, economy and upgrade cost curves, enemy AI. Write findings **in our own words, with no copied tables** to `docs/RESEARCH.md`. Never copy assets.
+- [x] **T0.3** *(optional, inspiration)* Deeper analysis of `reverse-engineering/*.apk` using the REA tool or jadx/apktool: damage formula, difficulty curve across stages, economy and upgrade cost curves, enemy AI. Write findings **in our own words, with no copied tables** to `docs/RESEARCH.md`. Never copy assets.
 
 ## Phase 1: Prototype (placeholder shapes)
 - [ ] **T1.1** Battle scene: ground line, castle wall (ColorRect) on the right with HP bar.
