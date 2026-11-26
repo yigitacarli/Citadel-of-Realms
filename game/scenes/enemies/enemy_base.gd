@@ -1,0 +1,141 @@
+class_name EnemyBase
+extends Area2D
+
+enum State { WALK, ATTACK, DEAD }
+
+signal died(enemy: EnemyBase, gold_reward: int)
+signal attacked_wall(damage: int, is_heavy: bool)
+
+@export var enemy_id: String = "grunt"
+@export var max_hp: int = 30
+@export var atk: int = 6
+@export var def_val: int = 0
+@export var move_speed: float = 95.0
+@export var attack_range: float = 36.0
+@export var attack_interval: float = 1.2
+@export var flying: bool = false
+@export var knockback_resist: float = 0.0
+@export var gold_reward: int = 3
+@export var is_heavy: bool = false
+
+var current_hp: int = 30
+var state: State = State.WALK
+var wall_stop_x: float = 260.0
+
+var _attack_timer: float = 0.0
+var _hit_slow_timer: float = 0.0
+var _flash_timer: float = 0.0
+var _hp_bar_timer: float = 0.0
+var _walk_time: float = 0.0
+var _lunge_x: float = 0.0
+var _death_timer: float = 0.0
+
+@onready var _visual: Node2D = $Visual
+@onready var _body: ColorRect = $Visual/Body
+@onready var _hp_bar: ProgressBar = $HpBar
+@onready var _collision: CollisionShape2D = $CollisionShape2D
+
+
+func _ready() -> void:
+	current_hp = max_hp
+	_hp_bar.max_value = float(max_hp)
+	_hp_bar.value = float(current_hp)
+	_hp_bar.visible = false
+	_attack_timer = attack_interval * 0.4
+
+
+func setup_from_dict(data: Dictionary, wall_x: float) -> void:
+	enemy_id = str(data.get("id", enemy_id))
+	max_hp = int(data.get("hp", max_hp))
+	current_hp = max_hp
+	atk = int(data.get("atk", atk))
+	def_val = int(data.get("def", def_val))
+	move_speed = float(data.get("speed", move_speed))
+	attack_range = float(data.get("range", attack_range))
+	attack_interval = float(data.get("attack_interval", attack_interval))
+	flying = bool(data.get("flying", flying))
+	var status_res: Dictionary = data.get("status_resist", {})
+	knockback_resist = clampf(float(status_res.get("knockback", knockback_resist)), 0.0, 1.0)
+	gold_reward = int(data.get("gold", gold_reward))
+	is_heavy = bool(data.get("is_heavy", is_heavy))
+	wall_stop_x = wall_x + attack_range
+	if _hp_bar != null:
+		_hp_bar.max_value = float(max_hp)
+		_hp_bar.value = float(current_hp)
+		_hp_bar.visible = false
+
+
+func _physics_process(delta: float) -> void:
+	if state == State.DEAD:
+		_death_timer += delta
+		modulate.a = maxf(0.0, 1.0 - _death_timer / 0.25)
+		if _death_timer >= 0.25:
+			queue_free()
+		return
+
+	if _hit_slow_timer > 0.0:
+		_hit_slow_timer = maxf(0.0, _hit_slow_timer - delta)
+
+	if _flash_timer > 0.0:
+		_flash_timer = maxf(0.0, _flash_timer - delta)
+		_body.modulate = Color(1.6, 1.6, 1.6, 1.0) if _flash_timer > 0.0 else Color.WHITE
+
+	if _hp_bar_timer > 0.0:
+		_hp_bar_timer = maxf(0.0, _hp_bar_timer - delta)
+		if _hp_bar_timer <= 0.0:
+			_hp_bar.visible = false
+
+	if _lunge_x < 0.0:
+		_lunge_x = minf(0.0, _lunge_x + 120.0 * delta)
+
+	match state:
+		State.WALK:
+			var speed_mult: float = 0.5 if _hit_slow_timer > 0.0 else 1.0
+			position.x -= move_speed * speed_mult * delta
+			_walk_time += delta * speed_mult
+			var bob_amp: float = 7.0 if flying else 4.0
+			_visual.position = Vector2(_lunge_x, sin(_walk_time * 9.0) * bob_amp)
+			if position.x <= wall_stop_x:
+				position.x = wall_stop_x
+				state = State.ATTACK
+				_attack_timer = attack_interval * 0.35
+		State.ATTACK:
+			_visual.position = Vector2(_lunge_x, 0.0)
+			if position.x > wall_stop_x + 8.0:
+				state = State.WALK
+				return
+			_attack_timer -= delta
+			if _attack_timer <= 0.0:
+				_attack_timer = attack_interval
+				_lunge_x = -14.0
+				attacked_wall.emit(atk, is_heavy)
+
+
+func take_hit(raw_damage: int, knockback: float = 0.0) -> bool:
+	if state == State.DEAD:
+		return false
+
+	var final_damage: int = maxi(1, raw_damage - def_val)
+	current_hp = maxi(0, current_hp - final_damage)
+	_hit_slow_timer = 0.22
+	_flash_timer = 0.09
+	_hp_bar_timer = 1.2
+	_hp_bar.value = float(current_hp)
+	_hp_bar.visible = true
+
+	var push: float = knockback * (1.0 - knockback_resist)
+	if push > 0.0:
+		position.x += push
+		if state == State.ATTACK and position.x > wall_stop_x + 8.0:
+			state = State.WALK
+
+	if current_hp <= 0:
+		_die()
+	return true
+
+
+func _die() -> void:
+	state = State.DEAD
+	_hp_bar.visible = false
+	_collision.set_deferred("disabled", true)
+	died.emit(self, gold_reward)
