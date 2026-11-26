@@ -63,7 +63,7 @@ Naming: files `snake_case`, classes `PascalCase` (`class_name EnemyBase`), autol
 
 ## Testing
 - Headless parse check: `godot --headless --path game --quit`.
-- Combat math unit tests: add **GUT** addon in Phase 2 (`game/addons/gut`), tests in `game/tests/`.
+- Combat math unit tests: `godot --headless --path game -s res://tests/test_combat.gd` (built-in `SceneTree` test runner, zero external addon required).
 - Manual playtest checklist per ROADMAP task.
 
 ## Builds / export

@@ -137,7 +137,7 @@ func _cast_skill(skill_id: String) -> void:
 		var stun_dur: float = float(params.get("stun_duration", 1.2))
 		for e in enemies:
 			if e.position.distance_to(impact_pos) <= radius:
-				e.take_hit(dmg, 12.0)
+				e.take_hit(dmg, 12.0, "wind")
 				e.apply_stun(stun_dur)
 		_spawn_skill_flash(impact_pos, radius, Color(0.45, 0.82, 1.0, 0.65))
 		trigger_shake(10.0)
@@ -146,7 +146,7 @@ func _cast_skill(skill_id: String) -> void:
 		var burn_dur: float = float(params.get("burn_duration", 3.0))
 		for e in enemies:
 			if e.position.distance_to(impact_pos) <= radius:
-				e.take_hit(dmg, 6.0)
+				e.take_hit(dmg, 6.0, "fire")
 				e.apply_burn(burn_dps, burn_dur)
 		_spawn_skill_flash(impact_pos, radius, Color(1.0, 0.42, 0.16, 0.55))
 		trigger_shake(12.0)
