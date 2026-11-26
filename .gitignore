@@ -1,0 +1,19 @@
+# Reference material: never commit
+reverse-engineering/
+*.apk
+
+# Godot
+.godot/
+game/.godot/
+*.import.tmp
+export_presets.cfg
+*.keystore
+
+# Builds
+build/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

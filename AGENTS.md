@@ -1,0 +1,38 @@
+# AGENTS.md — Defender IV (working title)
+
+Rules for every AI coding agent (Codex, Gemini, Claude, etc.) working on this repo. Read this file fully before doing anything.
+
+## Project in one paragraph
+A 2D landscape **castle-defense** game inspired by Defender II/III (Droidhen). The castle is on the right, enemies walk in from the left, and the player drags to aim a bow. Between waves the player buys upgrades. Hand-drawn 2D fantasy art. Targets are **Windows → Android → iOS (last)**. It is a learning/portfolio project, so there is **no monetization, no ads, no IAP and no analytics SDKs**.
+
+The owner is a computer-engineering graduate who **does not write code**. Agents do all implementation. Explain results in plain **Turkish** when reporting to the owner. Code, comments and identifiers are in English.
+
+## Source of truth
+| Doc | Purpose |
+|---|---|
+| `docs/GDD.md` | Game design: what the game is |
+| `docs/TECH.md` | Architecture, folder layout, data formats, coding conventions |
+| `docs/ROADMAP.md` | Ordered task list with acceptance criteria. **Work top-down; tick boxes when done.** |
+| `docs/ART_STYLE.md` | Visual style guide for AI-generated assets |
+
+If you change a design decision, update the relevant doc in the same commit.
+
+## Tech stack (fixed — do not change without owner approval)
+- **Godot 4.4+ stable**, **GDScript** with static typing. No C#, no GDExtension unless unavoidable.
+- Renderer: **Mobile**. Base resolution 1920×1080, stretch `canvas_items` / `expand`.
+- Godot project root: `game/` (open `game/project.godot`).
+- Game content (enemies, waves, upgrades, skills) lives in **JSON under `game/data/`**, never hard-coded.
+
+## Hard rules
+1. **Legal / IP:** `reverse-engineering/` contains the original APKs and the REA tool. Use it **for inspiration only**. NEVER copy art, audio, text, names, code or exact numeric tables from the APKs into `game/`. Mechanics are fine; assets and data are not. Write all numbers from scratch in our own balance.
+2. `reverse-engineering/` is git-ignored. Never commit it or move files out of it into `game/`.
+3. Small, testable steps: one ROADMAP task per commit. Message format: `feat(T1.2): drag-to-aim bow`.
+4. Every task must leave the project **runnable** (no parse errors). Verify headless if Godot is on PATH:
+   `godot --headless --path game --quit` (must exit with no script errors).
+5. Use placeholder shapes (ColorRect/Polygon2D) until Phase 3 (art). Don't block gameplay on art.
+6. Don't add plugins/addons without listing them in `docs/TECH.md`.
+7. Touch-first input: every action must work with a single finger. Mouse is emulated as touch.
+8. Keep scripts < ~300 lines; split by responsibility.
+
+## Done = 
+Code runs, ROADMAP checkbox ticked, docs updated if needed, committed. Give a short Turkish summary to the owner of what they can now try.

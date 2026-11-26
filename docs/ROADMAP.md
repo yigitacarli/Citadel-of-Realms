@@ -1,0 +1,49 @@
+# Roadmap
+
+Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pass.
+
+## Phase 0: Setup
+- [ ] **T0.1** Install Godot 4.4+ stable (e.g. `winget install GodotEngine.GodotEngine`) and make `godot` callable from a terminal. *Accept:* `godot --version` prints 4.4+.
+- [ ] **T0.2** Open `game/project.godot`, create `scenes/main/main.tscn` (a Label "Defender IV"), set it as the main scene. *Accept:* F5 shows the label; the headless check passes.
+- [ ] **T0.3** *(optional, inspiration)* Deeper analysis of `reverse-engineering/*.apk` using the REA tool or jadx/apktool: damage formula, difficulty curve across stages, economy and upgrade cost curves, enemy AI. Write findings **in our own words, with no copied tables** to `docs/RESEARCH.md`. Never copy assets.
+
+## Phase 1: Prototype (placeholder shapes)
+- [ ] **T1.1** Battle scene: ground line, castle wall (ColorRect) on the right with HP bar.
+- [ ] **T1.2** Archer on the wall: touch/drag to aim (show a trajectory dotted line), release/hold to fire arrows with a ballistic arc.
+- [ ] **T1.3** `EnemyBase`: walks right, stops at the wall, attacks on an interval, has an HP bar, dies on 0 HP.
+- [ ] **T1.4** `DataDB` autoload plus `data/enemies.json` and `data/stages.json`. Spawner reads stage 1 waves.
+- [ ] **T1.5** 3 enemy types: grunt, runner, flyer.
+- [ ] **T1.6** Win/lose result screen; restart button.
+*Phase accept:* the owner can play one full stage on Windows and it feels responsive.
+
+## Phase 2: Core loop
+- [ ] **T2.1** `GameState` + `SaveManager` (gold, stage progress, upgrade levels).
+- [ ] **T2.2** Main menu → stage select (10 stages, locked/unlocked, stars).
+- [ ] **T2.3** Upgrade screen driven by `data/upgrades.json` (bow damage, fire rate, wall HP, mana).
+- [ ] **T2.4** Mana bar + 2 skills (e.g. Lightning Strike, Fire Rain) with cooldowns.
+- [ ] **T2.5** `scripts/combat.gd` with element system + GUT unit tests.
+- [ ] **T2.6** Enemies: ranged and tank; stage 10 boss (placeholder).
+- [ ] **T2.7** Balance pass on stages 1–10.
+*Phase accept:* 10 playable stages with persistent progression.
+
+## Phase 3: Art & audio
+- [ ] **T3.1** Finalize `docs/ART_STYLE.md`; generate castle, archer, 5 enemies, forest background, UI kit.
+- [ ] **T3.2** Sprite animations (walk/attack/death) via AnimatedSprite2D or skeletal cut-out.
+- [ ] **T3.3** VFX (hit sparks, elemental particles), screen shake, damage numbers.
+- [ ] **T3.4** SFX + music (CC0 or properly licensed; record licenses in `game/assets/LICENSES.md`).
+
+## Phase 4: Android
+- [ ] **T4.1** Android export setup (SDK, JDK 17, debug keystore); APK runs on the owner's phone.
+- [ ] **T4.2** Touch tuning, safe areas/notch, performance (60 fps on a mid-range phone).
+
+## Phase 5: Content & twists
+- [ ] **T5.1** Prototype element combos; playtest; keep or cut (update GDD §6).
+- [ ] **T5.2** Towers on wall slots.
+- [ ] **T5.3** Roguelite card pick between waves; playtest; keep or cut.
+- [ ] **T5.4** Worlds 2–4, more enemies/bosses, endless mode.
+
+## Phase 6: Release
+- [ ] **T6.1** Final name + logo + icon (replace the "Defender IV" placeholder everywhere; trademark risk).
+- [ ] **T6.2** Windows build on itch.io.
+- [ ] **T6.3** Google Play internal testing → release (privacy policy page, store listing).
+- [ ] **T6.4** iOS build on the Mac → TestFlight → App Store.
