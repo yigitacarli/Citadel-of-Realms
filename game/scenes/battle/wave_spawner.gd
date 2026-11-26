@@ -3,6 +3,7 @@ extends Node
 
 signal wave_started(wave_index: int, total_waves: int)
 signal enemy_spawned(enemy: EnemyBase)
+signal boss_spawned(boss_name: String)
 signal all_waves_cleared
 
 const SPAWN_X: float = 2010.0
@@ -16,6 +17,7 @@ var entities_container: Node2D = null
 var wall_front_x: float = 260.0
 
 var _waves: Array = []
+var _boss_id: String = ""
 var _current_wave: int = -1
 var _spawn_queue: Array[Dictionary] = []
 var _wave_clock: float = 0.0
@@ -30,6 +32,8 @@ func start_stage(stage_id: int) -> void:
 	if stage.is_empty():
 		return
 	_waves = stage.get("waves", [])
+	var raw_boss: Variant = stage.get("boss", null)
+	_boss_id = str(raw_boss) if raw_boss != null else ""
 	_current_wave = -1
 	_alive_count = 0
 	_spawn_queue.clear()
@@ -55,7 +59,7 @@ func _process(delta: float) -> void:
 	_wave_clock += delta
 	while not _spawn_queue.is_empty() and float(_spawn_queue[0]["time"]) <= _wave_clock:
 		var entry: Dictionary = _spawn_queue.pop_front()
-		_spawn_enemy(str(entry["enemy"]))
+		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)))
 
 	if _spawn_queue.is_empty() and _alive_count <= 0:
 		if _current_wave + 1 >= _waves.size():
@@ -89,13 +93,20 @@ func _begin_next_wave() -> void:
 				"time": start_t + float(i) * interval,
 			})
 
+	if _current_wave == _waves.size() - 1 and not _boss_id.is_empty():
+		_spawn_queue.append({
+			"enemy": _boss_id,
+			"time": 2.2,
+			"is_boss": true,
+		})
+
 	_spawn_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return float(a["time"]) < float(b["time"])
 	)
 	wave_started.emit(_current_wave + 1, _waves.size())
 
 
-func _spawn_enemy(enemy_id: String) -> void:
+func _spawn_enemy(enemy_id: String, is_boss: bool = false) -> void:
 	if entities_container == null:
 		return
 	var data: Dictionary = DataDB.get_enemy(enemy_id)
@@ -109,13 +120,15 @@ func _spawn_enemy(enemy_id: String) -> void:
 
 	var enemy: EnemyBase = packed.instantiate() as EnemyBase
 	var is_flying: bool = bool(data.get("flying", false))
-	var spawn_y: float = randf_range(FLYER_Y_MIN, FLYER_Y_MAX) if is_flying else randf_range(GROUND_Y_MIN, GROUND_Y_MAX)
+	var spawn_y: float = 760.0 if is_boss else (randf_range(FLYER_Y_MIN, FLYER_Y_MAX) if is_flying else randf_range(GROUND_Y_MIN, GROUND_Y_MAX))
 	enemy.position = Vector2(SPAWN_X, spawn_y)
 	entities_container.add_child(enemy)
 	enemy.setup_from_dict(data, wall_front_x)
 	_alive_count += 1
 	enemy.died.connect(_on_enemy_died)
 	enemy_spawned.emit(enemy)
+	if is_boss:
+		boss_spawned.emit(str(data.get("name", "BOSS")))
 
 
 func _get_cached_scene(path: String) -> PackedScene:

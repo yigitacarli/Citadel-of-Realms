@@ -5,6 +5,7 @@ enum State { WALK, ATTACK, DEAD }
 
 signal died(enemy: EnemyBase, gold_reward: int)
 signal attacked_wall(damage: int, is_heavy: bool)
+signal fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool)
 
 @export var enemy_id: String = "grunt"
 @export var max_hp: int = 30
@@ -15,6 +16,7 @@ signal attacked_wall(damage: int, is_heavy: bool)
 @export var attack_interval: float = 1.2
 @export var element: String = "none"
 @export var flying: bool = false
+@export var ranged: bool = false
 @export var knockback_resist: float = 0.0
 @export var stun_resist: float = 0.0
 @export var burn_resist: float = 0.0
@@ -65,6 +67,7 @@ func setup_from_dict(data: Dictionary, wall_x: float) -> void:
 	var raw_res: Variant = data.get("resist", {})
 	element_resist = (raw_res as Dictionary).duplicate(true) if raw_res is Dictionary else {}
 	flying = bool(data.get("flying", flying))
+	ranged = bool(data.get("ranged", ranged))
 	var status_res: Dictionary = data.get("status_resist", {})
 	knockback_resist = clampf(float(status_res.get("knockback", knockback_resist)), 0.0, 1.0)
 	stun_resist = clampf(float(status_res.get("stun", stun_resist)), 0.0, 1.0)
@@ -139,7 +142,10 @@ func _physics_process(delta: float) -> void:
 			if _attack_timer <= 0.0:
 				_attack_timer = attack_interval
 				_lunge_x = -14.0
-				attacked_wall.emit(atk, is_heavy)
+				if ranged:
+					fired_projectile.emit(global_position + Vector2(-28.0, -48.0), atk, is_heavy)
+				else:
+					attacked_wall.emit(atk, is_heavy)
 
 
 func take_hit(raw_damage: int, knockback: float = 0.0, atk_element: String = "none", is_crit: bool = false) -> bool:

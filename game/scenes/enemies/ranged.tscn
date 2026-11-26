@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+
+[node name="Ranged" instance=ExtResource("1_base")]
+scale = Vector2(0.95, 1.0)
+ranged = true
+
+[node name="Body" parent="Visual" index="1"]
+color = Color(0.18, 0.58, 0.68, 1)
+
+[node name="Staff" type="Polygon2D" parent="Visual" index="2"]
+color = Color(0.55, 0.36, 0.2, 1)
+polygon = PackedVector2Array(-34, -80, -28, -80, -28, 0, -34, 0)
+
+[node name="Orb" type="Polygon2D" parent="Visual" index="3"]
+color = Color(0.4, 0.98, 0.9, 1)
+polygon = PackedVector2Array(-38, -84, -31, -92, -24, -84, -31, -76)

@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+
+[node name="Tank" instance=ExtResource("1_base")]
+scale = Vector2(1.38, 1.32)
+is_heavy = true
+
+[node name="Body" parent="Visual" index="1"]
+color = Color(0.45, 0.38, 0.3, 1)
+
+[node name="Shield" type="Polygon2D" parent="Visual" index="2"]
+color = Color(0.62, 0.65, 0.7, 1)
+polygon = PackedVector2Array(-36, -66, -24, -66, -24, -6, -36, -12)

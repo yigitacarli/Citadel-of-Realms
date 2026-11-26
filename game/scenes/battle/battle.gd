@@ -1,6 +1,8 @@
 class_name BattleScene
 extends Node2D
 
+const ENEMY_PROJ_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_projectile.tscn")
+
 var _display_hp: float = 200.0
 var _mana: float = 100.0
 var _max_mana: float = 100.0
@@ -50,6 +52,7 @@ func _ready() -> void:
 	wave_spawner.wall_front_x = castle.wall_front_x
 	wave_spawner.wave_started.connect(_on_wave_started)
 	wave_spawner.enemy_spawned.connect(_on_enemy_spawned)
+	wave_spawner.boss_spawned.connect(_on_boss_spawned)
 	wave_spawner.all_waves_cleared.connect(_on_all_waves_cleared)
 	result_screen.restart_requested.connect(_on_restart_requested)
 	result_screen.next_stage_requested.connect(_on_next_stage_requested)
@@ -248,7 +251,20 @@ func _on_wave_started(wave_index: int, total_waves: int) -> void:
 
 func _on_enemy_spawned(enemy: EnemyBase) -> void:
 	enemy.attacked_wall.connect(castle.take_damage)
+	enemy.fired_projectile.connect(_on_enemy_fired_projectile)
 	enemy.died.connect(_on_enemy_died)
+
+
+func _on_enemy_fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool) -> void:
+	var proj: EnemyProjectile = ENEMY_PROJ_SCENE.instantiate() as EnemyProjectile
+	projectiles.add_child(proj)
+	proj.setup(start_pos, castle.wall_front_x, damage, is_heavy)
+	proj.hit_wall.connect(castle.take_damage)
+
+
+func _on_boss_spawned(boss_name: String) -> void:
+	set_wave_text("BOSS: %s!" % boss_name)
+	trigger_shake(14.0)
 
 
 func _on_enemy_died(_enemy: EnemyBase, gold: int) -> void:

@@ -22,7 +22,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [x] **T2.3** Upgrade screen driven by `data/upgrades.json` (bow damage, fire rate, wall HP, mana).
 - [x] **T2.4** Mana bar + 2 skills (e.g. Lightning Strike, Fire Rain) with cooldowns.
 - [x] **T2.5** `scripts/combat.gd` with element system + headless unit tests (`game/tests/test_combat.gd`).
-- [ ] **T2.6** Enemies: ranged and tank; stage 10 boss (placeholder).
+- [x] **T2.6** Enemies: ranged and tank; stage 10 boss (placeholder).
 - [ ] **T2.7** Balance pass on stages 1–10.
 *Phase accept:* 10 playable stages with persistent progression.
 

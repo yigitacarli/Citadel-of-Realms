@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+
+[node name="BossForest" instance=ExtResource("1_base")]
+scale = Vector2(2.05, 1.95)
+is_heavy = true
+
+[node name="Body" parent="Visual" index="1"]
+color = Color(0.16, 0.48, 0.26, 1)
+
+[node name="Crown" type="Polygon2D" parent="Visual" index="2"]
+color = Color(0.96, 0.78, 0.22, 1)
+polygon = PackedVector2Array(-24, -72, -20, -90, -8, -76, 0, -94, 8, -76, 20, -90, 24, -72)
