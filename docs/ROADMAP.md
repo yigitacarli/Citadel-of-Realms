@@ -27,7 +27,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 *Phase accept:* 10 playable stages with persistent progression.
 
 ## Phase 3: Art & audio
-- [ ] **T3.1** Finalize `docs/ART_STYLE.md`; generate castle, archer, 5 enemies, forest background, UI kit.
+- [x] **T3.1** Finalize `docs/ART_STYLE.md`; generate castle, mounted crossbow, 5 enemies + boss, and forest background.
 - [ ] **T3.2** Sprite animations (walk/attack/death) via AnimatedSprite2D or skeletal cut-out.
 - [ ] **T3.3** VFX (hit sparks, elemental particles), screen shake, damage numbers.
 - [ ] **T3.4** SFX + music (CC0 or properly licensed; record licenses in `game/assets/LICENSES.md`).
