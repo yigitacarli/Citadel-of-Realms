@@ -1,52 +1,53 @@
 # Game Design Document — Defender IV (working title)
 
 ## 1. Pitch
-Hold the last castle wall against waves of elemental monsters. Drag to aim and release to shoot. Combine elemental skills for chain combos. Spend loot between battles to grow your bow, wall, towers and magic.
+Hold the last fortress rampart against endless waves of dark-fantasy elemental monsters across 4 realms and 500+ scaling stages. Hold to auto-fire straight-line bolts from a mounted fortress crossbow, drag-and-drop elemental spells for chain combos, draft roguelite power-up cards between waves, and fortify your wall with twin auto-turrets and a lava moat.
 
-## 2. Inspiration notes (from analysis of Defender III, mechanics only)
-Surface analysis of `defender3_2.9.8.apk` (Cocos2d-x, data in `assets/data/data.json`). Its content: 1207 monster entries in 20 visual models across 4 world themes (forest, desert, snow, volcano), ~54–62 skills, 12 towers, 288/480 stage entries, 50 boss configs, arena, quests, daily rewards and lots of IAP packs.
-Patterns worth keeping:
-- **4 elements in a cycle:** Wind > Earth > Water > Fire > Wind. Elemental bows deal +X% to the weak element. Enemies have per-element resistance.
-- **Enemy stats:** HP, attack, defense, 4 elemental resists, move speed, attack range, attack speed, and status resists (stun, freeze, burn, paralysis, knockback).
-- **Skills:** cost mana, have a cooldown, level 1–5, then evolve I → II → III (e.g. 1 blade → 3 → 5).
-- **Stage data** is just rows of `monster, quantity, start_time` plus an optional boss. Simple and data-driven.
-Patterns to **avoid**: aggressive IAP, monthly cards, energy timers, gacha.
-> See [T0.3 research findings](RESEARCH.md) for damage, stage scaling, economy, and enemy behavior.
+## 2. Core Identity: What Stays vs. What Makes Defender IV Unique
+- **Classic Defender II/III DNA (Kept):**
+  - Top-down 2.5D (~75° bird's-eye) arena view: **no sky/horizon**. The entire left edge is the castle rampart (mounted crossbow in the vertical center, 2 circular turret slots above and below); the remaining ~85% of the screen is open battleground floor.
+  - Touch/hold anywhere on the battlefield to rotate the mounted crossbow smoothly and auto-fire **straight-line bolts** (no gravity).
+  - Drag-and-drop AoE spell targeting with live range ring, target highlighting, and cancel-on-return.
+  - Deep long-term progression scaling up to **500+ stages** (hand-crafted stages 1–10 + formulaic procedural scaling for stages 11–500+, with mini-bosses every 10th stage and mega-bosses every 50th stage).
+- **Defender IV Modern Innovations (Our Difference):**
+  - **Elemental Chain Combos:** Freeze + Lightning = **Shatter (×1.5)**; Freeze + Fire = **Steam Burst (×1.35)**; Burn + Wind = **Firestorm**.
+  - **Roguelite Wave Cards:** Between waves, pick 1 of 3 temporary stage modifiers (e.g. *Ricochet Bolts*, *Explosive 5th Shot*, *Crit Restores Mana*, *Double Turret Speed*) so every run feels fresh.
+  - **Customizable Fortress & Crossbow:** Twin wall turrets (Arrow / Elemental), front-of-wall **Lava Moat**, and elemental crossbow tips.
+  - **100% Fair Progression:** Zero ads, zero IAP, zero energy timers — everything is earned through play and strategy.
 
-## 3. Core loop
+## 3. Core Loop
 ```
-Battle (1 stage, 3–8 waves) → Loot (gold, gems) → Upgrade screen → Next stage
-                                    ↑ every 10th stage = Boss
+Main Menu → Stage Select (1–500+) → Battle (Waves + Roguelite Card Picks + Bosses)
+                ↑                                        ↓
+         3-Tab Upgrade Hub  ←────── Gold, Gems & Stars ──┘
 ```
 
-## 4. Battle
-- **View:** landscape, side view. Castle wall on the **left** (anchored near the left edge, ~x 180–260), with a mounted **automatic crossbow / ballista (arbalet)** centered on the wall (no human character on the tower, like Defender II/III). Enemies spawn off-screen right, walk left across a multi-lane Y-band (`y` 560–940 with Y-sorting), stop at the wall and attack it.
-- **Aim & Fire:** touch/hold anywhere on the battlefield to rotate the bow toward the pointer and **auto-fire straight-line arrows** (no gravity) on cooldown; drag to track targets; release to stop firing. Aiming listens via `_unhandled_input` so UI buttons never trigger stray shots.
-- **Hit Feel:** arrows apply a brief micro-slow on hit; enemy HP bars stay hidden until damaged (~1 s visibility); wall HP and mana bars smoothly interpolate; wall hits trigger brief flash + tiered screen shake.
-- **Wall HP:** reaches 0 → defeat. Survive all waves → victory with 1–3 stars (by remaining wall HP: ≥80% = 3★, ≥40% = 2★, >0% = 1★).
-- **Mana:** regenerates over time. Skill buttons (bottom bar, up to 4 slots) cost mana and have cooldowns.
-- **Enemy types (MVP):** Grunt (melee, slow), Runner (fast, low HP), Flyer (ignores ground lanes, attacks wall from the air), Ranged (shoots from a distance), Tank (high HP, knockback resist). Bosses have phases, high CC resist, and special attacks.
-- **Status effects:** Burn (DoT), Freeze (slow → frozen), Shock (slow/stun), Wet (amplifies Shock), Knockback.
+## 4. Battle & Controls
+- **View:** Landscape, top-down 2.5D (~75°). Full-height left castle wall (`x = 0..280`), crossbow mounted at vertical center (`y = 540`), twin turret pads at `y = 220` and `y = 860`. Enemies walk right-to-left across the entire battleground (`y = 140..940`); flyers glide over the same arena with ground shadows underneath.
+- **HUD Layout:**
+  - Top-left: Pause/Menu, Gold, Gems.
+  - Top-center/right: Stage title + Wave Progress Bar.
+  - Bottom-left: Compact Castle HP + Mana bars.
+  - Bottom-right: Circular/compact Skill buttons with cooldown overlays.
+- **Aim & Fire:** Hold anywhere on the battlefield (`_unhandled_input`) to smoothly rotate the crossbow and auto-fire straight-line bolts. Release to stop.
+- **Hit Feel:** Micro-slow on hit, temporary enemy HP bars (~1.2 s after damage), floating damage numbers, hit sparks, smooth HP/Mana bars, and tiered screen shake.
+- **Win/Lose:** Wall HP = 0 → Defeat (keep kill gold). Clear all waves → Victory with 1–3 stars (≥80% = 3★, ≥40% = 2★, >0% = 1★) + stage bonus gold & gems.
 
-## 5. Progression (between battles)
-| Category | Upgrades |
+## 5. Progression & Economy (3-Tab Upgrade Hub)
+| Tab | Upgrades |
 |---|---|
-| Bow | Damage, fire rate, multishot, crit chance, element (Wind/Earth/Water/Fire) |
-| Wall | Max HP, repair per wave, thorns |
-| Magic | Max mana, mana regen, skill unlock/level/evolve |
-| Towers | 2–4 wall slots; elemental auto-turrets with upgrade levels |
-Currencies: **Gold** (every kill, used for most upgrades) and **Gems** (stars and bosses, used for unlocks/evolutions). Everything is earnable by playing. No real money.
+| **Arbalet (Bow)** | Damage, Fire Rate, Multishot (1–5), Crit Chance, Knockback (Power Shot), Poison/Elemental Tips, Bonus Gold |
+| **Kale (Wall)** | Wall Max HP, Twin Wall Turrets (unlock 1–2, attack, speed/splash), Lava Moat (unlock, tick damage, slow) |
+| **Büyü (Magic)** | Max Mana, Mana Regen, Spell Upgrades (Lightning Strike, Fire Rain, Frost Nova) |
+- **Dual Currencies:** **Gold** (every kill + stage clear, scales smoothly with stage number) for everyday stat levels (up to Lv 50–100+); **Gems** (stars, milestones, bosses) for major unlocks (Multishot, Turret Slots, Lava Moat, Spell Evolutions).
 
-## 6. Modern twists (candidates, decide after prototype playtest)
-- [ ] **Element combos:** Wet + Lightning = chain shock. Burn + Wind = spreading fire. Freeze + Earth = shatter.
-- [ ] **Roguelite card pick:** after each wave pick 1 of 3 temporary buffs for that stage.
-- [ ] **Tower placement** on wall slots.
-- [ ] **Boss fights** with telegraphed attacks.
-- [ ] **Endless mode** with a local high-score table.
+## 6. Realms & Modes
+- **4 Dark-Fantasy Realms** (each with tactical identity, cycling across 500+ stages):
+  1. **Karanlık Orman** (Dark Forest): Balanced baseline, fast wolves & shamans.
+  2. **Kızıl Çöl** (Crimson Desert): Armored beetles & sandstorm surges.
+  3. **Donmuş Zirve** (Frozen Peak): Frost-resistant foes (Fire combos shine).
+  4. **Volkanik Yarık** (Volcanic Rift): Fire-resistant brutes (Frost + Lightning critical).
+- **Endless Mode:** Local high-score survival with overtime difficulty ramp after 3 minutes.
 
-## 7. Content targets
-- MVP: 1 world, 10 stages, 5 enemy types, 1 boss, 4 skills, 1 tower.
-- v1.0: 4 worlds (Forest, Desert, Snow, Volcano) × 15 stages, ~16 enemies, 4 bosses, 12 skills, 4 towers.
-
-## 8. Platforms & controls
-Windows (mouse = touch), Android, iOS (last). Single-finger play. Pause button top-left. Offline only. Local save (`user://save.json`).
+## 7. Platforms
+**Windows first** until the full game reaches Defender II/III+ polish (art, animations, audio, 500+ stage progression, roguelite cards, turrets, lava moat). Android & iOS porting comes only after owner sign-off on the Windows build. Local save at `user://save.json`.

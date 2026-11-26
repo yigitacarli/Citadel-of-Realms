@@ -1,16 +1,22 @@
-# Art Style Guide (draft)
+# Art Style Guide — Dark Medieval Fantasy
 
-**Direction:** hand-drawn 2D fantasy, painterly and warm, readable at phone size. Spirit of Defender III, but **original designs**. Never trace or reference its sprites directly.
+**Direction:** **Dark Medieval Fantasy with Glowing Magic** (Option A). Moody, atmospheric dark-stone & shadowed-forest palette so glowing spells, bright bolts, elemental runes, and enemy silhouettes pop with maximum clarity. 100% original designs — never trace or copy APK sprites.
 
-## Rules for AI-generated assets
-- Side view (enemies face **left**, toward the castle on the left). Consistent light from the top-left.
-- Clean silhouettes, slightly thick dark-brown outlines, soft cel shading, saturated but not neon.
-- Transparent PNG, character height ~256 px (enemies) / 512 px (bosses), backgrounds 3840×1080 split into parallax layers (far, mid, near).
-- Element color coding: **Wind** = mint green, **Earth** = ochre/brown, **Water** = azure blue, **Fire** = orange-red. Use it on enemies' accents, projectiles and UI icons.
-- Worlds: Forest (green and gold), Desert (sand and turquoise), Snow (white and ice blue), Volcano (black and lava orange).
-- UI: parchment + dark wood + gold trim; large touch targets (≥ 120 px at 1080p).
+## Camera & Perspective
+- **Top-down 2.5D (~75° bird's-eye angle)** matching classic castle-defense readability:
+  - **No sky or horizon** on battle maps — 100% of the viewport is usable battleground floor + full-height left castle rampart.
+  - **Castle rampart** runs vertically along the entire left edge (`y = 0..1080`), with the mounted crossbow centered (`y = 540`) and two circular turret watchtowers above and below it.
+  - **Enemies** face left toward the rampart, cast soft dark ground shadows underneath them, and sort cleanly by Y-coordinate. Flyers float higher above their shadows on the same arena floor.
 
-## Base prompt template
-> "2D hand-painted fantasy game sprite, side view facing right, {SUBJECT}, clean thick dark outline, soft cel shading, warm lighting from top-left, {ELEMENT COLOR} accents, transparent background, mobile game asset, consistent style"
+## Color & Lighting
+- **Environments:** Desaturated deep moss, slate stone, scorched earth, dark ice — low-to-medium luminance so VFX shine.
+- **Element Glow Palette:**
+  - **Wind / Lightning:** Electric cyan-white & mint (`#66F0FF`)
+  - **Fire / Lava:** Molten orange-gold (`#FF6B1A`)
+  - **Water / Frost:** Glacial azure-ice (`#5CC8FF`)
+  - **Earth / Poison:** Ochre gold & emerald rune (`#4AE068`)
+- **UI:** Dark oak wood panels, tarnished gold/bronze bevel borders, parchment-cream text with dark outlines (`game/assets/ui_theme.tres`).
 
-Save sources/prompts next to assets in `game/assets/_prompts.md` for reproducibility.
+## Animation & Audio Quality Standards
+- **Animations:** Replace static bobbing with **articulated multi-part 2D rigs** (separate torso, head, weapon arm, legs/wings animated via `AnimationPlayer`) or **clean multi-frame sprite sheets** for walk, attack wind-up/strike, and death.
+- **Audio:** Replace simple synthetic beeps with high-quality CC0/open-licensed medieval fantasy SFX (bowstring tension, armor/flesh impacts, thunderclaps, fire blasts, stone thuds) + looping dark-fantasy battle music, documented in `game/assets/LICENSES.md`.
