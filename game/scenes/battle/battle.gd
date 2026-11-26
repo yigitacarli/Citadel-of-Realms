@@ -1,9 +1,12 @@
 class_name BattleScene
 extends Node2D
 
-const BASE_CAMERA_POS := Vector2(960.0, 540.0)
-
 var _display_hp: float = 200.0
+var _mana: float = 100.0
+var _max_mana: float = 100.0
+var _mana_regen: float = 6.0
+var _display_mana: float = 100.0
+var _skill_cooldowns: Dictionary = {}
 var _shake_strength: float = 0.0
 var _shake_decay: float = 28.0
 var _is_battle_over: bool = false
@@ -19,8 +22,12 @@ var _kills: int = 0
 @onready var camera: Camera2D = $Camera2D
 @onready var hp_bar: ProgressBar = $HUD/TopBar/HpPanel/HpBar
 @onready var hp_label: Label = $HUD/TopBar/HpPanel/HpLabel
+@onready var mana_bar: ProgressBar = $HUD/TopBar/ManaPanel/ManaBar
+@onready var mana_label: Label = $HUD/TopBar/ManaPanel/ManaLabel
 @onready var wave_label: Label = $HUD/TopBar/WaveLabel
 @onready var gold_label: Label = $HUD/TopBar/GoldLabel
+@onready var lightning_btn: Button = $HUD/SkillBar/LightningButton
+@onready var fire_rain_btn: Button = $HUD/SkillBar/FireRainButton
 @onready var result_screen: ResultScreen = $HUD/ResultScreen
 
 
@@ -31,6 +38,11 @@ func _ready() -> void:
 	archer.arrow_damage = GameState.get_bow_damage()
 	archer.fire_interval = GameState.get_fire_interval()
 	archer.arrow_count = GameState.get_arrow_count()
+	_max_mana = GameState.get_max_mana()
+	_mana_regen = GameState.get_mana_regen()
+	_mana = _max_mana
+	_display_mana = _mana
+
 	castle.damaged.connect(_on_castle_damaged)
 	castle.destroyed.connect(_on_castle_destroyed)
 	archer.projectiles_container = projectiles
@@ -42,11 +54,18 @@ func _ready() -> void:
 	result_screen.restart_requested.connect(_on_restart_requested)
 	result_screen.next_stage_requested.connect(_on_next_stage_requested)
 	result_screen.stage_select_requested.connect(_on_stage_select_requested)
+	lightning_btn.pressed.connect(_cast_skill.bind("lightning_strike"))
+	fire_rain_btn.pressed.connect(_cast_skill.bind("fire_rain"))
+
 	_display_hp = float(castle.max_hp)
 	hp_bar.max_value = float(castle.max_hp)
 	hp_bar.value = _display_hp
+	mana_bar.max_value = _max_mana
+	mana_bar.value = _display_mana
 	_update_hp_text()
+	_update_mana_text()
 	_update_gold_text()
+	_update_skill_buttons()
 	wave_spawner.start_stage(_stage_id)
 
 
@@ -55,6 +74,17 @@ func _process(delta: float) -> void:
 	if not is_equal_approx(_display_hp, target_hp):
 		_display_hp = move_toward(_display_hp, target_hp, maxf(60.0, absf(target_hp - _display_hp) * 6.0) * delta)
 		hp_bar.value = _display_hp
+
+	if not _is_battle_over:
+		_mana = minf(_max_mana, _mana + _mana_regen * delta)
+		for sid in _skill_cooldowns.keys():
+			_skill_cooldowns[sid] = maxf(0.0, float(_skill_cooldowns[sid]) - delta)
+		_update_skill_buttons()
+
+	if not is_equal_approx(_display_mana, _mana):
+		_display_mana = move_toward(_display_mana, _mana, maxf(40.0, absf(_mana - _display_mana) * 6.0) * delta)
+		mana_bar.value = _display_mana
+		_update_mana_text()
 
 	if _shake_strength > 0.1:
 		_shake_strength = maxf(0.0, _shake_strength - _shake_decay * delta)
@@ -75,8 +105,108 @@ func set_wave_text(text: String) -> void:
 		wave_label.text = text
 
 
+func _cast_skill(skill_id: String) -> void:
+	if _is_battle_over:
+		return
+	var skill: Dictionary = DataDB.get_skill(skill_id)
+	if skill.is_empty():
+		return
+	var cd_left: float = float(_skill_cooldowns.get(skill_id, 0.0))
+	var mana_cost: float = float(skill.get("mana", 30.0))
+	if cd_left > 0.0 or _mana < mana_cost:
+		return
+
+	var enemies: Array[EnemyBase] = _get_living_enemies()
+	if enemies.is_empty():
+		return
+
+	_mana -= mana_cost
+	_skill_cooldowns[skill_id] = float(skill.get("cooldown", 8.0))
+	var params: Dictionary = skill.get("params", {})
+	var dmg: int = int(params.get("damage", 40))
+	var radius: float = float(params.get("radius", 240.0))
+
+	# Target the enemy closest to the castle wall
+	var focus: EnemyBase = enemies[0]
+	for e in enemies:
+		if e.position.x < focus.position.x:
+			focus = e
+	var impact_pos: Vector2 = focus.position
+
+	if skill_id == "lightning_strike":
+		var stun_dur: float = float(params.get("stun_duration", 1.2))
+		for e in enemies:
+			if e.position.distance_to(impact_pos) <= radius:
+				e.take_hit(dmg, 12.0)
+				e.apply_stun(stun_dur)
+		_spawn_skill_flash(impact_pos, radius, Color(0.45, 0.82, 1.0, 0.65))
+		trigger_shake(10.0)
+	elif skill_id == "fire_rain":
+		var burn_dps: int = int(params.get("burn_dps", 8))
+		var burn_dur: float = float(params.get("burn_duration", 3.0))
+		for e in enemies:
+			if e.position.distance_to(impact_pos) <= radius:
+				e.take_hit(dmg, 6.0)
+				e.apply_burn(burn_dps, burn_dur)
+		_spawn_skill_flash(impact_pos, radius, Color(1.0, 0.42, 0.16, 0.55))
+		trigger_shake(12.0)
+
+	_update_mana_text()
+	_update_skill_buttons()
+
+
+func _get_living_enemies() -> Array[EnemyBase]:
+	var list: Array[EnemyBase] = []
+	for child in entities.get_children():
+		if child is EnemyBase:
+			var e: EnemyBase = child as EnemyBase
+			if e.state != EnemyBase.State.DEAD:
+				list.append(e)
+	return list
+
+
+func _spawn_skill_flash(center: Vector2, radius: float, tint: Color) -> void:
+	var poly := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in range(20):
+		var a: float = TAU * float(i) / 20.0
+		pts.append(Vector2(cos(a), sin(a)) * radius)
+	poly.polygon = pts
+	poly.color = tint
+	poly.position = center
+	projectiles.add_child(poly)
+	var tw: Tween = create_tween()
+	tw.tween_property(poly, "modulate:a", 0.0, 0.38)
+	tw.tween_callback(poly.queue_free)
+
+
+func _update_skill_buttons() -> void:
+	_sync_skill_button(lightning_btn, "lightning_strike")
+	_sync_skill_button(fire_rain_btn, "fire_rain")
+
+
+func _sync_skill_button(btn: Button, skill_id: String) -> void:
+	var skill: Dictionary = DataDB.get_skill(skill_id)
+	if skill.is_empty():
+		btn.disabled = true
+		return
+	var cd_left: float = float(_skill_cooldowns.get(skill_id, 0.0))
+	var mana_cost: int = int(skill.get("mana", 30))
+	var sname: String = str(skill.get("name", skill_id))
+	if cd_left > 0.05:
+		btn.text = "%s (%.1fs)" % [sname, cd_left]
+		btn.disabled = true
+	else:
+		btn.text = "%s (%d Mana)" % [sname, mana_cost]
+		btn.disabled = _is_battle_over or _mana < float(mana_cost)
+
+
 func _update_hp_text() -> void:
 	hp_label.text = "Kale Canı: %d / %d" % [castle.current_hp, castle.max_hp]
+
+
+func _update_mana_text() -> void:
+	mana_label.text = "Mana: %d / %d" % [int(floor(_mana)), int(round(_max_mana))]
 
 
 func _update_gold_text() -> void:
@@ -104,6 +234,7 @@ func _on_castle_destroyed() -> void:
 	archer.set_firing_enabled(false)
 	wave_spawner.stop()
 	_update_hp_text()
+	_update_skill_buttons()
 	set_wave_text("Yenilgi — Kale Yıkıldı!")
 	if _gold_earned > 0:
 		GameState.add_currencies(_gold_earned, 0)
@@ -131,6 +262,7 @@ func _on_all_waves_cleared() -> void:
 		return
 	_is_battle_over = true
 	archer.set_firing_enabled(false)
+	_update_skill_buttons()
 	var stage: Dictionary = DataDB.get_stage(_stage_id)
 	var reward: Dictionary = stage.get("reward", {})
 	var bonus_gold: int = int(reward.get("gold", 0))

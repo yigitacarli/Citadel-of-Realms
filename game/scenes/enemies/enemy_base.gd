@@ -15,6 +15,8 @@ signal attacked_wall(damage: int, is_heavy: bool)
 @export var attack_interval: float = 1.2
 @export var flying: bool = false
 @export var knockback_resist: float = 0.0
+@export var stun_resist: float = 0.0
+@export var burn_resist: float = 0.0
 @export var gold_reward: int = 3
 @export var is_heavy: bool = false
 
@@ -24,6 +26,10 @@ var wall_stop_x: float = 260.0
 
 var _attack_timer: float = 0.0
 var _hit_slow_timer: float = 0.0
+var _stun_timer: float = 0.0
+var _burn_timer: float = 0.0
+var _burn_tick_timer: float = 0.0
+var _burn_dps: int = 0
 var _flash_timer: float = 0.0
 var _hp_bar_timer: float = 0.0
 var _walk_time: float = 0.0
@@ -56,6 +62,8 @@ func setup_from_dict(data: Dictionary, wall_x: float) -> void:
 	flying = bool(data.get("flying", flying))
 	var status_res: Dictionary = data.get("status_resist", {})
 	knockback_resist = clampf(float(status_res.get("knockback", knockback_resist)), 0.0, 1.0)
+	stun_resist = clampf(float(status_res.get("stun", stun_resist)), 0.0, 1.0)
+	burn_resist = clampf(float(status_res.get("burn", burn_resist)), 0.0, 1.0)
 	gold_reward = int(data.get("gold", gold_reward))
 	is_heavy = bool(data.get("is_heavy", is_heavy))
 	wall_stop_x = wall_x + attack_range
@@ -76,9 +84,27 @@ func _physics_process(delta: float) -> void:
 	if _hit_slow_timer > 0.0:
 		_hit_slow_timer = maxf(0.0, _hit_slow_timer - delta)
 
+	if _burn_timer > 0.0:
+		_burn_timer = maxf(0.0, _burn_timer - delta)
+		_burn_tick_timer += delta
+		if _burn_tick_timer >= 0.5:
+			_burn_tick_timer -= 0.5
+			take_hit(maxi(1, int(round(float(_burn_dps) * 0.5))), 0.0)
+			if state == State.DEAD:
+				return
+
+	if _stun_timer > 0.0:
+		_stun_timer = maxf(0.0, _stun_timer - delta)
+		_body.modulate = Color(0.7, 0.9, 1.4, 1.0)
+		return
+
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		_body.modulate = Color(1.6, 1.6, 1.6, 1.0) if _flash_timer > 0.0 else Color.WHITE
+	elif _burn_timer > 0.0:
+		_body.modulate = Color(1.3, 0.75, 0.55, 1.0)
+	else:
+		_body.modulate = Color.WHITE
 
 	if _hp_bar_timer > 0.0:
 		_hp_bar_timer = maxf(0.0, _hp_bar_timer - delta)
@@ -132,6 +158,23 @@ func take_hit(raw_damage: int, knockback: float = 0.0) -> bool:
 	if current_hp <= 0:
 		_die()
 	return true
+
+
+func apply_stun(duration: float) -> void:
+	if state == State.DEAD:
+		return
+	var effective: float = duration * (1.0 - stun_resist)
+	if effective > 0.05:
+		_stun_timer = maxf(_stun_timer, effective)
+
+
+func apply_burn(dps: int, duration: float) -> void:
+	if state == State.DEAD:
+		return
+	var effective: float = duration * (1.0 - burn_resist)
+	if effective > 0.1:
+		_burn_dps = maxi(_burn_dps, dps)
+		_burn_timer = maxf(_burn_timer, effective)
 
 
 func _die() -> void:

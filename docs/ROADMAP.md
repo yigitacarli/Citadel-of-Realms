@@ -20,7 +20,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [x] **T2.1** `GameState` + `SaveManager` (gold, stage progress, upgrade levels).
 - [x] **T2.2** Main menu → stage select (10 stages, locked/unlocked, stars).
 - [x] **T2.3** Upgrade screen driven by `data/upgrades.json` (bow damage, fire rate, wall HP, mana).
-- [ ] **T2.4** Mana bar + 2 skills (e.g. Lightning Strike, Fire Rain) with cooldowns.
+- [x] **T2.4** Mana bar + 2 skills (e.g. Lightning Strike, Fire Rain) with cooldowns.
 - [ ] **T2.5** `scripts/combat.gd` with element system + GUT unit tests.
 - [ ] **T2.6** Enemies: ranged and tank; stage 10 boss (placeholder).
 - [ ] **T2.7** Balance pass on stages 1–10.

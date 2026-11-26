@@ -74,16 +74,16 @@ script = ExtResource("4_spawner")
 layout_mode = 3
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 110.0
+offset_bottom = 160.0
 grow_horizontal = 2
 mouse_filter = 2
 
 [node name="HpPanel" type="Panel" parent="HUD/TopBar"]
 layout_mode = 0
 offset_left = 28.0
-offset_top = 20.0
+offset_top = 18.0
 offset_right = 468.0
-offset_bottom = 86.0
+offset_bottom = 78.0
 mouse_filter = 2
 
 [node name="HpBar" type="ProgressBar" parent="HUD/TopBar/HpPanel"]
@@ -110,8 +110,45 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "Kale Canı: 200 / 200"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ManaPanel" type="Panel" parent="HUD/TopBar"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 86.0
+offset_right = 468.0
+offset_bottom = 136.0
+mouse_filter = 2
+
+[node name="ManaBar" type="ProgressBar" parent="HUD/TopBar/ManaPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="ManaLabel" type="Label" parent="HUD/TopBar/ManaPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "Mana: 100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -146,5 +183,32 @@ theme_override_font_sizes/font_size = 30
 text = "Altın: 0"
 horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="SkillBar" type="HBoxContainer" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -102.0
+offset_right = 360.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="LightningButton" type="Button" parent="HUD/SkillBar"]
+custom_minimum_size = Vector2(330, 82)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Yıldırım Çarpması (35)"
+
+[node name="FireRainButton" type="Button" parent="HUD/SkillBar"]
+custom_minimum_size = Vector2(330, 82)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Ateş Yağmuru (50)"
 
 [node name="ResultScreen" parent="HUD" instance=ExtResource("5_result")]
