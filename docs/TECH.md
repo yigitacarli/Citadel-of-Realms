@@ -16,54 +16,50 @@
 ```
 game/
 ├─ project.godot
-├─ autoload/        # singletons: game_state.gd, save_manager.gd, data_db.gd, audio_manager.gd
+├─ autoload/        # singletons: data_db.gd, game_state.gd, save_manager.gd, audio_manager.gd
 ├─ scenes/
-│  ├─ main/         # main.tscn (boot → battle in Phase 1, menu in Phase 2)
-│  ├─ ui/           # menu, hud, upgrade_screen, result_screen
-│  ├─ battle/       # battle.tscn, castle.tscn, archer.tscn, spawner
+│  ├─ main/         # main.tscn (boot → main_menu.tscn)
+│  ├─ ui/           # main_menu, fortress_hub (armory/research/relics/merchant), stage_select, result_screen, card_pick
+│  ├─ battle/       # battle.tscn, castle.tscn, archer.tscn, spawner, lava_moat, spell_aim_ring, vfx_helper
 │  ├─ enemies/      # enemy_base.tscn + per-type inherited scenes
-│  ├─ projectiles/  # arrow.tscn, skill effects
-│  └─ towers/
-├─ scripts/         # shared non-scene scripts (combat math, enums)
-├─ data/            # JSON content (see schemas below)
-└─ assets/          # sprites/, audio/, fonts/, vfx/
+│  ├─ projectiles/  # arrow.tscn, enemy_projectile.tscn
+│  └─ towers/       # wall_turret.tscn
+├─ scripts/         # combat.gd, stage_generator.gd, inventory_service.gd
+├─ data/            # JSON content: enemies, stages, realms, upgrades, skills, weapons, turrets, fortress, relics, materials, shop
+└─ assets/          # sprites/, icons/, audio/, fonts/, vfx/, ui_theme.tres
 ```
 Naming: files `snake_case`, classes `PascalCase` (`class_name EnemyBase`), autoload singleton names `PascalCase` (`DataDB`, `GameState`, `SaveManager`, `AudioManager`), signals past tense (`died`, `wall_damaged`).
 
 ## Architecture
 - **Autoloads**
-  - `DataDB` (`autoload/data_db.gd`): loads all `data/*.json` at boot, exposes typed getters (`get_enemy(id)`).
-  - `GameState` (`autoload/game_state.gd`): currencies, upgrade levels, unlocked stages, current stage.
-  - `SaveManager` (`autoload/save_manager.gd`): JSON save/load at `user://save.json`, with a `version` field for migrations.
+  - `DataDB` (`autoload/data_db.gd`): loads all `data/*.json` at boot, exposes typed getters (`get_enemy`, `get_weapon`, `get_turret`, `get_relic`, `get_material`, `get_shop_data`, etc.).
+  - `GameState` (`autoload/game_state.gd`): currencies, stage progress, research upgrade levels, owned/equipped weapons, 2 turret slots, wall/moat, 3 active skills, 4 active relic slots, relic shards/stars, material bag.
+  - `SaveManager` (`autoload/save_manager.gd`): JSON save/load at `user://save.json`, `SAVE_VERSION = 2` with v1→v2 backward-compatible migration.
   - `AudioManager` (`autoload/audio_manager.gd`): SFX pool + music.
-- **Battle scene** owns the wave spawner, castle (left edge), archer, HUD. Communicate via **signals** up, method calls down.
-- **Combat math** is centralized in `scripts/combat.gd` (pure static functions → unit-testable):
-  `base = max(1.0, atk * element_multiplier(atk_el, target_el) * (1.0 - clamp(resist, 0.0, 0.95)) - def)`; crits ×2 after `base`.
-  Element multiplier: strong = 1.5, weak = 0.75, else 1.0. Cycle Wind>Earth>Water>Fire>Wind.
-- Enemies: `Area2D` with a simple state machine (`WALK → ATTACK → DEAD`), moving left along a Y-lane (`y` 560–940 for ground, `y` 220–440 for flyers), stats injected from `DataDB`.
-- Object pooling for arrows and enemies once counts exceed ~50.
+- **Services (`scripts/`)**
+  - `Combat` (`scripts/combat.gd`): pure static combat math (`base = max(1.0, atk * element_multiplier * (1.0 - clamp(resist, 0.0, 0.95)) - def)`, crits ×2, cycle Wind>Earth>Water>Fire>Wind).
+  - `StageGenerator` (`scripts/stage_generator.gd`): deterministic scaling generator for stages 11–500 across all 8 realms.
+  - `InventoryService` (`scripts/inventory_service.gd`): pure logic for equipment unlock/level/evolution, turret/wall/moat/skill/relic equipping, aggregated battle stat bonuses, stage loot rolls, and free Merchant chest/market purchases.
+- **Battle scene** owns the wave spawner, castle (left edge), archer, twin turrets, moat, HUD. Communicate via **signals** up, method calls down.
+- Enemies: `Area2D` with a state machine (`WALK → ATTACK → DEAD`), moving left across the top-down arena (`y = 155..930`), stats injected from `DataDB` + `StageGenerator`.
 
 ## Data schemas (JSON, all numbers are our own)
-`data/enemies.json`
-```json
-[{ "id": "grunt", "hp": 30, "atk": 5, "def": 0, "speed": 60, "range": 40,
-   "attack_interval": 1.2, "element": "none", "flying": false,
-   "resist": { "wind": 0, "earth": 0, "water": 0, "fire": 0 },
-   "status_resist": { "stun": 0, "freeze": 0, "burn": 0, "knockback": 0 },
-   "gold": 2, "scene": "res://scenes/enemies/grunt.tscn" }]
-```
-`data/stages.json`
-```json
-[{ "id": 1, "world": "forest", "waves": [
-   { "spawns": [ { "enemy": "grunt", "count": 5, "start": 0.0, "interval": 1.5 } ] }
- ], "boss": null, "reward": { "gold": 50, "gems": 0 } }]
-```
-`data/upgrades.json`: `{ "id", "category", "max_level", "base_cost", "cost_growth", "base_value", "value_growth", "currency" }`. Cost formula: `base_cost * cost_growth^level`.
-`data/skills.json`: `{ "id", "element", "mana", "cooldown", "max_level", "evolves_to", "params": {} }`.
+- `data/enemies.json`: `{ "id", "name", "hp", "atk", "def", "speed", "range", "attack_interval", "element", "flying", "resist", "status_resist", "gold", "scene" }`
+- `data/stages.json` + `data/realms.json`: Hand-crafted stages 1–10 + 8 realms driving stages 11–500+.
+- `data/upgrades.json`: `{ "id", "category", "name", "desc", "max_level", "base_cost", "cost_step", "cost_tier_mult", "base_value", "value_growth", "unit", "currency" }`
+- `data/skills.json`: `{ "id", "name", "desc", "element", "aim_type", "mana", "cooldown", "max_level", "unlock_stage", "cost_currency", "cost_amount", "params" }`
+- `data/weapons.json`: `{ "id", "name", "desc", "realm", "element", "rarity", "unlock_stage", "cost_currency", "cost_amount", "evolve_material", "base_dmg_bonus", "dmg_per_level", "fire_rate_mult", "special_id", "special_desc", "icon_color" }`
+- `data/turrets.json`: `{ "id", "name", "desc", "element", "rarity", "unlock_stage", "cost_currency", "cost_amount", "evolve_material", "fire_interval", "damage_mult", "splash_radius", "special_id", "icon_color" }`
+- `data/fortress.json`: `{ "walls": [...], "moats": [...] }`
+- `data/relics.json`: `{ "id", "name", "desc", "rarity", "passive_stat", "passive_per_star", "active_effect", "active_value", "active_per_star", "icon_color" }`
+- `data/materials.json`: `{ "id", "name", "desc", "category", "realm", "icon_color" }`
+- `data/shop.json`: `{ "chests": [...], "market": [...] }`
 
 ## Testing
-- Headless parse check: `godot --headless --path game --quit`.
-- Combat math unit tests: `godot --headless --path game -s res://tests/test_combat.gd` (built-in `SceneTree` test runner, zero external addon required).
+- Headless parse check: `godot --headless --path game --import --quit`.
+- Unit tests:
+  - `godot --headless --path game -s res://tests/test_combat.gd`
+  - `godot --headless --path game res://tests/test_inventory.tscn`
 - Manual playtest checklist per ROADMAP task.
 
 ## Builds / export

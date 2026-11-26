@@ -5,6 +5,12 @@ const STAGES_PATH := "res://data/stages.json"
 const UPGRADES_PATH := "res://data/upgrades.json"
 const SKILLS_PATH := "res://data/skills.json"
 const REALMS_PATH := "res://data/realms.json"
+const WEAPONS_PATH := "res://data/weapons.json"
+const TURRETS_PATH := "res://data/turrets.json"
+const FORTRESS_PATH := "res://data/fortress.json"
+const RELICS_PATH := "res://data/relics.json"
+const MATERIALS_PATH := "res://data/materials.json"
+const SHOP_PATH := "res://data/shop.json"
 
 var _enemies: Dictionary = {}
 var _stages: Dictionary = {}
@@ -13,14 +19,40 @@ var _upgrade_order: Array[String] = []
 var _skills: Dictionary = {}
 var _skill_order: Array[String] = []
 var _realms: Array[Dictionary] = []
+var _weapons: Dictionary = {}
+var _weapon_order: Array[String] = []
+var _turrets: Dictionary = {}
+var _turret_order: Array[String] = []
+var _walls: Dictionary = {}
+var _wall_order: Array[String] = []
+var _moats: Dictionary = {}
+var _moat_order: Array[String] = []
+var _relics: Dictionary = {}
+var _relic_order: Array[String] = []
+var _materials: Dictionary = {}
+var _material_order: Array[String] = []
+var _chests: Dictionary = {}
+var _chest_order: Array[String] = []
+var _market: Dictionary = {}
+var _market_order: Array[String] = []
 
 
 func _ready() -> void:
+	load_all()
+
+
+func load_all() -> void:
 	_load_enemies()
 	_load_stages()
-	_load_upgrades()
-	_load_skills()
 	_load_realms()
+	_load_indexed_array(UPGRADES_PATH, _upgrades, _upgrade_order)
+	_load_indexed_array(SKILLS_PATH, _skills, _skill_order)
+	_load_indexed_array(WEAPONS_PATH, _weapons, _weapon_order)
+	_load_indexed_array(TURRETS_PATH, _turrets, _turret_order)
+	_load_indexed_array(RELICS_PATH, _relics, _relic_order)
+	_load_indexed_array(MATERIALS_PATH, _materials, _material_order)
+	_load_fortress()
+	_load_shop()
 
 
 func has_enemy(id: String) -> bool:
@@ -28,10 +60,7 @@ func has_enemy(id: String) -> bool:
 
 
 func get_enemy(id: String) -> Dictionary:
-	if not _enemies.has(id):
-		push_warning("DataDB: unknown enemy id '%s'" % id)
-		return {}
-	return (_enemies[id] as Dictionary).duplicate(true)
+	return _get_copy(_enemies, id, "enemy")
 
 
 func get_stage(stage_id: int) -> Dictionary:
@@ -60,9 +89,7 @@ func get_realm_for_stage(stage_id: int) -> Dictionary:
 
 
 func get_upgrade(id: String) -> Dictionary:
-	if not _upgrades.has(id):
-		return {}
-	return (_upgrades[id] as Dictionary).duplicate(true)
+	return _get_copy(_upgrades, id)
 
 
 func get_all_upgrades(category_filter: String = "") -> Array[Dictionary]:
@@ -86,16 +113,116 @@ func get_upgrade_cost(upg: Dictionary, current_level: int) -> int:
 
 
 func get_skill(id: String) -> Dictionary:
-	if not _skills.has(id):
-		return {}
-	return (_skills[id] as Dictionary).duplicate(true)
+	return _get_copy(_skills, id)
 
 
 func get_all_skills() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for id in _skill_order:
-		result.append((_skills[id] as Dictionary).duplicate(true))
-	return result
+	return _get_ordered_copies(_skills, _skill_order)
+
+
+func get_weapon(id: String) -> Dictionary:
+	return _get_copy(_weapons, id)
+
+
+func get_all_weapons() -> Array[Dictionary]:
+	return _get_ordered_copies(_weapons, _weapon_order)
+
+
+func get_turret(id: String) -> Dictionary:
+	return _get_copy(_turrets, id)
+
+
+func get_all_turrets() -> Array[Dictionary]:
+	return _get_ordered_copies(_turrets, _turret_order)
+
+
+func get_wall(id: String) -> Dictionary:
+	return _get_copy(_walls, id)
+
+
+func get_all_walls() -> Array[Dictionary]:
+	return _get_ordered_copies(_walls, _wall_order)
+
+
+func get_moat(id: String) -> Dictionary:
+	return _get_copy(_moats, id)
+
+
+func get_all_moats() -> Array[Dictionary]:
+	return _get_ordered_copies(_moats, _moat_order)
+
+
+func get_relic(id: String) -> Dictionary:
+	return _get_copy(_relics, id)
+
+
+func get_all_relics() -> Array[Dictionary]:
+	return _get_ordered_copies(_relics, _relic_order)
+
+
+func get_material(id: String) -> Dictionary:
+	return _get_copy(_materials, id)
+
+
+func get_all_materials() -> Array[Dictionary]:
+	return _get_ordered_copies(_materials, _material_order)
+
+
+func get_essence_for_realm(realm_id: String) -> String:
+	for id in _material_order:
+		var m: Dictionary = _materials[id] as Dictionary
+		if str(m.get("category", "")) == "essence" and str(m.get("realm", "")) == realm_id:
+			return id
+	return "essence_forest"
+
+
+func get_chest(id: String) -> Dictionary:
+	return _get_copy(_chests, id)
+
+
+func get_all_chests() -> Array[Dictionary]:
+	return _get_ordered_copies(_chests, _chest_order)
+
+
+func get_market_item(id: String) -> Dictionary:
+	return _get_copy(_market, id)
+
+
+func get_all_market_items() -> Array[Dictionary]:
+	return _get_ordered_copies(_market, _market_order)
+
+
+func _get_copy(store: Dictionary, id: String, warn_kind: String = "") -> Dictionary:
+	if not store.has(id):
+		if not warn_kind.is_empty():
+			push_warning("DataDB: unknown %s id '%s'" % [warn_kind, id])
+		return {}
+	return (store[id] as Dictionary).duplicate(true)
+
+
+func _get_ordered_copies(store: Dictionary, order: Array[String]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id in order:
+		out.append((store[id] as Dictionary).duplicate(true))
+	return out
+
+
+func _load_indexed_array(path: String, target: Dictionary, order: Array[String]) -> void:
+	target.clear()
+	order.clear()
+	if not FileAccess.file_exists(path):
+		return
+	var parsed: Variant = _read_json(path)
+	if parsed is Array:
+		_index_array(parsed as Array, target, order)
+
+
+func _index_array(arr: Array, target: Dictionary, order: Array[String]) -> void:
+	for item in arr:
+		if item is Dictionary and item.has("id"):
+			var id: String = str(item["id"])
+			target[id] = item
+			order.append(id)
 
 
 func _load_enemies() -> void:
@@ -116,34 +243,6 @@ func _load_stages() -> void:
 				_stages[int(item["id"])] = item
 
 
-func _load_upgrades() -> void:
-	_upgrades.clear()
-	_upgrade_order.clear()
-	if not FileAccess.file_exists(UPGRADES_PATH):
-		return
-	var parsed: Variant = _read_json(UPGRADES_PATH)
-	if parsed is Array:
-		for item in parsed:
-			if item is Dictionary and item.has("id"):
-				var uid: String = str(item["id"])
-				_upgrades[uid] = item
-				_upgrade_order.append(uid)
-
-
-func _load_skills() -> void:
-	_skills.clear()
-	_skill_order.clear()
-	if not FileAccess.file_exists(SKILLS_PATH):
-		return
-	var parsed: Variant = _read_json(SKILLS_PATH)
-	if parsed is Array:
-		for item in parsed:
-			if item is Dictionary and item.has("id"):
-				var sid: String = str(item["id"])
-				_skills[sid] = item
-				_skill_order.append(sid)
-
-
 func _load_realms() -> void:
 	_realms.clear()
 	if not FileAccess.file_exists(REALMS_PATH):
@@ -153,6 +252,38 @@ func _load_realms() -> void:
 		for item in parsed:
 			if item is Dictionary and item.has("id"):
 				_realms.append(item)
+
+
+func _load_fortress() -> void:
+	_walls.clear()
+	_wall_order.clear()
+	_moats.clear()
+	_moat_order.clear()
+	if not FileAccess.file_exists(FORTRESS_PATH):
+		return
+	var parsed: Variant = _read_json(FORTRESS_PATH)
+	if parsed is Dictionary:
+		var root: Dictionary = parsed as Dictionary
+		if root.get("walls") is Array:
+			_index_array(root["walls"] as Array, _walls, _wall_order)
+		if root.get("moats") is Array:
+			_index_array(root["moats"] as Array, _moats, _moat_order)
+
+
+func _load_shop() -> void:
+	_chests.clear()
+	_chest_order.clear()
+	_market.clear()
+	_market_order.clear()
+	if not FileAccess.file_exists(SHOP_PATH):
+		return
+	var parsed: Variant = _read_json(SHOP_PATH)
+	if parsed is Dictionary:
+		var root: Dictionary = parsed as Dictionary
+		if root.get("chests") is Array:
+			_index_array(root["chests"] as Array, _chests, _chest_order)
+		if root.get("market") is Array:
+			_index_array(root["market"] as Array, _market, _market_order)
 
 
 func _read_json(path: String) -> Variant:

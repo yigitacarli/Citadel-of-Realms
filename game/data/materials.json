@@ -1,0 +1,82 @@
+[
+  {
+    "id": "essence_forest",
+    "name": "Orman Özü",
+    "desc": "Karanlık Orman bölümlerinden düşer. Orman ekipmanlarını evrimleştirir.",
+    "category": "essence",
+    "realm": "forest",
+    "icon_color": "#4dc76a"
+  },
+  {
+    "id": "essence_desert",
+    "name": "Kum Kristali",
+    "desc": "Kızıl Çöl bölümlerinden düşer. Çöl ekipmanlarını evrimleştirir.",
+    "category": "essence",
+    "realm": "desert",
+    "icon_color": "#e09a3c"
+  },
+  {
+    "id": "essence_snow",
+    "name": "Buzul Özü",
+    "desc": "Donmuş Zirve bölümlerinden düşer. Buz ekipmanlarını evrimleştirir.",
+    "category": "essence",
+    "realm": "snow",
+    "icon_color": "#55cfff"
+  },
+  {
+    "id": "essence_volcano",
+    "name": "Volkan Çekirdeği",
+    "desc": "Volkanik Yarık bölümlerinden düşer. Ateş ekipmanlarını evrimleştirir.",
+    "category": "essence",
+    "realm": "volcano",
+    "icon_color": "#f05a28"
+  },
+  {
+    "id": "essence_shadow",
+    "name": "Gölge Özü",
+    "desc": "Gölge Mezarlığı bölümlerinden düşer. Karanlık ekipmanları evrimleştirir.",
+    "category": "essence",
+    "realm": "shadow",
+    "icon_color": "#a259ff"
+  },
+  {
+    "id": "essence_steampunk",
+    "name": "Buhar Dişlisi",
+    "desc": "Buhar & Çark Kenti bölümlerinden düşer. Mekanik ekipmanları evrimleştirir.",
+    "category": "essence",
+    "realm": "steampunk",
+    "icon_color": "#d9a23b"
+  },
+  {
+    "id": "essence_cyberpunk",
+    "name": "Siber Çip",
+    "desc": "Neon Siber Şehir bölümlerinden düşer. Plazma ekipmanlarını evrimleştirir.",
+    "category": "essence",
+    "realm": "cyberpunk",
+    "icon_color": "#1ee3ff"
+  },
+  {
+    "id": "essence_cosmic",
+    "name": "Kozmik Parça",
+    "desc": "Kozmik Hiçlik bölümlerinden düşer. Hiçlik ekipmanlarını evrimleştirir.",
+    "category": "essence",
+    "realm": "cosmic",
+    "icon_color": "#c96bff"
+  },
+  {
+    "id": "evolve_rune",
+    "name": "Evrim Rünü",
+    "desc": "Herhangi bir arbalet, kule veya büyüyü üst kademeye (I→II→III) evrimleştirir.",
+    "category": "rune",
+    "realm": "all",
+    "icon_color": "#ffd859"
+  },
+  {
+    "id": "chest_key",
+    "name": "Sandık Anahtarı",
+    "desc": "Bosslardan kazanılır. Tüccar'da ücretsiz Efsanevi Sandık açar.",
+    "category": "key",
+    "realm": "all",
+    "icon_color": "#ff9e3d"
+  }
+]

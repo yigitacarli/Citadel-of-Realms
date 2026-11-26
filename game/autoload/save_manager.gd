@@ -1,7 +1,7 @@
 extends Node
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 
 
 func _ready() -> void:
@@ -32,9 +32,13 @@ func load_game() -> bool:
 		push_warning("SaveManager: corrupt save file at %s, ignoring" % SAVE_PATH)
 		return false
 	var root: Dictionary = json.data as Dictionary
+	var version: int = int(root.get("version", 1))
 	var state_dict: Variant = root.get("state", {})
 	if state_dict is Dictionary:
-		GameState.load_from_dict(state_dict as Dictionary)
+		var migrated: Dictionary = _migrate_state(state_dict as Dictionary, version)
+		GameState.load_from_dict(migrated)
+		if version < SAVE_VERSION:
+			save_game()
 		return true
 	return false
 
@@ -43,3 +47,29 @@ func delete_save() -> void:
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	GameState.reset_all()
+
+
+func _migrate_state(state: Dictionary, from_version: int) -> Dictionary:
+	var s: Dictionary = state.duplicate(true)
+	if from_version < 2:
+		if not s.has("owned_weapons"):
+			s["owned_weapons"] = {"hunter_bow": {"level": 1, "tier": 1}}
+			s["equipped_weapon"] = "hunter_bow"
+		if not s.has("owned_turrets"):
+			s["owned_turrets"] = {"arcane_turret": {"level": 1}}
+			s["equipped_turrets"] = ["arcane_turret", "arcane_turret"]
+		if not s.has("owned_walls"):
+			s["owned_walls"] = ["stone_wall"]
+			s["equipped_wall"] = "stone_wall"
+		if not s.has("owned_moats"):
+			s["owned_moats"] = ["lava_moat"]
+			s["equipped_moat"] = "lava_moat"
+		if not s.has("owned_skills"):
+			s["owned_skills"] = {"lightning_strike": 1, "fire_rain": 1, "frost_nova": 1}
+			s["equipped_skills"] = ["lightning_strike", "fire_rain", "frost_nova"]
+		if not s.has("relics"):
+			s["relics"] = {}
+			s["equipped_relics"] = ["", "", "", ""]
+		if not s.has("materials"):
+			s["materials"] = {}
+	return s

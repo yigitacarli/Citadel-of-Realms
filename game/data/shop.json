@@ -1,0 +1,150 @@
+{
+  "chests": [
+    {
+      "id": "gold_chest",
+      "name": "Altın Ganimet Sandığı",
+      "desc": "Altın ile açılır. Diyar Özü, Evrim Rünü ve Tılsım parçaları çıkarır.",
+      "rarity": "rare",
+      "cost_currency": "gold",
+      "cost_amount": 350,
+      "alt_material": "",
+      "alt_material_amount": 0,
+      "rolls": 3,
+      "relic_chance": 0.45,
+      "rarity_weights": { "common": 65, "rare": 28, "epic": 6, "legendary": 1 },
+      "essence_min": 2,
+      "essence_max": 5,
+      "rune_chance": 0.35,
+      "bonus_gems_chance": 0.25,
+      "icon_color": "#d9a23b"
+    },
+    {
+      "id": "realm_chest",
+      "name": "Diyar Ustası Sandığı",
+      "desc": "Bol miktarda Diyar Özü, garantili Evrim Rünü ve nadir Tılsım verir.",
+      "rarity": "epic",
+      "cost_currency": "gems",
+      "cost_amount": 10,
+      "alt_material": "",
+      "alt_material_amount": 0,
+      "rolls": 4,
+      "relic_chance": 0.85,
+      "rarity_weights": { "common": 25, "rare": 45, "epic": 24, "legendary": 6 },
+      "essence_min": 5,
+      "essence_max": 10,
+      "rune_chance": 1.0,
+      "bonus_gems_chance": 0.0,
+      "icon_color": "#8b5cf6"
+    },
+    {
+      "id": "legendary_chest",
+      "name": "Efsanevi Kraliyet Sandığı",
+      "desc": "Elmas veya 1 Sandık Anahtarı ile açılır. Garantili Epik/Efsanevi Tılsım ve Evrim Rünü!",
+      "rarity": "legendary",
+      "cost_currency": "gems",
+      "cost_amount": 25,
+      "alt_material": "chest_key",
+      "alt_material_amount": 1,
+      "rolls": 5,
+      "relic_chance": 1.0,
+      "rarity_weights": { "common": 0, "rare": 15, "epic": 55, "legendary": 30 },
+      "essence_min": 8,
+      "essence_max": 14,
+      "rune_chance": 1.0,
+      "bonus_gems_chance": 0.0,
+      "icon_color": "#ff9e2c"
+    }
+  ],
+  "market": [
+    {
+      "id": "pack_rune_1",
+      "name": "Evrim Rünü ×2",
+      "desc": "Ekipman evrimleştirmek için 2 adet Evrim Rünü.",
+      "material_id": "evolve_rune",
+      "amount": 2,
+      "cost_currency": "gold",
+      "cost_amount": 400
+    },
+    {
+      "id": "pack_key_1",
+      "name": "Sandık Anahtarı ×1",
+      "desc": "Efsanevi Kraliyet Sandığı açmak için 1 anahtar.",
+      "material_id": "chest_key",
+      "amount": 1,
+      "cost_currency": "gold",
+      "cost_amount": 1200
+    },
+    {
+      "id": "pack_essence_forest",
+      "name": "Orman Özü ×5",
+      "desc": "Karanlık Orman ekipmanlarını evrimleştirir.",
+      "material_id": "essence_forest",
+      "amount": 5,
+      "cost_currency": "gold",
+      "cost_amount": 250
+    },
+    {
+      "id": "pack_essence_desert",
+      "name": "Kum Kristali ×5",
+      "desc": "Kızıl Çöl ekipmanlarını evrimleştirir.",
+      "material_id": "essence_desert",
+      "amount": 5,
+      "cost_currency": "gold",
+      "cost_amount": 350
+    },
+    {
+      "id": "pack_essence_snow",
+      "name": "Buzul Özü ×5",
+      "desc": "Donmuş Zirve ekipmanlarını evrimleştirir.",
+      "material_id": "essence_snow",
+      "amount": 5,
+      "cost_currency": "gold",
+      "cost_amount": 450
+    },
+    {
+      "id": "pack_essence_volcano",
+      "name": "Volkan Çekirdeği ×5",
+      "desc": "Volkanik Yarık ekipmanlarını evrimleştirir.",
+      "material_id": "essence_volcano",
+      "amount": 5,
+      "cost_currency": "gold",
+      "cost_amount": 550
+    },
+    {
+      "id": "pack_essence_shadow",
+      "name": "Gölge Özü ×5",
+      "desc": "Gölge Mezarlığı ekipmanlarını evrimleştirir.",
+      "material_id": "essence_shadow",
+      "amount": 5,
+      "cost_currency": "gems",
+      "cost_amount": 4
+    },
+    {
+      "id": "pack_essence_steampunk",
+      "name": "Buhar Dişlisi ×5",
+      "desc": "Buhar & Çark Kenti ekipmanlarını evrimleştirir.",
+      "material_id": "essence_steampunk",
+      "amount": 5,
+      "cost_currency": "gems",
+      "cost_amount": 5
+    },
+    {
+      "id": "pack_essence_cyberpunk",
+      "name": "Siber Çip ×5",
+      "desc": "Neon Siber Şehir ekipmanlarını evrimleştirir.",
+      "material_id": "essence_cyberpunk",
+      "amount": 5,
+      "cost_currency": "gems",
+      "cost_amount": 6
+    },
+    {
+      "id": "pack_essence_cosmic",
+      "name": "Kozmik Parça ×5",
+      "desc": "Kozmik Hiçlik ekipmanlarını evrimleştirir.",
+      "material_id": "essence_cosmic",
+      "amount": 5,
+      "cost_currency": "gems",
+      "cost_amount": 8
+    }
+  ]
+}

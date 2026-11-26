@@ -3,6 +3,8 @@ extends Node
 signal currencies_changed(gold: int, gems: int)
 signal upgrades_changed
 signal progress_changed
+signal inventory_changed
+signal loadout_changed
 
 var gold: int = 0
 var gems: int = 0
@@ -11,6 +13,21 @@ var current_stage: int = 1
 var stage_stars: Dictionary = {}
 var upgrade_levels: Dictionary = {}
 var equipped_element: String = "none"
+
+# Fortress Command inventory & loadouts (Save v2)
+var owned_weapons: Dictionary = {"hunter_bow": {"level": 1, "tier": 1}}
+var equipped_weapon: String = "hunter_bow"
+var owned_turrets: Dictionary = {"arcane_turret": {"level": 1}}
+var equipped_turrets: Array[String] = ["arcane_turret", "arcane_turret"]
+var owned_walls: Array[String] = ["stone_wall"]
+var equipped_wall: String = "stone_wall"
+var owned_moats: Array[String] = ["lava_moat"]
+var equipped_moat: String = "lava_moat"
+var owned_skills: Dictionary = {"lightning_strike": 1, "fire_rain": 1, "frost_nova": 1}
+var equipped_skills: Array[String] = ["lightning_strike", "fire_rain", "frost_nova"]
+var relics: Dictionary = {}
+var equipped_relics: Array[String] = ["", "", "", ""]
+var materials: Dictionary = {}
 
 
 func add_currencies(add_gold: int, add_gems: int = 0) -> void:
@@ -40,6 +57,56 @@ func spend_currency(currency: String, amount: int) -> bool:
 	return true
 
 
+func add_material(material_id: String, amount: int) -> void:
+	if material_id.is_empty() or amount <= 0:
+		return
+	materials[material_id] = int(materials.get(material_id, 0)) + amount
+	inventory_changed.emit()
+
+
+func consume_material(material_id: String, amount: int) -> bool:
+	if amount <= 0:
+		return true
+	var cur: int = int(materials.get(material_id, 0))
+	if cur < amount:
+		return false
+	materials[material_id] = cur - amount
+	inventory_changed.emit()
+	return true
+
+
+func get_material_count(material_id: String) -> int:
+	return int(materials.get(material_id, 0))
+
+
+func add_relic_shards(relic_id: String, shards: int) -> void:
+	if relic_id.is_empty() or shards <= 0:
+		return
+	var entry: Dictionary = relics.get(relic_id, {"stars": 0, "shards": 0}) as Dictionary
+	var stars: int = int(entry.get("stars", 0))
+	var cur_shards: int = int(entry.get("shards", 0)) + shards
+	if stars == 0 and cur_shards >= 1:
+		stars = 1
+		cur_shards -= 1
+	relics[relic_id] = {"stars": stars, "shards": cur_shards}
+	inventory_changed.emit()
+
+
+func apply_loot_bundle(loot: Dictionary) -> void:
+	var mats: Variant = loot.get("materials", {})
+	if mats is Dictionary:
+		for mid in (mats as Dictionary).keys():
+			add_material(str(mid), int(mats[mid]))
+	var rels: Variant = loot.get("relic_shards", {})
+	if rels is Dictionary:
+		for rid in (rels as Dictionary).keys():
+			add_relic_shards(str(rid), int(rels[rid]))
+
+
+func get_battle_bonuses() -> Dictionary:
+	return InventoryService.compute_battle_bonuses(self, DataDB)
+
+
 func get_upgrade_level(upgrade_id: String) -> int:
 	return int(upgrade_levels.get(upgrade_id, 0))
 
@@ -60,12 +127,17 @@ func get_upgrade_value(upgrade_id: String, fallback_base: float, fallback_growth
 
 
 func get_bow_damage() -> int:
-	return maxi(1, int(round(get_upgrade_value("bow_damage", 12.0, 4.0))))
+	var b: Dictionary = get_battle_bonuses()
+	var base: float = get_upgrade_value("bow_damage", 12.0, 4.0) + float(b["weapon_dmg_flat"])
+	var mult: float = 1.0 + float(b["bow_dmg_pct"]) + float(b["all_dmg_pct"])
+	return maxi(1, int(round(base * mult)))
 
 
 func get_fire_interval() -> float:
+	var b: Dictionary = get_battle_bonuses()
 	var rate: float = maxf(1.0, get_upgrade_value("fire_rate", 3.8, 0.35))
-	return clampf(1.0 / rate, 0.06, 0.6)
+	rate *= float(b["weapon_fire_rate_mult"]) * (1.0 + float(b["fire_rate_pct"]))
+	return clampf(1.0 / rate, 0.055, 0.6)
 
 
 func get_arrow_count() -> int:
@@ -73,19 +145,24 @@ func get_arrow_count() -> int:
 
 
 func get_crit_chance() -> float:
-	return clampf(get_upgrade_value("crit_chance", 5.0, 2.0) / 100.0, 0.0, 0.75)
+	var b: Dictionary = get_battle_bonuses()
+	var base: float = get_upgrade_value("crit_chance", 5.0, 2.0) / 100.0
+	return clampf(base + float(b["weapon_crit_bonus"]) + float(b["crit_chance"]), 0.0, 0.85)
 
 
 func get_arrow_knockback() -> float:
-	return maxf(0.0, get_upgrade_value("knockback", 18.0, 3.5))
+	var b: Dictionary = get_battle_bonuses()
+	return maxf(0.0, get_upgrade_value("knockback", 18.0, 3.5) * (1.0 + float(b["knockback_pct"])))
 
 
 func get_bonus_gold_mult() -> float:
-	return 1.0 + maxf(0.0, get_upgrade_value("bonus_gold", 0.0, 10.0) / 100.0)
+	var b: Dictionary = get_battle_bonuses()
+	return 1.0 + maxf(0.0, get_upgrade_value("bonus_gold", 0.0, 10.0) / 100.0) + float(b["gold_pct"])
 
 
 func get_wall_max_hp() -> int:
-	return maxi(50, int(round(get_upgrade_value("wall_hp", 200.0, 65.0))))
+	var b: Dictionary = get_battle_bonuses()
+	return maxi(50, int(round(get_upgrade_value("wall_hp", 200.0, 65.0) * float(b["wall_hp_mult"]))))
 
 
 func get_turret_slots() -> int:
@@ -93,7 +170,9 @@ func get_turret_slots() -> int:
 
 
 func get_turret_damage() -> int:
-	return maxi(5, int(round(get_upgrade_value("turret_damage", 18.0, 6.0))))
+	var b: Dictionary = get_battle_bonuses()
+	var base: float = get_upgrade_value("turret_damage", 18.0, 6.0)
+	return maxi(5, int(round(base * (1.0 + float(b["turret_dmg_pct"]) + float(b["all_dmg_pct"])))))
 
 
 func has_lava_moat() -> bool:
@@ -101,7 +180,8 @@ func has_lava_moat() -> bool:
 
 
 func get_lava_dps() -> int:
-	return maxi(4, int(round(get_upgrade_value("lava_damage", 10.0, 4.0))))
+	var b: Dictionary = get_battle_bonuses()
+	return maxi(4, int(round(get_upgrade_value("lava_damage", 10.0, 4.0) * (1.0 + float(b["moat_dmg_pct"])))))
 
 
 func get_max_mana() -> float:
@@ -109,11 +189,13 @@ func get_max_mana() -> float:
 
 
 func get_mana_regen() -> float:
-	return maxf(2.0, get_upgrade_value("mana_regen", 6.0, 1.5))
+	var b: Dictionary = get_battle_bonuses()
+	return maxf(2.0, get_upgrade_value("mana_regen", 6.0, 1.5) + float(b["mana_regen_flat"]))
 
 
 func get_spell_power_mult() -> float:
-	return maxf(1.0, get_upgrade_value("spell_power", 100.0, 15.0) / 100.0)
+	var b: Dictionary = get_battle_bonuses()
+	return maxf(1.0, (get_upgrade_value("spell_power", 100.0, 15.0) / 100.0) * (1.0 + float(b["spell_pct"]) + float(b["all_dmg_pct"])))
 
 
 func get_stage_stars(stage_id: int) -> int:
@@ -141,6 +223,19 @@ func to_save_dict() -> Dictionary:
 		"stage_stars": stage_stars.duplicate(true),
 		"upgrade_levels": upgrade_levels.duplicate(true),
 		"equipped_element": equipped_element,
+		"owned_weapons": owned_weapons.duplicate(true),
+		"equipped_weapon": equipped_weapon,
+		"owned_turrets": owned_turrets.duplicate(true),
+		"equipped_turrets": equipped_turrets.duplicate(),
+		"owned_walls": owned_walls.duplicate(),
+		"equipped_wall": equipped_wall,
+		"owned_moats": owned_moats.duplicate(),
+		"equipped_moat": equipped_moat,
+		"owned_skills": owned_skills.duplicate(true),
+		"equipped_skills": equipped_skills.duplicate(),
+		"relics": relics.duplicate(true),
+		"equipped_relics": equipped_relics.duplicate(),
+		"materials": materials.duplicate(true),
 	}
 
 
@@ -149,14 +244,33 @@ func load_from_dict(data: Dictionary) -> void:
 	gems = maxi(0, int(data.get("gems", 0)))
 	highest_unlocked_stage = maxi(500, int(data.get("highest_unlocked_stage", 500))) # DEV: keep all 500 unlocked
 	current_stage = maxi(1, int(data.get("current_stage", 1)))
-	var raw_stars: Variant = data.get("stage_stars", {})
-	stage_stars = (raw_stars as Dictionary).duplicate(true) if raw_stars is Dictionary else {}
-	var raw_upg: Variant = data.get("upgrade_levels", {})
-	upgrade_levels = (raw_upg as Dictionary).duplicate(true) if raw_upg is Dictionary else {}
+	stage_stars = _dict_or_default(data.get("stage_stars"), {})
+	upgrade_levels = _dict_or_default(data.get("upgrade_levels"), {})
 	equipped_element = str(data.get("equipped_element", "none"))
+	owned_weapons = _dict_or_default(data.get("owned_weapons"), {"hunter_bow": {"level": 1, "tier": 1}})
+	if not owned_weapons.has("hunter_bow"):
+		owned_weapons["hunter_bow"] = {"level": 1, "tier": 1}
+	equipped_weapon = str(data.get("equipped_weapon", "hunter_bow"))
+	if not owned_weapons.has(equipped_weapon):
+		equipped_weapon = "hunter_bow"
+	owned_turrets = _dict_or_default(data.get("owned_turrets"), {"arcane_turret": {"level": 1}})
+	if not owned_turrets.has("arcane_turret"):
+		owned_turrets["arcane_turret"] = {"level": 1}
+	equipped_turrets = _str_array_fixed(data.get("equipped_turrets"), ["arcane_turret", "arcane_turret"])
+	owned_walls = _str_array_nonempty(data.get("owned_walls"), ["stone_wall"])
+	equipped_wall = str(data.get("equipped_wall", "stone_wall"))
+	owned_moats = _str_array_nonempty(data.get("owned_moats"), ["lava_moat"])
+	equipped_moat = str(data.get("equipped_moat", "lava_moat"))
+	owned_skills = _dict_or_default(data.get("owned_skills"), {"lightning_strike": 1, "fire_rain": 1, "frost_nova": 1})
+	equipped_skills = _str_array_fixed(data.get("equipped_skills"), ["lightning_strike", "fire_rain", "frost_nova"])
+	relics = _dict_or_default(data.get("relics"), {})
+	equipped_relics = _str_array_fixed(data.get("equipped_relics"), ["", "", "", ""])
+	materials = _dict_or_default(data.get("materials"), {})
 	currencies_changed.emit(gold, gems)
 	upgrades_changed.emit()
 	progress_changed.emit()
+	inventory_changed.emit()
+	loadout_changed.emit()
 
 
 func reset_all() -> void:
@@ -167,6 +281,43 @@ func reset_all() -> void:
 	stage_stars.clear()
 	upgrade_levels.clear()
 	equipped_element = "none"
+	owned_weapons = {"hunter_bow": {"level": 1, "tier": 1}}
+	equipped_weapon = "hunter_bow"
+	owned_turrets = {"arcane_turret": {"level": 1}}
+	equipped_turrets = ["arcane_turret", "arcane_turret"]
+	owned_walls = ["stone_wall"]
+	equipped_wall = "stone_wall"
+	owned_moats = ["lava_moat"]
+	equipped_moat = "lava_moat"
+	owned_skills = {"lightning_strike": 1, "fire_rain": 1, "frost_nova": 1}
+	equipped_skills = ["lightning_strike", "fire_rain", "frost_nova"]
+	relics.clear()
+	equipped_relics = ["", "", "", ""]
+	materials.clear()
 	currencies_changed.emit(gold, gems)
 	upgrades_changed.emit()
 	progress_changed.emit()
+	inventory_changed.emit()
+	loadout_changed.emit()
+
+
+func _dict_or_default(raw: Variant, fallback: Dictionary) -> Dictionary:
+	return (raw as Dictionary).duplicate(true) if raw is Dictionary else fallback.duplicate(true)
+
+
+func _str_array_nonempty(raw: Variant, fallback: Array[String]) -> Array[String]:
+	if raw is Array and not (raw as Array).is_empty():
+		var out: Array[String] = []
+		for v in (raw as Array):
+			out.append(str(v))
+		return out
+	return fallback.duplicate()
+
+
+func _str_array_fixed(raw: Variant, fallback: Array[String]) -> Array[String]:
+	var out: Array[String] = fallback.duplicate()
+	if raw is Array:
+		var arr: Array = raw as Array
+		for i in range(mini(out.size(), arr.size())):
+			out[i] = str(arr[i])
+	return out
