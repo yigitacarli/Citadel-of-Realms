@@ -20,6 +20,7 @@ signal damaged(world_pos: Vector2, amount: int, is_crit: bool)
 @export var ranged: bool = false
 @export var knockback_resist: float = 0.0
 @export var stun_resist: float = 0.0
+@export var freeze_resist: float = 0.0
 @export var burn_resist: float = 0.0
 @export var gold_reward: int = 3
 @export var is_heavy: bool = false
@@ -32,9 +33,11 @@ var wall_stop_x: float = 340.0
 var _attack_timer: float = 0.0
 var _hit_slow_timer: float = 0.0
 var _stun_timer: float = 0.0
+var _freeze_timer: float = 0.0
 var _burn_timer: float = 0.0
 var _burn_tick_timer: float = 0.0
 var _burn_dps: int = 0
+var _is_targeted: bool = false
 var _flash_timer: float = 0.0
 var _hp_bar_timer: float = 0.0
 var _walk_time: float = 0.0
@@ -72,6 +75,7 @@ func setup_from_dict(data: Dictionary, wall_x: float) -> void:
 	var status_res: Dictionary = data.get("status_resist", {})
 	knockback_resist = clampf(float(status_res.get("knockback", knockback_resist)), 0.0, 1.0)
 	stun_resist = clampf(float(status_res.get("stun", stun_resist)), 0.0, 1.0)
+	freeze_resist = clampf(float(status_res.get("freeze", freeze_resist)), 0.0, 1.0)
 	burn_resist = clampf(float(status_res.get("burn", burn_resist)), 0.0, 1.0)
 	gold_reward = int(data.get("gold", gold_reward))
 	is_heavy = bool(data.get("is_heavy", is_heavy))
@@ -105,6 +109,11 @@ func _physics_process(delta: float) -> void:
 			if state == State.DEAD:
 				return
 
+	if _freeze_timer > 0.0:
+		_freeze_timer = maxf(0.0, _freeze_timer - delta)
+		_sprite.modulate = Color(0.52, 0.86, 1.35, 1.0)
+		return
+
 	if _stun_timer > 0.0:
 		_stun_timer = maxf(0.0, _stun_timer - delta)
 		_sprite.modulate = Color(0.7, 0.9, 1.45, 1.0)
@@ -114,6 +123,8 @@ func _physics_process(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		_sprite.modulate = Color(1.6, 1.6, 1.6, 1.0) if _flash_timer > 0.0 else Color.WHITE
+	elif _is_targeted:
+		_sprite.modulate = Color(1.4, 1.25, 0.75, 1.0)
 	elif _burn_timer > 0.0:
 		_sprite.modulate = Color(1.35, 0.72, 0.52, 1.0)
 	else:
@@ -189,6 +200,22 @@ func apply_stun(duration: float) -> void:
 	var effective: float = duration * (1.0 - stun_resist)
 	if effective > 0.05:
 		_stun_timer = maxf(_stun_timer, effective)
+
+
+func apply_freeze(duration: float) -> void:
+	if state == State.DEAD:
+		return
+	var effective: float = duration * (1.0 - freeze_resist)
+	if effective > 0.08:
+		_freeze_timer = maxf(_freeze_timer, effective)
+
+
+func is_frozen() -> bool:
+	return _freeze_timer > 0.0
+
+
+func set_targeted(active: bool) -> void:
+	_is_targeted = active
 
 
 func apply_burn(dps: int, duration: float) -> void:

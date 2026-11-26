@@ -2,6 +2,7 @@ class_name BattleScene
 extends Node2D
 
 const ENEMY_PROJ_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_projectile.tscn")
+const CANCEL_ZONE_Y: float = 955.0
 
 var _display_hp: float = 200.0
 var _mana: float = 100.0
@@ -9,6 +10,9 @@ var _max_mana: float = 100.0
 var _mana_regen: float = 6.0
 var _display_mana: float = 100.0
 var _skill_cooldowns: Dictionary = {}
+var _aiming_skill_id: String = ""
+var _aiming_radius: float = 230.0
+var _aim_ring: SpellAimRing = null
 var _shake_strength: float = 0.0
 var _shake_decay: float = 28.0
 var _is_battle_over: bool = false
@@ -30,6 +34,7 @@ var _kills: int = 0
 @onready var gold_label: Label = $HUD/TopBar/GoldLabel
 @onready var lightning_btn: Button = $HUD/SkillBar/LightningButton
 @onready var fire_rain_btn: Button = $HUD/SkillBar/FireRainButton
+@onready var frost_nova_btn: Button = $HUD/SkillBar/FrostNovaButton
 @onready var result_screen: ResultScreen = $HUD/ResultScreen
 
 
@@ -45,6 +50,11 @@ func _ready() -> void:
 	_mana = _max_mana
 	_display_mana = _mana
 
+	_aim_ring = SpellAimRing.new()
+	_aim_ring.visible = false
+	_aim_ring.z_index = 25
+	add_child(_aim_ring)
+
 	castle.damaged.connect(_on_castle_damaged)
 	castle.destroyed.connect(_on_castle_destroyed)
 	archer.projectiles_container = projectiles
@@ -57,8 +67,10 @@ func _ready() -> void:
 	result_screen.restart_requested.connect(_on_restart_requested)
 	result_screen.next_stage_requested.connect(_on_next_stage_requested)
 	result_screen.stage_select_requested.connect(_on_stage_select_requested)
-	lightning_btn.pressed.connect(_cast_skill.bind("lightning_strike"))
-	fire_rain_btn.pressed.connect(_cast_skill.bind("fire_rain"))
+
+	lightning_btn.button_down.connect(_begin_skill_aim.bind("lightning_strike"))
+	fire_rain_btn.button_down.connect(_begin_skill_aim.bind("fire_rain"))
+	frost_nova_btn.button_down.connect(_begin_skill_aim.bind("frost_nova"))
 
 	_display_hp = float(castle.max_hp)
 	hp_bar.max_value = float(castle.max_hp)
@@ -70,6 +82,46 @@ func _ready() -> void:
 	_update_gold_text()
 	_update_skill_buttons()
 	wave_spawner.start_stage(_stage_id)
+
+
+func _input(event: InputEvent) -> void:
+	if _aiming_skill_id.is_empty():
+		return
+
+	if event is InputEventKey:
+		var k: InputEventKey = event as InputEventKey
+		if k.pressed and k.keycode == KEY_ESCAPE:
+			_cancel_skill_aim()
+			get_viewport().set_input_as_handled()
+			return
+
+	if event is InputEventMouseMotion:
+		var mm: InputEventMouseMotion = event as InputEventMouseMotion
+		_update_skill_aim_pos(mm.position)
+	elif event is InputEventScreenDrag:
+		var sd: InputEventScreenDrag = event as InputEventScreenDrag
+		_update_skill_aim_pos(sd.position)
+	elif event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			_cancel_skill_aim()
+			get_viewport().set_input_as_handled()
+		elif mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+			var world_pos: Vector2 = _screen_to_world(mb.position)
+			if world_pos.y < CANCEL_ZONE_Y:
+				_commit_skill_at(world_pos)
+			else:
+				_cancel_skill_aim()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event as InputEventScreenTouch
+		if not st.pressed:
+			var world_pos: Vector2 = _screen_to_world(st.position)
+			if world_pos.y < CANCEL_ZONE_Y:
+				_commit_skill_at(world_pos)
+			else:
+				_cancel_skill_aim()
+			get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -108,7 +160,11 @@ func set_wave_text(text: String) -> void:
 		wave_label.text = text
 
 
-func _cast_skill(skill_id: String) -> void:
+func _screen_to_world(screen_pos: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * screen_pos
+
+
+func _begin_skill_aim(skill_id: String) -> void:
 	if _is_battle_over:
 		return
 	var skill: Dictionary = DataDB.get_skill(skill_id)
@@ -119,42 +175,87 @@ func _cast_skill(skill_id: String) -> void:
 	if cd_left > 0.0 or _mana < mana_cost:
 		return
 
-	var enemies: Array[EnemyBase] = _get_living_enemies()
-	if enemies.is_empty():
+	_aiming_skill_id = skill_id
+	var params: Dictionary = skill.get("params", {})
+	_aiming_radius = float(params.get("radius", 230.0))
+	_aim_ring.configure(_aiming_radius, str(skill.get("element", "wind")))
+	_aim_ring.visible = true
+	archer.set_firing_enabled(false)
+	_update_skill_aim_pos(get_viewport().get_mouse_position())
+
+
+func _update_skill_aim_pos(screen_pos: Vector2) -> void:
+	var world_pos: Vector2 = _screen_to_world(screen_pos)
+	_aim_ring.position = world_pos
+	for e in _get_living_enemies():
+		e.set_targeted(e.position.distance_to(world_pos) <= _aiming_radius)
+
+
+func _cancel_skill_aim() -> void:
+	_aiming_skill_id = ""
+	_aim_ring.visible = false
+	for e in _get_living_enemies():
+		e.set_targeted(false)
+	if not _is_battle_over:
+		archer.set_firing_enabled(true)
+
+
+func _commit_skill_at(impact_pos: Vector2) -> void:
+	var skill_id: String = _aiming_skill_id
+	_cancel_skill_aim()
+	if _is_battle_over or skill_id.is_empty():
+		return
+	var skill: Dictionary = DataDB.get_skill(skill_id)
+	if skill.is_empty():
+		return
+	var mana_cost: float = float(skill.get("mana", 30.0))
+	if _mana < mana_cost:
 		return
 
 	_mana -= mana_cost
 	_skill_cooldowns[skill_id] = float(skill.get("cooldown", 8.0))
 	var params: Dictionary = skill.get("params", {})
 	var dmg: int = int(params.get("damage", 40))
-	var radius: float = float(params.get("radius", 240.0))
+	var radius: float = float(params.get("radius", 230.0))
+	var enemies: Array[EnemyBase] = _get_living_enemies()
 
-	# Target the enemy closest to the castle wall
-	var focus: EnemyBase = enemies[0]
-	for e in enemies:
-		if e.position.x < focus.position.x:
-			focus = e
-	var impact_pos: Vector2 = focus.position
-
-	if skill_id == "lightning_strike":
-		var stun_dur: float = float(params.get("stun_duration", 1.2))
-		for e in enemies:
-			if e.position.distance_to(impact_pos) <= radius:
-				e.take_hit(dmg, 12.0, "wind")
-				e.apply_stun(stun_dur)
-		VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
-		AudioManager.play_sfx("lightning", -2.0, 0.05)
-		trigger_shake(10.0)
-	elif skill_id == "fire_rain":
-		var burn_dps: int = int(params.get("burn_dps", 8))
-		var burn_dur: float = float(params.get("burn_duration", 3.0))
-		for e in enemies:
-			if e.position.distance_to(impact_pos) <= radius:
-				e.take_hit(dmg, 6.0, "fire")
-				e.apply_burn(burn_dps, burn_dur)
-		VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
-		AudioManager.play_sfx("fire_rain", -2.0, 0.05)
-		trigger_shake(12.0)
+	match skill_id:
+		"lightning_strike":
+			var stun_dur: float = float(params.get("stun_duration", 1.4))
+			for e in enemies:
+				if e.position.distance_to(impact_pos) <= radius:
+					var was_frozen: bool = e.is_frozen()
+					var hit_dmg: int = int(round(float(dmg) * 1.5)) if was_frozen else dmg
+					e.take_hit(hit_dmg, 14.0, "wind", was_frozen)
+					e.apply_stun(stun_dur)
+					if was_frozen:
+						VfxHelper.spawn_damage_number(projectiles, e.position + Vector2(0, -130), hit_dmg, true, "KIRILMA!")
+			VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
+			AudioManager.play_sfx("lightning", -2.0, 0.05)
+			trigger_shake(12.0)
+		"fire_rain":
+			var burn_dps: int = int(params.get("burn_dps", 10))
+			var burn_dur: float = float(params.get("burn_duration", 3.5))
+			for e in enemies:
+				if e.position.distance_to(impact_pos) <= radius:
+					var was_frozen: bool = e.is_frozen()
+					var hit_dmg: int = int(round(float(dmg) * 1.35)) if was_frozen else dmg
+					e.take_hit(hit_dmg, 8.0, "fire", was_frozen)
+					e.apply_burn(burn_dps, burn_dur)
+					if was_frozen:
+						VfxHelper.spawn_damage_number(projectiles, e.position + Vector2(0, -130), hit_dmg, true, "BUHAR!")
+			VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
+			AudioManager.play_sfx("fire_rain", -2.0, 0.05)
+			trigger_shake(14.0)
+		"frost_nova":
+			var freeze_dur: float = float(params.get("freeze_duration", 3.2))
+			for e in enemies:
+				if e.position.distance_to(impact_pos) <= radius:
+					e.take_hit(dmg, 4.0, "water")
+					e.apply_freeze(freeze_dur)
+			VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
+			AudioManager.play_sfx("lightning", -4.0, 0.25)
+			trigger_shake(9.0)
 
 	_update_mana_text()
 	_update_skill_buttons()
@@ -170,24 +271,10 @@ func _get_living_enemies() -> Array[EnemyBase]:
 	return list
 
 
-func _spawn_skill_flash(center: Vector2, radius: float, tint: Color) -> void:
-	var poly := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in range(20):
-		var a: float = TAU * float(i) / 20.0
-		pts.append(Vector2(cos(a), sin(a)) * radius)
-	poly.polygon = pts
-	poly.color = tint
-	poly.position = center
-	projectiles.add_child(poly)
-	var tw: Tween = create_tween()
-	tw.tween_property(poly, "modulate:a", 0.0, 0.38)
-	tw.tween_callback(poly.queue_free)
-
-
 func _update_skill_buttons() -> void:
 	_sync_skill_button(lightning_btn, "lightning_strike")
 	_sync_skill_button(fire_rain_btn, "fire_rain")
+	_sync_skill_button(frost_nova_btn, "frost_nova")
 
 
 func _sync_skill_button(btn: Button, skill_id: String) -> void:
@@ -236,6 +323,7 @@ func _on_castle_damaged(_current_hp: int, _max_hp: int, is_heavy: bool) -> void:
 func _on_castle_destroyed() -> void:
 	if _is_battle_over:
 		return
+	_cancel_skill_aim()
 	_is_battle_over = true
 	archer.set_firing_enabled(false)
 	wave_spawner.stop()
@@ -287,6 +375,7 @@ func _on_enemy_died(_enemy: EnemyBase, gold: int) -> void:
 func _on_all_waves_cleared() -> void:
 	if _is_battle_over:
 		return
+	_cancel_skill_aim()
 	_is_battle_over = true
 	archer.set_firing_enabled(false)
 	_update_skill_buttons()
