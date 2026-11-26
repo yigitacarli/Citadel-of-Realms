@@ -1,0 +1,118 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
+[ext_resource type="PackedScene" path="res://scenes/battle/castle.tscn" id="2_castle"]
+
+[node name="Battle" type="Node2D"]
+script = ExtResource("1_battle")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(960, 540)
+
+[node name="Background" type="Node2D" parent="."]
+z_index = -10
+
+[node name="Sky" type="ColorRect" parent="Background"]
+offset_left = -300.0
+offset_top = -100.0
+offset_right = 2400.0
+offset_bottom = 540.0
+color = Color(0.16, 0.24, 0.36, 1)
+
+[node name="Horizon" type="ColorRect" parent="Background"]
+offset_left = -300.0
+offset_top = 480.0
+offset_right = 2400.0
+offset_bottom = 545.0
+color = Color(0.22, 0.33, 0.26, 1)
+
+[node name="GroundBand" type="ColorRect" parent="Background"]
+offset_left = -300.0
+offset_top = 540.0
+offset_right = 2400.0
+offset_bottom = 980.0
+color = Color(0.28, 0.38, 0.22, 1)
+
+[node name="LaneLineTop" type="ColorRect" parent="Background"]
+offset_left = 260.0
+offset_top = 540.0
+offset_right = 2400.0
+offset_bottom = 546.0
+color = Color(0.2, 0.28, 0.16, 1)
+
+[node name="BottomBorder" type="ColorRect" parent="Background"]
+offset_left = -300.0
+offset_top = 980.0
+offset_right = 2400.0
+offset_bottom = 1180.0
+color = Color(0.15, 0.14, 0.13, 1)
+
+[node name="Castle" parent="." instance=ExtResource("2_castle")]
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 110.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="HpPanel" type="Panel" parent="HUD/TopBar"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 20.0
+offset_right = 468.0
+offset_bottom = 86.0
+mouse_filter = 2
+
+[node name="HpBar" type="ProgressBar" parent="HUD/TopBar/HpPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+max_value = 200.0
+value = 200.0
+show_percentage = false
+
+[node name="HpLabel" type="Label" parent="HUD/TopBar/HpPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+text = "Kale Canı: 200 / 200"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WaveLabel" type="Label" parent="HUD/TopBar"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 24.0
+offset_right = 240.0
+offset_bottom = 80.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "Bölüm 1 • Hazır"
+horizontal_alignment = 1
+vertical_alignment = 1
