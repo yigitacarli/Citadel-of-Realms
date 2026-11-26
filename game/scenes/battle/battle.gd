@@ -25,6 +25,12 @@ var _kills: int = 0
 
 
 func _ready() -> void:
+	_stage_id = clampi(GameState.current_stage, 1, maxi(1, DataDB.get_stage_count()))
+	castle.max_hp = GameState.get_wall_max_hp()
+	castle.reset_hp()
+	archer.arrow_damage = GameState.get_bow_damage()
+	archer.fire_interval = GameState.get_fire_interval()
+	archer.arrow_count = GameState.get_arrow_count()
 	castle.damaged.connect(_on_castle_damaged)
 	castle.destroyed.connect(_on_castle_destroyed)
 	archer.projectiles_container = projectiles
@@ -97,6 +103,9 @@ func _on_castle_destroyed() -> void:
 	wave_spawner.stop()
 	_update_hp_text()
 	set_wave_text("Yenilgi — Kale Yıkıldı!")
+	if _gold_earned > 0:
+		GameState.add_currencies(_gold_earned, 0)
+		SaveManager.save_game()
 	result_screen.show_result(false, 0, _kills, _gold_earned)
 
 
@@ -122,10 +131,15 @@ func _on_all_waves_cleared() -> void:
 	archer.set_firing_enabled(false)
 	var stage: Dictionary = DataDB.get_stage(_stage_id)
 	var reward: Dictionary = stage.get("reward", {})
-	_gold_earned += int(reward.get("gold", 0))
+	var bonus_gold: int = int(reward.get("gold", 0))
+	var bonus_gems: int = int(reward.get("gems", 0))
+	_gold_earned += bonus_gold
+	var stars: int = _compute_stars()
+	GameState.record_stage_victory(_stage_id, stars, _gold_earned, bonus_gems)
+	SaveManager.save_game()
 	_update_gold_text()
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
-	result_screen.show_result(true, _compute_stars(), _kills, _gold_earned)
+	result_screen.show_result(true, stars, _kills, _gold_earned)
 
 
 func _on_restart_requested() -> void:

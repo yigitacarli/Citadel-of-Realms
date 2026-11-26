@@ -17,7 +17,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 *Phase accept:* the owner can play one full stage on Windows and it feels responsive.
 
 ## Phase 2: Core loop
-- [ ] **T2.1** `GameState` + `SaveManager` (gold, stage progress, upgrade levels).
+- [x] **T2.1** `GameState` + `SaveManager` (gold, stage progress, upgrade levels).
 - [ ] **T2.2** Main menu → stage select (10 stages, locked/unlocked, stars).
 - [ ] **T2.3** Upgrade screen driven by `data/upgrades.json` (bow damage, fire rate, wall HP, mana).
 - [ ] **T2.4** Mana bar + 2 skills (e.g. Lightning Strike, Fire Rain) with cooldowns.
