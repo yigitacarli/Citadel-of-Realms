@@ -1,18 +1,24 @@
 # Technical Design
 
 ## Stack
-- Godot **4.4+** stable, GDScript (static typing: `var hp: int = 10`, typed function signatures).
-- Renderer: Mobile. Viewport 1920×1080, stretch `canvas_items`, aspect `expand`, landscape.
-- Physics: Godot 2D physics. Arrows are `Area2D`s moved manually (ballistic) for determinism.
+- Godot **4.4+** stable (installed: 4.7.2), GDScript (static typing: `var hp: int = 10`, typed function signatures).
+- Renderer: Mobile. Viewport 1920×1080, stretch `canvas_items`, aspect `expand`, landscape (`sensor_landscape` on mobile).
+- Physics: Godot 2D physics (`Area2D` for arrows and enemy hitboxes for lightweight deterministic movement; no `move_and_slide` bottlenecks).
+- Input: Battle aiming uses `_unhandled_input` so HUD buttons consume touches first.
+- Collision Layers:
+  - Layer 1 (`1`): Castle Wall
+  - Layer 2 (`2`): Enemies
+  - Layer 3 (`4`): Player Projectiles (Arrows / Turret shots)
+  - Layer 4 (`8`): Enemy Projectiles
 - Addons: none yet. List any added addon here with its purpose and license.
 
 ## Folder layout (`game/` = res://)
 ```
 game/
 ├─ project.godot
-├─ autoload/        # singletons: GameState.gd, SaveManager.gd, DataDB.gd, AudioManager.gd
+├─ autoload/        # singletons: game_state.gd, save_manager.gd, data_db.gd, audio_manager.gd
 ├─ scenes/
-│  ├─ main/         # main.tscn (boot → menu)
+│  ├─ main/         # main.tscn (boot → battle in Phase 1, menu in Phase 2)
 │  ├─ ui/           # menu, hud, upgrade_screen, result_screen
 │  ├─ battle/       # battle.tscn, castle.tscn, archer.tscn, spawner
 │  ├─ enemies/      # enemy_base.tscn + per-type inherited scenes
@@ -22,19 +28,19 @@ game/
 ├─ data/            # JSON content (see schemas below)
 └─ assets/          # sprites/, audio/, fonts/, vfx/
 ```
-Naming: files `snake_case`, classes `PascalCase` (`class_name EnemyBase`), signals past tense (`died`, `wall_damaged`).
+Naming: files `snake_case`, classes `PascalCase` (`class_name EnemyBase`), autoload singleton names `PascalCase` (`DataDB`, `GameState`, `SaveManager`, `AudioManager`), signals past tense (`died`, `wall_damaged`).
 
 ## Architecture
 - **Autoloads**
-  - `DataDB`: loads all `data/*.json` at boot, exposes typed getters (`get_enemy(id)`).
-  - `GameState`: currencies, upgrade levels, unlocked stages, current stage.
-  - `SaveManager`: JSON save/load at `user://save.json`, with a `version` field for migrations.
-  - `AudioManager`: SFX pool + music.
-- **Battle scene** owns the wave spawner, castle, archer, HUD. Communicate via **signals** up, method calls down.
+  - `DataDB` (`autoload/data_db.gd`): loads all `data/*.json` at boot, exposes typed getters (`get_enemy(id)`).
+  - `GameState` (`autoload/game_state.gd`): currencies, upgrade levels, unlocked stages, current stage.
+  - `SaveManager` (`autoload/save_manager.gd`): JSON save/load at `user://save.json`, with a `version` field for migrations.
+  - `AudioManager` (`autoload/audio_manager.gd`): SFX pool + music.
+- **Battle scene** owns the wave spawner, castle (left edge), archer, HUD. Communicate via **signals** up, method calls down.
 - **Combat math** is centralized in `scripts/combat.gd` (pure static functions → unit-testable):
-  `damage = max(1, atk * element_multiplier(atk_el, target_el) * (1 - resist) - def)`; crits ×2.
+  `base = max(1.0, atk * element_multiplier(atk_el, target_el) * (1.0 - clamp(resist, 0.0, 0.95)) - def)`; crits ×2 after `base`.
   Element multiplier: strong = 1.5, weak = 0.75, else 1.0. Cycle Wind>Earth>Water>Fire>Wind.
-- Enemies: `CharacterBody2D` with a simple state machine (`WALK → ATTACK → DEAD`), stats injected from DataDB.
+- Enemies: `Area2D` with a simple state machine (`WALK → ATTACK → DEAD`), moving left along a Y-lane (`y` 560–940 for ground, `y` 220–440 for flyers), stats injected from `DataDB`.
 - Object pooling for arrows and enemies once counts exceed ~50.
 
 ## Data schemas (JSON, all numbers are our own)

@@ -3,7 +3,7 @@
 **Direction:** hand-drawn 2D fantasy, painterly and warm, readable at phone size. Spirit of Defender III, but **original designs**. Never trace or reference its sprites directly.
 
 ## Rules for AI-generated assets
-- Side view (enemies face right, toward the castle). Consistent light from the top-left.
+- Side view (enemies face **left**, toward the castle on the left). Consistent light from the top-left.
 - Clean silhouettes, slightly thick dark-brown outlines, soft cel shading, saturated but not neon.
 - Transparent PNG, character height ~256 px (enemies) / 512 px (bosses), backgrounds 3840×1080 split into parallax layers (far, mid, near).
 - Element color coding: **Wind** = mint green, **Earth** = ochre/brown, **Water** = azure blue, **Fire** = orange-red. Use it on enemies' accents, projectiles and UI icons.

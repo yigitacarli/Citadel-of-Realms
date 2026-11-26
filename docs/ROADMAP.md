@@ -8,12 +8,12 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [x] **T0.3** *(optional, inspiration)* Deeper analysis of `reverse-engineering/*.apk` using the REA tool or jadx/apktool: damage formula, difficulty curve across stages, economy and upgrade cost curves, enemy AI. Write findings **in our own words, with no copied tables** to `docs/RESEARCH.md`. Never copy assets.
 
 ## Phase 1: Prototype (placeholder shapes)
-- [ ] **T1.1** Battle scene: ground line, castle wall (ColorRect) on the right with HP bar.
-- [ ] **T1.2** Archer on the wall: touch/drag to aim (show a trajectory dotted line), release/hold to fire arrows with a ballistic arc.
-- [ ] **T1.3** `EnemyBase`: walks right, stops at the wall, attacks on an interval, has an HP bar, dies on 0 HP.
-- [ ] **T1.4** `DataDB` autoload plus `data/enemies.json` and `data/stages.json`. Spawner reads stage 1 waves.
+- [ ] **T1.1** Battle scene: battlefield ground band, castle wall (ColorRect) on the **left** with smooth HP bar, launched from `main.tscn`.
+- [ ] **T1.2** Archer on the wall: touch/hold on battlefield (`_unhandled_input`) to rotate bow smoothly and auto-fire **straight-line** arrows on cooldown.
+- [ ] **T1.3** `EnemyBase` (`Area2D`): spawns on the right in a Y-lane, walks left, stops at the wall, attacks on an interval, shows temporary HP bar on damage, brief hit-slow, dies on 0 HP.
+- [ ] **T1.4** `DataDB` autoload (`autoload/data_db.gd`) plus `data/enemies.json` and `data/stages.json`. Spawner reads stage 1 waves.
 - [ ] **T1.5** 3 enemy types: grunt, runner, flyer.
-- [ ] **T1.6** Win/lose result screen; restart button.
+- [ ] **T1.6** Win/lose result screen (Turkish UI); restart button.
 *Phase accept:* the owner can play one full stage on Windows and it feels responsive.
 
 ## Phase 2: Core loop

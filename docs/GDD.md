@@ -20,12 +20,13 @@ Battle (1 stage, 3–8 waves) → Loot (gold, gems) → Upgrade screen → Next 
 ```
 
 ## 4. Battle
-- **View:** landscape, side view. Castle wall on the right (~x 1500–1700), archer on top. Enemies spawn off-screen left, walk right, stop at the wall and attack it.
-- **Aim:** touch anywhere, drag to set direction, release to fire. The arrow flies on a ballistic arc (gravity). Auto-fire while held (fire rate stat).
-- **Wall HP:** reaches 0 → defeat. Survive all waves → victory with 1–3 stars (by remaining wall HP).
+- **View:** landscape, side view. Castle wall on the **left** (anchored near the left edge, ~x 180–260), archer on top. Enemies spawn off-screen right, walk left across a multi-lane Y-band (`y` 560–940 with Y-sorting), stop at the wall and attack it.
+- **Aim & Fire:** touch/hold anywhere on the battlefield to rotate the bow toward the pointer and **auto-fire straight-line arrows** (no gravity) on cooldown; drag to track targets; release to stop firing. Aiming listens via `_unhandled_input` so UI buttons never trigger stray shots.
+- **Hit Feel:** arrows apply a brief micro-slow on hit; enemy HP bars stay hidden until damaged (~1 s visibility); wall HP and mana bars smoothly interpolate; wall hits trigger brief flash + tiered screen shake.
+- **Wall HP:** reaches 0 → defeat. Survive all waves → victory with 1–3 stars (by remaining wall HP: ≥80% = 3★, ≥40% = 2★, >0% = 1★).
 - **Mana:** regenerates over time. Skill buttons (bottom bar, up to 4 slots) cost mana and have cooldowns.
-- **Enemy types (MVP):** Grunt (melee, slow), Runner (fast, low HP), Flyer (ignores ground, attacks archer/wall from the air), Ranged (shoots from a distance), Tank (high HP, knockback resist). Bosses have phases and special attacks.
-- **Status effects:** Burn (DoT), Freeze (slow → frozen), Shock (stun), Wet (amplifies Shock), Knockback.
+- **Enemy types (MVP):** Grunt (melee, slow), Runner (fast, low HP), Flyer (ignores ground lanes, attacks wall from the air), Ranged (shoots from a distance), Tank (high HP, knockback resist). Bosses have phases, high CC resist, and special attacks.
+- **Status effects:** Burn (DoT), Freeze (slow → frozen), Shock (slow/stun), Wet (amplifies Shock), Knockback.
 
 ## 5. Progression (between battles)
 | Category | Upgrades |

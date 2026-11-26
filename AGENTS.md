@@ -3,9 +3,9 @@
 Rules for every AI coding agent (Codex, Gemini, Claude, etc.) working on this repo. Read this file fully before doing anything.
 
 ## Project in one paragraph
-A 2D landscape **castle-defense** game inspired by Defender II/III (Droidhen). The castle is on the right, enemies walk in from the left, and the player drags to aim a bow. Between waves the player buys upgrades. Hand-drawn 2D fantasy art. Targets are **Windows → Android → iOS (last)**. It is a learning/portfolio project, so there is **no monetization, no ads, no IAP and no analytics SDKs**.
+A 2D landscape **castle-defense** game inspired by Defender II/III (Droidhen). The castle is on the left, enemies walk in from the right, and the player touches/holds on the battlefield to aim and auto-fire straight-line arrows. Between waves the player buys upgrades. Hand-drawn 2D fantasy art. Targets are **Windows → Android → iOS (last)**. It is a learning/portfolio project, so there is **no monetization, no ads, no IAP and no analytics SDKs**.
 
-The owner is a computer-engineering graduate who **does not write code**. Agents do all implementation. Explain results in plain **Turkish** when reporting to the owner. Code, comments and identifiers are in English.
+The owner is a computer-engineering graduate who **does not write code**. Agents do all implementation. Explain results in plain **Turkish** when reporting to the owner. In-game UI strings start in **Turkish** (English localization later). Code, comments and identifiers are in English.
 
 ## Source of truth
 | Doc | Purpose |
