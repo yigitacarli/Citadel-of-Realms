@@ -32,12 +32,12 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [x] **T3.3** VFX (hit sparks, elemental particles), screen shake, damage numbers.
 - [x] **T3.4** SFX + AudioManager autoload (original procedural CC0 WAVs; licenses recorded in `game/assets/LICENSES.md`).
 
-## Phase 4: Android
+## Phase 4: Android *(deferred until Windows version is fully polished)*
 - [ ] **T4.1** Android export setup (SDK, JDK 17, debug keystore); APK runs on the owner's phone.
 - [ ] **T4.2** Touch tuning, safe areas/notch, performance (60 fps on a mid-range phone).
 
 ## Phase 5: Content & twists
-- [ ] **T5.1** Prototype element combos; playtest; keep or cut (update GDD §6).
+- [x] **T5.1** Drag-to-aim spell targeting, Frost Nova, rich skill VFX, and element combos (Ice+Lightning Shatter, Ice+Fire Steam).
 - [ ] **T5.2** Towers on wall slots.
 - [ ] **T5.3** Roguelite card pick between waves; playtest; keep or cut.
 - [ ] **T5.4** Worlds 2–4, more enemies/bosses, endless mode.

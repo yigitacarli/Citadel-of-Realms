@@ -3,10 +3,10 @@ extends Control
 const STAGE_SELECT_SCENE := "res://scenes/ui/stage_select.tscn"
 const UPGRADE_SCENE := "res://scenes/ui/upgrade_screen.tscn"
 
-@onready var _currency_label: Label = $CenterBox/VBox/CurrencyLabel
-@onready var _play_btn: Button = $CenterBox/VBox/PlayButton
-@onready var _upgrade_btn: Button = $CenterBox/VBox/UpgradeButton
-@onready var _reset_btn: Button = $CenterBox/VBox/ResetButton
+@onready var _currency_label: Label = $CenterBox/Card/VBox/CurrencyLabel
+@onready var _play_btn: Button = $CenterBox/Card/VBox/PlayButton
+@onready var _upgrade_btn: Button = $CenterBox/Card/VBox/UpgradeButton
+@onready var _reset_btn: Button = $CenterBox/Card/VBox/ResetButton
 
 
 func _ready() -> void:

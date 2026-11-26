@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/forest_bg.png" id="2_bg"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -11,14 +12,25 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="BgArt" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.11, 0.15, 0.22, 1)
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Vignette" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.03, 0.58)
 
 [node name="CenterBox" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -28,45 +40,51 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="CenterBox"]
+[node name="Card" type="PanelContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(680, 560)
 layout_mode = 2
-theme_override_constants/separation = 26
+
+[node name="VBox" type="VBoxContainer" parent="CenterBox/Card"]
+layout_mode = 2
+theme_override_constants/separation = 24
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="CenterBox/VBox"]
+[node name="TitleLabel" type="Label" parent="CenterBox/Card/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.42, 1)
 theme_override_font_sizes/font_size = 76
 text = "DEFENDER IV"
 horizontal_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="CenterBox/VBox"]
+[node name="SubtitleLabel" type="Label" parent="CenterBox/Card/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Kale Savunması — Orman Diyarı"
 horizontal_alignment = 1
 
-[node name="CurrencyLabel" type="Label" parent="CenterBox/VBox"]
+[node name="CurrencyLabel" type="Label" parent="CenterBox/Card/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.65, 1)
 theme_override_font_sizes/font_size = 24
 text = "Altın: 0   •   Elmas: 0   •   Açık Bölüm: 1"
 horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(420, 96)
+[node name="PlayButton" type="Button" parent="CenterBox/Card/VBox"]
+custom_minimum_size = Vector2(440, 92)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 34
 text = "Oyna (Bölüm Seç)"
 
-[node name="UpgradeButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(420, 86)
+[node name="UpgradeButton" type="Button" parent="CenterBox/Card/VBox"]
+custom_minimum_size = Vector2(440, 84)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 30
 text = "Yükseltmeler"
 
-[node name="ResetButton" type="Button" parent="CenterBox/VBox"]
-custom_minimum_size = Vector2(240, 56)
+[node name="ResetButton" type="Button" parent="CenterBox/Card/VBox"]
+custom_minimum_size = Vector2(240, 54)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 20

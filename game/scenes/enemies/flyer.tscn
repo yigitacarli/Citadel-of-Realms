@@ -7,8 +7,13 @@
 flying = true
 
 [node name="Shadow" parent="Visual" index="0"]
-visible = false
+position = Vector2(0, 46)
+scale = Vector2(0.85, 0.7)
 
 [node name="Sprite" parent="Visual" index="1"]
-position = Vector2(0, -60)
+position = Vector2(0, -86)
 texture = ExtResource("2_tex")
+
+[node name="HpBar" parent="." index="2"]
+offset_top = -168.0
+offset_bottom = -156.0

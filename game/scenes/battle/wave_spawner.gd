@@ -7,10 +7,10 @@ signal boss_spawned(boss_name: String)
 signal all_waves_cleared
 
 const SPAWN_X: float = 2010.0
-const GROUND_Y_MIN: float = 590.0
-const GROUND_Y_MAX: float = 935.0
-const FLYER_Y_MIN: float = 230.0
-const FLYER_Y_MAX: float = 430.0
+const GROUND_Y_MIN: float = 310.0
+const GROUND_Y_MAX: float = 915.0
+const FLYER_Y_MIN: float = 270.0
+const FLYER_Y_MAX: float = 830.0
 const WAVE_BREATHER_SEC: float = 1.6
 
 var entities_container: Node2D = null
