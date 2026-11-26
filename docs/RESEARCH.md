@@ -1,6 +1,11 @@
 # Defender II ve III incelemesi
 
-Yerel Android paketlerinin statik analizi, 26 Kasım 2026. Defender II'nin Java yöntemleri REA 6.10.1 ve JADX 0.7.1 ile incelendi. Defender III'ün ARM64 Cocos2d-x kitaplığından işlev adresleri REA ile çıkarıldı, seçili işlev gövdeleri Capstone 5.0.6 ile çözümlendi ve paket içi tablolar Python ile karşılaştırıldı. Bulgular bu iki paketin içeriğini gösterir. Cihaz üzerinde oynanış, modların canlı ayarları ve APK'ların dağıtım kökeni doğrulama kapsamı dışındadır.
+Yerel Android paketlerinin incelemesi, 26 Kasım 2026. Defender II'nin Java yöntemleri REA 6.10.1 ve JADX 0.7.1 ile incelendi. Defender III'ün ARM64 Cocos2d-x kitaplığından işlev adresleri REA ile çıkarıldı, seçili işlev gövdeleri Capstone 5.0.6 ile çözümlendi ve paket içi tablolar Python ile karşılaştırıldı. Her iki oyunun ilk bölümü çevrimdışı Android emülatöründe açıldı. Canlı sunucu kuralları ve APK'ların dağıtım kökeni bu kanıtlardan belirlenemiyor.
+
+- [Defender II 1.5.6 ayrıntılı raporu](research/DEFENDER_II.md)
+- [Defender III 2.9.8 ayrıntılı raporu](research/DEFENDER_III.md)
+
+Ham kanıtlar, git dışında tutulan `reverse-engineering/rea-output/codex/defender2/` ve `reverse-engineering/rea-output/codex/defender3/` dizinlerinde. Gemini'nin çıktıları `reverse-engineering/rea-output/gemini/` altında.
 
 | Yerel APK | Bildirilen paket ve sürüm | SHA-256 |
 | --- | --- | --- |
@@ -53,8 +58,8 @@ Yay ekipmanı ve büyü yükseltmesinin fiyat hesaplarında taban maliyete seviy
 
 ## Gemini raporuyla karşılaştırma
 
-- Defender II'de düz normal ok, simetrik çoklu atış, formasyon sırasında arka plan akışının beklemesi, kısa vuruş yavaşlaması ve bossun özel tepki davranışları bağımsız olarak doğrulandı.
-- Defender III'te düz normal yay oku, bölüm verisindeki sağlık ve saldırı alanları, normal ve özel dalga yolları, hasar yordamları ve yay/büyü maliyetinin doğrusal bölümü doğrulandı. Gemini raporundaki kesin element döngüsü ve bütün nesne türlerini kapsayan havuzlama iddiası bu turda uçtan uca doğrulanmadı.
+- Defender II'de düz normal ok, simetrik çoklu atış, formasyon sırasında arka plan akışının beklemesi, kısa vuruş yavaşlaması ve bossun özel tepki davranışları doğrulandı. Elektrik etkisi kodda yavaşlama olarak uygulanıyor. Hareket ve saldırıyı durdurabilen etki dondurma.
+- Defender III'te dört ana elementin yay üstünlüğü kod ve tablo kanıtıyla doğrulandı. Havuzlama çok sayıda savaş nesnesini kapsıyor. Ok kulesinin ayrı atış yolunda doğrudan ok oluşturma çağrısı var.
 - Defender IV'ün balistik oku ve üstel yükseltme formülü mevcut tasarım belgelerindeki kararlardır. Bu araştırma sırasında oyun tasarımı veya kaynakları üzerinde değişiklik yapılmadı.
 
 Defender III işlev adresleri APK'nın ARM64 kopyasına aittir. REA dışa açık sembol kanıtı `ev_b0b373878799c66281ebb51296f00cd963f75c61bb70fbcbe560bc2e39e79ff5`. Karşılaştırmada çalışma ağacındaki `docs/RESEARCH_GEMINI.md` kullanıldı.
