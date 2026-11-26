@@ -14,6 +14,40 @@
     "resist": { "wind": 0.0, "earth": 0.0, "water": 0.0, "fire": 0.0 },
     "status_resist": { "stun": 0.0, "freeze": 0.0, "burn": 0.0, "knockback": 0.0 },
     "gold": 4,
-    "scene": "res://scenes/enemies/enemy_base.tscn"
+    "scene": "res://scenes/enemies/grunt.tscn"
+  },
+  {
+    "id": "runner",
+    "name": "Hızlı Kurt",
+    "hp": 22,
+    "atk": 6,
+    "def": 0,
+    "speed": 175,
+    "range": 30,
+    "attack_interval": 0.95,
+    "element": "wind",
+    "flying": false,
+    "is_heavy": false,
+    "resist": { "wind": 0.0, "earth": 0.0, "water": 0.0, "fire": 0.0 },
+    "status_resist": { "stun": 0.0, "freeze": 0.0, "burn": 0.0, "knockback": 0.1 },
+    "gold": 5,
+    "scene": "res://scenes/enemies/runner.tscn"
+  },
+  {
+    "id": "flyer",
+    "name": "Kanatlı İblis",
+    "hp": 26,
+    "atk": 8,
+    "def": 0,
+    "speed": 130,
+    "range": 42,
+    "attack_interval": 1.15,
+    "element": "wind",
+    "flying": true,
+    "is_heavy": false,
+    "resist": { "wind": 0.0, "earth": 0.0, "water": 0.0, "fire": 0.0 },
+    "status_resist": { "stun": 0.0, "freeze": 0.0, "burn": 0.0, "knockback": 0.2 },
+    "gold": 6,
+    "scene": "res://scenes/enemies/flyer.tscn"
   }
 ]

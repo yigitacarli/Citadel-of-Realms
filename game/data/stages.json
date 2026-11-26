@@ -5,17 +5,20 @@
     "waves": [
       {
         "spawns": [
-          { "enemy": "grunt", "count": 5, "start": 0.6, "interval": 1.4 }
+          { "enemy": "grunt", "count": 5, "start": 0.6, "interval": 1.35 }
         ]
       },
       {
         "spawns": [
-          { "enemy": "grunt", "count": 7, "start": 0.5, "interval": 1.1 }
+          { "enemy": "grunt", "count": 5, "start": 0.5, "interval": 1.2 },
+          { "enemy": "runner", "count": 4, "start": 2.2, "interval": 1.3 }
         ]
       },
       {
         "spawns": [
-          { "enemy": "grunt", "count": 9, "start": 0.5, "interval": 0.9 }
+          { "enemy": "grunt", "count": 6, "start": 0.5, "interval": 1.1 },
+          { "enemy": "runner", "count": 4, "start": 2.0, "interval": 1.4 },
+          { "enemy": "flyer", "count": 4, "start": 1.5, "interval": 1.6 }
         ]
       }
     ],
