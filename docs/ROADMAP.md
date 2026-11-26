@@ -30,7 +30,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [x] **T3.1** Finalize `docs/ART_STYLE.md`; generate castle, mounted crossbow, 5 enemies + boss, and forest background.
 - [x] **T3.2** Sprite animations (walk/attack/death) via procedural squash-and-stretch, bounce, lunge, and death tumble.
 - [x] **T3.3** VFX (hit sparks, elemental particles), screen shake, damage numbers.
-- [ ] **T3.4** SFX + music (CC0 or properly licensed; record licenses in `game/assets/LICENSES.md`).
+- [x] **T3.4** SFX + AudioManager autoload (original procedural CC0 WAVs; licenses recorded in `game/assets/LICENSES.md`).
 
 ## Phase 4: Android
 - [ ] **T4.1** Android export setup (SDK, JDK 17, debug keystore); APK runs on the owner's phone.

@@ -119,3 +119,4 @@ func _fire_volley() -> void:
 
 	_recoil = 10.0
 	_bow_pivot.position.x = -_recoil
+	AudioManager.play_sfx("bow_shot", -6.0, 0.08)

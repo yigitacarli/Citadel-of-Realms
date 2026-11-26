@@ -143,6 +143,7 @@ func _cast_skill(skill_id: String) -> void:
 				e.take_hit(dmg, 12.0, "wind")
 				e.apply_stun(stun_dur)
 		VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
+		AudioManager.play_sfx("lightning", -2.0, 0.05)
 		trigger_shake(10.0)
 	elif skill_id == "fire_rain":
 		var burn_dps: int = int(params.get("burn_dps", 8))
@@ -152,6 +153,7 @@ func _cast_skill(skill_id: String) -> void:
 				e.take_hit(dmg, 6.0, "fire")
 				e.apply_burn(burn_dps, burn_dur)
 		VfxHelper.spawn_skill_vfx(projectiles, impact_pos, radius, skill_id)
+		AudioManager.play_sfx("fire_rain", -2.0, 0.05)
 		trigger_shake(12.0)
 
 	_update_mana_text()
@@ -227,6 +229,7 @@ func _compute_stars() -> int:
 
 func _on_castle_damaged(_current_hp: int, _max_hp: int, is_heavy: bool) -> void:
 	_update_hp_text()
+	AudioManager.play_sfx("wall_hit", -2.0 if is_heavy else -5.0, 0.08)
 	trigger_shake(14.0 if is_heavy else 6.0)
 
 
@@ -238,6 +241,7 @@ func _on_castle_destroyed() -> void:
 	wave_spawner.stop()
 	_update_hp_text()
 	_update_skill_buttons()
+	AudioManager.play_sfx("defeat", -2.0, 0.0)
 	set_wave_text("Yenilgi — Kale Yıkıldı!")
 	if _gold_earned > 0:
 		GameState.add_currencies(_gold_earned, 0)
@@ -259,6 +263,7 @@ func _on_enemy_spawned(enemy: EnemyBase) -> void:
 func _on_enemy_damaged(world_pos: Vector2, amount: int, is_crit: bool) -> void:
 	VfxHelper.spawn_damage_number(projectiles, world_pos, amount, is_crit)
 	VfxHelper.spawn_hit_sparks(projectiles, world_pos + Vector2(0.0, 26.0))
+	AudioManager.play_sfx("hit", -8.0, 0.12)
 
 
 func _on_enemy_fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool) -> void:
@@ -294,6 +299,7 @@ func _on_all_waves_cleared() -> void:
 	GameState.record_stage_victory(_stage_id, stars, _gold_earned, bonus_gems)
 	SaveManager.save_game()
 	_update_gold_text()
+	AudioManager.play_sfx("victory", -2.0, 0.0)
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
 	var has_next: bool = _stage_id < DataDB.get_stage_count()
 	result_screen.show_result(true, stars, _kills, _gold_earned, has_next)

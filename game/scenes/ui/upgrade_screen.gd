@@ -94,6 +94,7 @@ func _fmt_num(v: float) -> String:
 func _on_buy_pressed(uid: String, new_level: int, currency: String, cost: int) -> void:
 	if not GameState.spend_currency(currency, cost):
 		return
+	AudioManager.play_sfx("ui_click", -3.0, 0.04)
 	GameState.set_upgrade_level(uid, new_level)
 	SaveManager.save_game()
 	_rebuild_ui()
