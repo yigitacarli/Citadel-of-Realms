@@ -1,0 +1,19 @@
+[
+  {
+    "id": "grunt",
+    "name": "Yaya Goblin",
+    "hp": 36,
+    "atk": 7,
+    "def": 0,
+    "speed": 95,
+    "range": 36,
+    "attack_interval": 1.25,
+    "element": "none",
+    "flying": false,
+    "is_heavy": false,
+    "resist": { "wind": 0.0, "earth": 0.0, "water": 0.0, "fire": 0.0 },
+    "status_resist": { "stun": 0.0, "freeze": 0.0, "burn": 0.0, "knockback": 0.0 },
+    "gold": 4,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  }
+]

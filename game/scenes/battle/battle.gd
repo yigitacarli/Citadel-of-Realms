@@ -7,11 +7,15 @@ var _display_hp: float = 200.0
 var _shake_strength: float = 0.0
 var _shake_decay: float = 28.0
 var _is_battle_over: bool = false
+var _stage_id: int = 1
+var _gold_earned: int = 0
+var _kills: int = 0
 
 @onready var castle: Castle = $Castle
 @onready var archer: Archer = $Archer
 @onready var entities: Node2D = $Entities
 @onready var projectiles: Node2D = $Projectiles
+@onready var wave_spawner: WaveSpawner = $WaveSpawner
 @onready var camera: Camera2D = $Camera2D
 @onready var hp_bar: ProgressBar = $HUD/TopBar/HpPanel/HpBar
 @onready var hp_label: Label = $HUD/TopBar/HpPanel/HpLabel
@@ -22,10 +26,16 @@ func _ready() -> void:
 	castle.damaged.connect(_on_castle_damaged)
 	castle.destroyed.connect(_on_castle_destroyed)
 	archer.projectiles_container = projectiles
+	wave_spawner.entities_container = entities
+	wave_spawner.wall_front_x = castle.wall_front_x
+	wave_spawner.wave_started.connect(_on_wave_started)
+	wave_spawner.enemy_spawned.connect(_on_enemy_spawned)
+	wave_spawner.all_waves_cleared.connect(_on_all_waves_cleared)
 	_display_hp = float(castle.max_hp)
 	hp_bar.max_value = float(castle.max_hp)
 	hp_bar.value = _display_hp
 	_update_hp_text()
+	wave_spawner.start_stage(_stage_id)
 
 
 func _process(delta: float) -> void:
@@ -63,7 +73,32 @@ func _on_castle_damaged(_current_hp: int, _max_hp: int, is_heavy: bool) -> void:
 
 
 func _on_castle_destroyed() -> void:
+	if _is_battle_over:
+		return
 	_is_battle_over = true
 	archer.set_firing_enabled(false)
+	wave_spawner.stop()
 	_update_hp_text()
-	set_wave_text("Kale Yıkıldı!")
+	set_wave_text("Yenilgi — Kale Yıkıldı!")
+
+
+func _on_wave_started(wave_index: int, total_waves: int) -> void:
+	set_wave_text("Bölüm %d • Dalga %d / %d" % [_stage_id, wave_index, total_waves])
+
+
+func _on_enemy_spawned(enemy: EnemyBase) -> void:
+	enemy.attacked_wall.connect(castle.take_damage)
+	enemy.died.connect(_on_enemy_died)
+
+
+func _on_enemy_died(_enemy: EnemyBase, gold: int) -> void:
+	_kills += 1
+	_gold_earned += gold
+
+
+func _on_all_waves_cleared() -> void:
+	if _is_battle_over:
+		return
+	_is_battle_over = true
+	archer.set_firing_enabled(false)
+	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)

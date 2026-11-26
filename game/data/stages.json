@@ -1,0 +1,25 @@
+[
+  {
+    "id": 1,
+    "world": "forest",
+    "waves": [
+      {
+        "spawns": [
+          { "enemy": "grunt", "count": 5, "start": 0.6, "interval": 1.4 }
+        ]
+      },
+      {
+        "spawns": [
+          { "enemy": "grunt", "count": 7, "start": 0.5, "interval": 1.1 }
+        ]
+      },
+      {
+        "spawns": [
+          { "enemy": "grunt", "count": 9, "start": 0.5, "interval": 0.9 }
+        ]
+      }
+    ],
+    "boss": null,
+    "reward": { "gold": 50, "gems": 1 }
+  }
+]

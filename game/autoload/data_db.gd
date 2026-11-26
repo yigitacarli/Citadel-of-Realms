@@ -1,0 +1,65 @@
+extends Node
+
+const ENEMIES_PATH := "res://data/enemies.json"
+const STAGES_PATH := "res://data/stages.json"
+
+var _enemies: Dictionary = {}
+var _stages: Dictionary = {}
+
+
+func _ready() -> void:
+	_load_enemies()
+	_load_stages()
+
+
+func has_enemy(id: String) -> bool:
+	return _enemies.has(id)
+
+
+func get_enemy(id: String) -> Dictionary:
+	if not _enemies.has(id):
+		push_warning("DataDB: unknown enemy id '%s'" % id)
+		return {}
+	return (_enemies[id] as Dictionary).duplicate(true)
+
+
+func get_stage(stage_id: int) -> Dictionary:
+	if not _stages.has(stage_id):
+		push_warning("DataDB: unknown stage id %d" % stage_id)
+		return {}
+	return (_stages[stage_id] as Dictionary).duplicate(true)
+
+
+func get_stage_count() -> int:
+	return _stages.size()
+
+
+func _load_enemies() -> void:
+	_enemies.clear()
+	var parsed: Variant = _read_json(ENEMIES_PATH)
+	if parsed is Array:
+		for item in parsed:
+			if item is Dictionary and item.has("id"):
+				_enemies[str(item["id"])] = item
+
+
+func _load_stages() -> void:
+	_stages.clear()
+	var parsed: Variant = _read_json(STAGES_PATH)
+	if parsed is Array:
+		for item in parsed:
+			if item is Dictionary and item.has("id"):
+				_stages[int(item["id"])] = item
+
+
+func _read_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		push_error("DataDB: missing JSON file at %s" % path)
+		return null
+	var text: String = FileAccess.get_file_as_string(path)
+	var json := JSON.new()
+	var err: Error = json.parse(text)
+	if err != OK:
+		push_error("DataDB: JSON parse error in %s at line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
+		return null
+	return json.data
