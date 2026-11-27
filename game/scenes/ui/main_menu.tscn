@@ -21,31 +21,31 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_bg")
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 0
 
 [node name="LeftShade" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 760.0
+offset_right = 680.0
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.03, 0.04, 0.08, 0.56)
+color = Color(0.03, 0.04, 0.08, 0.42)
 
 [node name="TopCurrencyPanel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -560.0
+offset_left = -520.0
 offset_top = 24.0
 offset_right = -28.0
-offset_bottom = 94.0
+offset_bottom = 80.0
 grow_horizontal = 0
 
 [node name="CurrencyRow" type="HBoxContainer" parent="TopCurrencyPanel"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 20
 alignment = 1
 
 [node name="LeftColumn" type="VBoxContainer" parent="."]
@@ -53,34 +53,29 @@ layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 84.0
-offset_top = -310.0
-offset_right = 640.0
-offset_bottom = 290.0
+offset_left = 72.0
+offset_top = -270.0
+offset_right = 612.0
+offset_bottom = 250.0
 grow_vertical = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 20
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="LeftColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.87, 0.44, 1)
-theme_override_colors/font_shadow_color = Color(0.05, 0.03, 0.02, 0.95)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 4
-theme_override_font_sizes/font_size = 74
+theme_override_colors/font_outline_color = Color(0.08, 0.04, 0.02, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 76
 text = "DEFENDER IV"
 horizontal_alignment = 1
 
 [node name="RibbonSlot" type="CenterContainer" parent="LeftColumn"]
 layout_mode = 2
 
-[node name="LoadoutPanel" type="PanelContainer" parent="LeftColumn"]
+[node name="Spacer" type="Control" parent="LeftColumn"]
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
-
-[node name="LoadoutRow" type="HBoxContainer" parent="LeftColumn/LoadoutPanel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
 
 [node name="PlayButton" type="Button" parent="LeftColumn"]
 layout_mode = 2

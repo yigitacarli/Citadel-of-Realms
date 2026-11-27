@@ -14,3 +14,7 @@ All visual and audio assets in `game/assets/` are original creations for this pr
 ## Fortress UI and asset checklist illustrations
 - `ui/menu_bg.png`, `ui/hub_bg.png`, `ui/kit/`, `icons/`, and the `sprites/weapons/`, `sprites/turrets/`, `sprites/fortress/`, and `sprites/realms/` directories contain original AI-generated art produced for this project with the built-in image generation tool. The images were resized and, where needed, cropped for the target canvas; alpha is preserved. The frost crossbow is a generated edit of the wind crossbow. No APK artwork was used.
 - Prompt family: hand-painted 2D dark medieval fantasy, painterly shading, dark outlines, no text; isolated transparent sprites facing right for equipment; near-top-down ground-only compositions for realm backgrounds. Individual subjects and target sizes follow `docs/ASSET_CHECKLIST.md`.
+
+## Fonts
+- `game/assets/fonts/Cinzel.ttf` — Cinzel (Google Fonts, SIL Open Font License 1.1).
+- `game/assets/fonts/Alegreya.ttf` — Alegreya (Google Fonts / Huerta Tipográfica, SIL Open Font License 1.1).

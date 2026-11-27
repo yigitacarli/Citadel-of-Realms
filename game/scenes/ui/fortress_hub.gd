@@ -28,12 +28,12 @@ func _build_shell() -> void:
 	var bg := TextureRect.new()
 	bg.texture = load("res://assets/ui/hub_bg.png") as Texture2D
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
 	var veil := ColorRect.new()
-	veil.color = Color(0.03, 0.04, 0.07, 0.42)
+	veil.color = Color(0.03, 0.04, 0.07, 0.44)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(veil)
@@ -42,7 +42,7 @@ func _build_shell() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 28)
 	margin.add_theme_constant_override("margin_right", 28)
-	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_top", 16)
 	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
 
@@ -50,53 +50,54 @@ func _build_shell() -> void:
 	root.add_theme_constant_override("separation", 10)
 	margin.add_child(root)
 
-	# Top Header Bar
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 14)
+	# True Screen-Centered Header Bar (Ribbon is mathematically dead-center!)
+	var header := Control.new()
+	header.custom_minimum_size = Vector2(0, 96)
+	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_child(header)
 
 	var back := Button.new()
 	back.text = "← Ana Menü"
-	FortressStyle.button(back, false, Vector2(168, 54), 17)
-	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	FortressStyle.button(back, false, Vector2(174, 54), 16)
+	back.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	back.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
 		get_tree().change_scene_to_file(MENU_SCENE)
 	)
 	header.add_child(back)
 
-	var left_sp := Control.new()
-	left_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(left_sp)
+	var ribbon := FortressStyle.ribbon_banner("KALE KARARGÂHI", 480.0, 24)
+	ribbon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	header.add_child(ribbon)
 
-	header.add_child(FortressStyle.ribbon_banner("KALE KARARGÂHI", 440.0, 24))
-
-	var right_sp := Control.new()
-	right_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(right_sp)
+	var right_group := HBoxContainer.new()
+	right_group.add_theme_constant_override("separation", 12)
+	right_group.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	right_group.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	header.add_child(right_group)
 
 	var cur_panel := PanelContainer.new()
 	cur_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	FortressStyle.sub_panel(cur_panel, 14.0, 10.0)
-	header.add_child(cur_panel)
+	FortressStyle.iron_strip(cur_panel, 16.0, 8.0)
+	right_group.add_child(cur_panel)
 	_currency_row = HBoxContainer.new()
-	_currency_row.add_theme_constant_override("separation", 14)
+	_currency_row.add_theme_constant_override("separation", 16)
 	cur_panel.add_child(_currency_row)
 
 	var battle_btn := Button.new()
 	battle_btn.text = "Savaş →"
-	FortressStyle.button(battle_btn, true, Vector2(150, 54), 18)
+	FortressStyle.button(battle_btn, true, Vector2(150, 54), 17)
 	battle_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	battle_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
 		get_tree().change_scene_to_file(STAGE_SCENE)
 	)
-	header.add_child(battle_btn)
+	right_group.add_child(battle_btn)
 
 	# Centered Fixed-Aspect Tab Bar (zero stretching!)
 	var tab_row := HBoxContainer.new()
 	tab_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	tab_row.add_theme_constant_override("separation", 14)
+	tab_row.add_theme_constant_override("separation", 16)
 	root.add_child(tab_row)
 	var tab_titles: Array[String] = ["Cephanelik", "Araştırma", "Çanta & Tılsım", "Tüccar"]
 	for i in range(tab_titles.size()):
@@ -155,8 +156,8 @@ func _refresh() -> void:
 func _refresh_currency() -> void:
 	for c in _currency_row.get_children():
 		c.queue_free()
-	_currency_row.add_child(FortressStyle.currency_chip("currency_gold", str(GameState.gold), Color(1.0, 0.86, 0.42)))
-	_currency_row.add_child(FortressStyle.currency_chip("currency_gems", str(GameState.gems), Color(0.55, 0.88, 1.0)))
+	_currency_row.add_child(FortressStyle.currency_chip("currency_gold", str(GameState.gold), Color(1.0, 0.88, 0.44)))
+	_currency_row.add_child(FortressStyle.currency_chip("currency_gems", str(GameState.gems), Color(0.56, 0.88, 1.0)))
 	_currency_row.add_child(FortressStyle.currency_chip("evolve_rune", str(GameState.get_material_count("evolve_rune")), Color(1.0, 0.78, 0.36)))
 	_currency_row.add_child(FortressStyle.currency_chip("chest_key", str(GameState.get_material_count("chest_key")), Color(1.0, 0.68, 0.32)))
 
@@ -214,7 +215,7 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 	_modal_layer.visible = true
 
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.02, 0.05, 0.78)
+	bg.color = Color(0.02, 0.02, 0.05, 0.80)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modal_layer.add_child(bg)
 
@@ -222,12 +223,11 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modal_layer.add_child(center)
 
-	# Exact 1:1 square modal matching panel_main.png (512x512) — zero border stretch!
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(580, 580)
-	panel.pivot_offset = Vector2(290, 290)
-	panel.scale = Vector2(0.78, 0.78)
-	FortressStyle.main_panel_square(panel, 46.0)
+	panel.custom_minimum_size = Vector2(600, 600)
+	panel.pivot_offset = Vector2(300, 300)
+	panel.scale = Vector2(0.80, 0.80)
+	FortressStyle.main_panel_square(panel, 50.0)
 	center.add_child(panel)
 
 	var v := VBoxContainer.new()
@@ -236,12 +236,14 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 	panel.add_child(v)
 
 	var ch: Dictionary = DataDB.get_chest(chest_id)
-	var title := FortressStyle.label(str(ch.get("name", "Sandık")).to_upper(), 24, Color(1.0, 0.88, 0.44))
+	var title := FortressStyle.label(str(ch.get("name", "Sandık")).to_upper(), 23, Color(1.0, 0.88, 0.44), false, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
-	var open_pic := FortressStyle.icon("res://assets/icons/chests/%s_open.png" % chest_id, Vector2(160, 160))
-	v.add_child(open_pic)
+	var flip_c: bool = chest_id == "legendary_chest"
+	var chest_pic := FortressStyle.icon("res://assets/icons/chests/%s.png" % chest_id, Vector2(172, 172), flip_c)
+	chest_pic.pivot_offset = Vector2(86, 86)
+	v.add_child(chest_pic)
 
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -249,6 +251,7 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 	row.add_theme_constant_override("v_separation", 10)
 	v.add_child(row)
 
+	var reward_nodes: Array[Control] = []
 	for rw in rewards:
 		var rtype: String = str(rw.get("type", ""))
 		var rid: String = str(rw.get("id", ""))
@@ -262,25 +265,42 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 			icon_p = "res://assets/icons/materials/%s.png" % rid
 			name_t = str(DataDB.get_material(rid).get("name", rid))
 		var rcard := PanelContainer.new()
-		rcard.custom_minimum_size = Vector2(140, 128)
-		FortressStyle.sub_panel(rcard, 10.0, 8.0)
+		rcard.custom_minimum_size = Vector2(142, 124)
+		rcard.pivot_offset = Vector2(71, 62)
+		rcard.scale = Vector2.ZERO
+		FortressStyle.iron_strip(rcard, 10.0, 8.0, Color(0.88, 0.70, 0.30, 0.92))
 		var rv := VBoxContainer.new()
 		rv.alignment = BoxContainer.ALIGNMENT_CENTER
 		rv.add_theme_constant_override("separation", 4)
 		rcard.add_child(rv)
-		rv.add_child(FortressStyle.icon(icon_p, Vector2(58, 58)))
-		var rl := FortressStyle.label("%s\n×%d" % [name_t, ramt], 13, Color(1.0, 0.94, 0.78), true)
+		rv.add_child(FortressStyle.icon(icon_p, Vector2(56, 56)))
+		var rl := FortressStyle.label("%s\n×%d" % [name_t, ramt], 14, Color(1.0, 0.94, 0.78), true)
 		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rv.add_child(rl)
 		row.add_child(rcard)
+		reward_nodes.append(rcard)
 
 	var ok_btn := Button.new()
 	ok_btn.text = "Topla ve Kapat"
-	FortressStyle.button(ok_btn, true, Vector2(220, 56), 18)
+	ok_btn.visible = false
+	FortressStyle.button(ok_btn, true, Vector2(230, 56), 17)
 	ok_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok_btn.pressed.connect(func() -> void: _modal_layer.visible = false)
 	v.add_child(ok_btn)
 
+	# 2-Stage Chest Opening Animation: Shake -> Burst Open -> Staggered Reward Pop!
 	var tw := create_tween()
 	tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(panel, "scale", Vector2.ONE, 0.28)
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.22)
+	tw.tween_property(chest_pic, "rotation_degrees", -9.0, 0.07)
+	tw.tween_property(chest_pic, "rotation_degrees", 9.0, 0.07)
+	tw.tween_property(chest_pic, "rotation_degrees", -7.0, 0.06)
+	tw.tween_property(chest_pic, "rotation_degrees", 0.0, 0.06)
+	tw.tween_callback(func() -> void:
+		chest_pic.texture = load("res://assets/icons/chests/%s_open.png" % chest_id) as Texture2D
+		chest_pic.modulate = Color(2.0, 1.85, 1.4)
+		ok_btn.visible = true
+	)
+	tw.tween_property(chest_pic, "modulate", Color.WHITE, 0.30)
+	for rn in reward_nodes:
+		tw.tween_property(rn, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

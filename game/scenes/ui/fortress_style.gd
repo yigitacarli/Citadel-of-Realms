@@ -4,9 +4,12 @@ class_name FortressStyle
 const KIT := "res://assets/ui/kit/"
 const MAT_DIR := "res://assets/icons/materials/"
 
+static var _title_font: FontVariation = null
+static var _body_font: FontVariation = null
+
 const RARITY_COLORS := {
 	"common": Color(0.76, 0.80, 0.86),
-	"rare": Color(0.42, 0.80, 1.0),
+	"rare": Color(0.42, 0.82, 1.0),
 	"epic": Color(0.84, 0.56, 1.0),
 	"legendary": Color(1.0, 0.82, 0.34),
 }
@@ -27,7 +30,23 @@ const ELEMENT_NAMES := {
 }
 
 
-static func nine_slice(file: String, margin: float, pad_h: float = 16.0, pad_v: float = 14.0) -> StyleBoxTexture:
+static func title_font() -> Font:
+	if _title_font == null:
+		_title_font = FontVariation.new()
+		_title_font.base_font = load("res://assets/fonts/Cinzel.ttf") as FontFile
+		_title_font.variation_opentype = {"wght": 700}
+	return _title_font
+
+
+static func body_font() -> Font:
+	if _body_font == null:
+		_body_font = FontVariation.new()
+		_body_font.base_font = load("res://assets/fonts/Alegreya.ttf") as FontFile
+		_body_font.variation_opentype = {"wght": 600}
+	return _body_font
+
+
+static func nine_slice(file: String, margin: float, pad_h: float = 38.0, pad_v: float = 34.0) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = load(KIT + file + ".png") as Texture2D
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
@@ -39,7 +58,7 @@ static func nine_slice(file: String, margin: float, pad_h: float = 16.0, pad_v: 
 	return s
 
 
-static func exact_box(file: String, pad_h: float = 14.0, pad_v: float = 12.0, tint: Color = Color.WHITE) -> StyleBoxTexture:
+static func exact_box(file: String, pad_h: float = 18.0, pad_v: float = 18.0, tint: Color = Color.WHITE) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = load(KIT + file + ".png") as Texture2D
 	s.modulate_color = tint
@@ -50,11 +69,26 @@ static func exact_box(file: String, pad_h: float = 14.0, pad_v: float = 12.0, ti
 	return s
 
 
-static func sub_panel(node: PanelContainer, pad_h: float = 18.0, pad_v: float = 16.0) -> void:
+static func sub_panel(node: PanelContainer, pad_h: float = 38.0, pad_v: float = 34.0) -> void:
 	node.add_theme_stylebox_override("panel", nine_slice("panel_sub", 42.0, pad_h, pad_v))
 
 
-static func main_panel_square(node: PanelContainer, pad: float = 34.0) -> void:
+static func iron_strip(node: PanelContainer, pad_h: float = 18.0, pad_v: float = 10.0, accent: Color = Color(0.56, 0.46, 0.28, 0.90)) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.09, 0.13, 0.92)
+	sb.border_color = accent
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = pad_h
+	sb.content_margin_right = pad_h
+	sb.content_margin_top = pad_v
+	sb.content_margin_bottom = pad_v
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+	sb.shadow_size = 6
+	node.add_theme_stylebox_override("panel", sb)
+
+
+static func main_panel_square(node: PanelContainer, pad: float = 48.0) -> void:
 	node.add_theme_stylebox_override("panel", exact_box("panel_main", pad, pad))
 
 
@@ -63,37 +97,41 @@ static func card_frame(rarity: String, selected: bool = false, size: Vector2 = V
 	var p := PanelContainer.new()
 	p.custom_minimum_size = size
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var tint: Color = Color(1.18, 1.15, 1.08, 1.0) if selected else Color.WHITE
-	p.add_theme_stylebox_override("panel", exact_box("card_" + valid, 16.0, 22.0, tint))
+	var tint: Color = Color(1.22, 1.18, 1.08, 1.0) if selected else Color.WHITE
+	p.add_theme_stylebox_override("panel", exact_box("card_" + valid, 22.0, 26.0, tint))
 	return p
 
 
 static func button(node: Button, gold: bool = false, min_size: Vector2 = Vector2(180, 54), font_size: int = 18) -> void:
 	var stem: String = "btn_gold_" if gold else "btn_stone_"
 	node.custom_minimum_size = min_size
+	node.add_theme_font_override("font", title_font())
 	node.add_theme_stylebox_override("normal", exact_box(stem + "normal", 14.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("hover", exact_box(stem + "normal", 14.0, 8.0, Color(1.14, 1.12, 1.06)))
+	node.add_theme_stylebox_override("hover", exact_box(stem + "normal", 14.0, 8.0, Color(1.16, 1.14, 1.08)))
 	node.add_theme_stylebox_override("pressed", exact_box(stem + "pressed", 14.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("disabled", exact_box(stem + "pressed", 14.0, 8.0, Color(0.58, 0.58, 0.62, 0.85)))
+	node.add_theme_stylebox_override("disabled", exact_box(stem + "pressed", 14.0, 8.0, Color(0.55, 0.55, 0.60, 0.85)))
 	node.add_theme_font_size_override("font_size", font_size)
-	node.add_theme_color_override("font_color", Color(0.99, 0.96, 0.88))
-	node.add_theme_color_override("font_hover_color", Color(1.0, 0.99, 0.94))
+	node.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+	node.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.94))
 	node.add_theme_color_override("font_disabled_color", Color(0.60, 0.60, 0.64))
+	node.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.92))
+	node.add_theme_constant_override("outline_size", 4)
 
 
 static func tab_button(node: Button, active: bool) -> void:
 	var file: String = "tab_active" if active else "tab_inactive"
 	node.custom_minimum_size = Vector2(216, 68)
+	node.add_theme_font_override("font", title_font())
 	node.add_theme_stylebox_override("normal", exact_box(file, 14.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("hover", exact_box(file, 14.0, 8.0, Color(1.12, 1.10, 1.05)))
+	node.add_theme_stylebox_override("hover", exact_box(file, 14.0, 8.0, Color(1.14, 1.12, 1.06)))
 	node.add_theme_stylebox_override("pressed", exact_box(file, 14.0, 8.0, Color(0.92, 0.92, 0.92)))
 	node.add_theme_stylebox_override("disabled", exact_box(file, 14.0, 8.0, Color(0.7, 0.7, 0.7)))
-	node.add_theme_font_size_override("font_size", 19)
-	node.add_theme_color_override("font_color", Color(1.0, 0.95, 0.78) if active else Color(0.78, 0.80, 0.86))
+	node.add_theme_font_size_override("font_size", 18)
+	node.add_theme_color_override("font_color", Color(1.0, 0.95, 0.76) if active else Color(0.80, 0.82, 0.88))
 
 
-static func ribbon_banner(title_text: String, width: float = 480.0, font_size: int = 26) -> Control:
-	var height: float = round(width * 0.2)
+static func ribbon_banner(title_text: String, width: float = 480.0, font_size: int = 24) -> Control:
+	var height: float = round(width * 0.20)
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(width, height)
 	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -105,53 +143,95 @@ static func ribbon_banner(title_text: String, width: float = 480.0, font_size: i
 	holder.add_child(tex)
 	var lbl := Label.new()
 	lbl.text = title_text
+	lbl.add_theme_font_override("font", title_font())
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_size_override("font_size", font_size)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.66))
-	lbl.add_theme_color_override("font_shadow_color", Color(0.08, 0.03, 0.02, 0.9))
-	lbl.add_theme_constant_override("shadow_offset_x", 2)
-	lbl.add_theme_constant_override("shadow_offset_y", 2)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.64))
+	lbl.add_theme_color_override("font_outline_color", Color(0.10, 0.03, 0.02, 0.95))
+	lbl.add_theme_constant_override("outline_size", 5)
 	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lbl.offset_bottom = -4
+	lbl.offset_top = 0.0
+	lbl.offset_bottom = -round(height * 0.20)
 	holder.add_child(lbl)
 	return holder
 
 
-static func icon(path: String, dimensions: Vector2 = Vector2(96, 96)) -> TextureRect:
+static func icon(path: String, dimensions: Vector2 = Vector2(96, 96), flip_x: bool = false) -> TextureRect:
 	var t := TextureRect.new()
 	t.custom_minimum_size = dimensions
 	t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.flip_h = flip_x
 	if ResourceLoader.exists(path):
 		t.texture = load(path) as Texture2D
 	return t
+
+
+static func preview_icon(kind: String, id: String, dimensions: Vector2 = Vector2(120, 120)) -> Control:
+	if kind == "wall" or kind == "moat":
+		var path: String = "res://assets/sprites/fortress/%s.png" % id
+		var frame := PanelContainer.new()
+		frame.custom_minimum_size = dimensions
+		frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		iron_strip(frame, 4.0, 4.0, Color(0.62, 0.54, 0.36, 0.85))
+		var tr := TextureRect.new()
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if ResourceLoader.exists(path):
+			var base_tex: Texture2D = load(path) as Texture2D
+			var atlas := AtlasTexture.new()
+			atlas.atlas = base_tex
+			if kind == "wall":
+				atlas.region = Rect2(0, 320, base_tex.get_width(), 420)
+			else:
+				atlas.region = Rect2(0, 360, base_tex.get_width(), 170)
+			tr.texture = atlas
+		frame.add_child(tr)
+		return frame
+	var p: String = "res://assets/sprites/weapons/%s.png" % id
+	if kind == "turret":
+		p = "res://assets/sprites/turrets/%s.png" % id
+	elif kind == "skill":
+		p = "res://assets/icons/skills/%s.png" % id
+	elif kind == "relic":
+		p = "res://assets/icons/relics/%s.png" % id
+	return icon(p, dimensions)
 
 
 static func currency_chip(icon_file: String, value_text: String, color: Color = Color(1.0, 0.90, 0.56)) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.add_child(icon(MAT_DIR + icon_file + ".png", Vector2(28, 28)))
-	var lbl := label(value_text, 18, color)
+	var lbl := label(value_text, 18, color, false, true)
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(lbl)
 	return row
 
 
-static func label(value: String, font_size: int = 18, color: Color = Color(0.95, 0.93, 0.88), wrap: bool = false) -> Label:
+static func label(value: String, font_size: int = 18, color: Color = Color(0.95, 0.93, 0.88), wrap: bool = false, use_title_font: bool = false) -> Label:
 	var l := Label.new()
 	l.text = value
+	l.add_theme_font_override("font", title_font() if use_title_font else body_font())
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
+	l.clip_text = false
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.clip_text = false
 	else:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		l.clip_text = true
 	return l
+
+
+static func attach_glow_pulse(node: CanvasItem, low: Color = Color(0.96, 0.96, 0.96), high: Color = Color(1.22, 1.16, 1.04), dur: float = 1.4) -> void:
+	var tw := node.create_tween().set_loops()
+	tw.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(node, "modulate", high, dur)
+	tw.tween_property(node, "modulate", low, dur)
 
 
 static func rarity_color(rarity: String) -> Color:
