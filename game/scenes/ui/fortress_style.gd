@@ -175,6 +175,21 @@ static func icon(path: String, dimensions: Vector2 = Vector2(96, 96), flip_x: bo
 
 
 static func preview_icon(kind: String, id: String, dimensions: Vector2 = Vector2(120, 120)) -> Control:
+	if kind == "moat":
+		var mp: String = "res://assets/icons/moats/%s.png" % id
+		if ResourceLoader.exists(mp):
+			var mf := PanelContainer.new()
+			mf.custom_minimum_size = dimensions
+			mf.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			mf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			iron_strip(mf, 4.0, 4.0, Color(0.68, 0.56, 0.34, 0.9))
+			var mtr := TextureRect.new()
+			mtr.texture = load(mp) as Texture2D
+			mtr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			mtr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			mtr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			mf.add_child(mtr)
+			return mf
 	if kind == "wall" or kind == "moat":
 		var path: String = "res://assets/sprites/fortress/%s.png" % id
 		var frame := PanelContainer.new()
@@ -207,12 +222,17 @@ static func preview_icon(kind: String, id: String, dimensions: Vector2 = Vector2
 	return icon(p, dimensions)
 
 
-static func currency_chip(icon_file: String, value_text: String, color: Color = Color(1.0, 0.90, 0.56)) -> HBoxContainer:
+static func currency_chip(icon_file: String, value_text: String, color: Color = Color(1.0, 0.90, 0.56), tip: String = "") -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	row.add_child(icon(MAT_DIR + icon_file + ".png", Vector2(28, 28)))
-	var lbl := label(value_text, 18, color, false, true)
+	row.add_theme_constant_override("separation", 7)
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.tooltip_text = tip
+	var ic := icon(MAT_DIR + icon_file + ".png", Vector2(36, 36))
+	ic.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(ic)
+	var lbl := label(value_text, 20, color, false, true)
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(lbl)
 	return row
 

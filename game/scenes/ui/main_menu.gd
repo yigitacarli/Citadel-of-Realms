@@ -41,10 +41,10 @@ func _ready() -> void:
 func _refresh() -> void:
 	for c in _currency_row.get_children():
 		c.queue_free()
-	_currency_row.add_child(FortressStyle.currency_chip("currency_gold", str(GameState.gold), Color(1.0, 0.88, 0.44)))
-	_currency_row.add_child(FortressStyle.currency_chip("currency_gems", str(GameState.gems), Color(0.56, 0.88, 1.0)))
-	_currency_row.add_child(FortressStyle.currency_chip("evolve_rune", str(GameState.get_material_count("evolve_rune")), Color(1.0, 0.78, 0.36)))
-	_currency_row.add_child(FortressStyle.currency_chip("chest_key", str(GameState.get_material_count("chest_key")), Color(1.0, 0.68, 0.32)))
+	_currency_row.add_child(FortressStyle.currency_chip("currency_gold", str(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Silah, kule ve araştırma yükseltmelerinde kullanılır."))
+	_currency_row.add_child(FortressStyle.currency_chip("currency_gems", str(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Nadir ekipman, büyü ve sandık açmada kullanılır."))
+	_currency_row.add_child(FortressStyle.currency_chip("evolve_rune", str(GameState.get_material_count("evolve_rune")), Color(1.0, 0.78, 0.36), "Evrim Rünü — Arbaletleri üst kademeye evrimleştirir."))
+	_currency_row.add_child(FortressStyle.currency_chip("chest_key", str(GameState.get_material_count("chest_key")), Color(1.0, 0.68, 0.32), "Sandık Anahtarı — Efsanevi Kraliyet Sandığını ücretsiz açar."))
 
 
 func _open_hub(tab_idx: int) -> void:

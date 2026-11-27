@@ -1,6 +1,23 @@
 extends RefCounted
 class_name FortressCards
 
+const RESEARCH_ICONS := {
+	"bow_damage": "res://assets/sprites/weapons/hunter_bow.png",
+	"fire_rate": "res://assets/sprites/weapons/steam_bow.png",
+	"multishot": "res://assets/sprites/weapons/storm_bow.png",
+	"crit_chance": "res://assets/icons/relics/hawkeye_lens.png",
+	"knockback": "res://assets/sprites/weapons/sand_bow.png",
+	"bonus_gold": "res://assets/icons/relics/golden_chalice.png",
+	"wall_hp": "res://assets/icons/relics/iron_bulwark.png",
+	"turret_slots": "res://assets/sprites/turrets/arrow_turret.png",
+	"turret_damage": "res://assets/sprites/turrets/flame_turret.png",
+	"lava_moat": "res://assets/icons/relics/magma_core.png",
+	"lava_damage": "res://assets/icons/skills/fire_rain.png",
+	"mana_max": "res://assets/icons/relics/arcane_tome.png",
+	"mana_regen": "res://assets/icons/relics/chrono_gear.png",
+	"spell_power": "res://assets/icons/skills/chain_tempest.png",
+}
+
 
 static func build_research(parent: Control, research_cat: String, on_cat: Callable, on_action: Callable) -> void:
 	var root := VBoxContainer.new()
@@ -20,24 +37,30 @@ static func build_research(parent: Control, research_cat: String, on_cat: Callab
 		btn.pressed.connect(on_cat.bind(str(pair[0])))
 		sub_row.add_child(btn)
 
+	var frame := PanelContainer.new()
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	FortressStyle.sub_panel(frame, 38.0, 34.0)
+	root.add_child(frame)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
+	frame.add_child(scroll)
 
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 16)
-	scroll.add_child(grid)
+	var flow := HFlowContainer.new()
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_theme_constant_override("h_separation", 22)
+	flow.add_theme_constant_override("v_separation", 20)
+	scroll.add_child(flow)
 
 	for entry in DataDB.get_all_upgrades(research_cat):
-		grid.add_child(_make_research_row(entry, on_action))
+		flow.add_child(_make_research_card(entry, on_action))
 
 
-static func _make_research_row(e: Dictionary, on_action: Callable) -> PanelContainer:
+static func _make_research_card(e: Dictionary, on_action: Callable) -> PanelContainer:
 	var id: String = str(e["id"])
 	var level: int = GameState.get_upgrade_level(id)
 	var max_level: int = int(e.get("max_level", 10))
@@ -47,56 +70,41 @@ static func _make_research_row(e: Dictionary, on_action: Callable) -> PanelConta
 	var growth_v: float = float(e.get("value_growth", 1.0))
 	var current_v: float = base_v + growth_v * float(level)
 	var next_v: float = base_v + growth_v * float(level + 1)
-
-	var kind: String = "weapon"
-	var icon_id: String = "hunter_bow"
-	match str(e.get("category", "")):
-		"wall":
-			kind = "wall"
-			icon_id = "stone_wall"
-		"magic":
-			kind = "skill"
-			icon_id = "lightning_strike"
-
-	# Crisp forged-iron StyleBoxFlat card (NO stretched low-res panel_sub!)
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.custom_minimum_size = Vector2(0, 124)
-	FortressStyle.iron_strip(panel, 20.0, 16.0, Color(0.58, 0.48, 0.30, 0.90))
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	panel.add_child(row)
-
-	row.add_child(FortressStyle.preview_icon(kind, icon_id, Vector2(76, 76)))
-
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_theme_constant_override("separation", 5)
-	row.add_child(info)
-
-	info.add_child(FortressStyle.label("%s  (Sv. %d / %d)" % [str(e.get("name", id)), level, max_level], 19, Color(1.0, 0.90, 0.56), false, true))
-	info.add_child(FortressStyle.label(str(e.get("desc", "")), 14, Color(0.84, 0.86, 0.90), true))
 	var unit: String = str(e.get("unit", ""))
-	var val_txt: String = "Değer: %.1f %s (MAKS)" % [current_v, unit] if level >= max_level else "Mevcut: %.1f %s  →  Sonraki: %.1f %s" % [current_v, unit, next_v, unit]
-	info.add_child(FortressStyle.label(val_txt, 15, Color(0.52, 0.92, 0.68)))
 
-	var bar := ProgressBar.new()
-	bar.max_value = float(max_level)
-	bar.value = float(level)
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 9)
-	info.add_child(bar)
+	var rarity: String = "epic" if cur == "gems" else ("rare" if level >= max_level else "common")
+	var card := FortressStyle.card_frame(rarity, false, Vector2(268, 335))
+
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 6)
+	card.add_child(v)
+
+	var icon_path: String = str(RESEARCH_ICONS.get(id, "res://assets/sprites/weapons/hunter_bow.png"))
+	v.add_child(FortressStyle.icon(icon_path, Vector2(106, 106)))
+
+	var nm := FortressStyle.label(str(e.get("name", id)), 17, Color(1.0, 0.91, 0.56), true, true)
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.custom_minimum_size = Vector2(210, 26)
+	v.add_child(nm)
+
+	var lv_lbl := FortressStyle.label("Sv. %d / %d" % [level, max_level], 14, Color(0.76, 0.84, 0.96), false, true)
+	lv_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(lv_lbl)
+
+	var stat_txt: String = "%.1f %s (MAKS)" % [current_v, unit] if level >= max_level else "%.1f → %.1f %s" % [current_v, next_v, unit]
+	var stat_lbl := FortressStyle.label(stat_txt, 15, Color(0.52, 0.94, 0.68))
+	stat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(stat_lbl)
 
 	var btn := Button.new()
-	btn.text = "MAKS" if level >= max_level else "Yükselt\n%d %s" % [cost, "Elmas" if cur == "gems" else "Altın"]
+	btn.text = "MAKS" if level >= max_level else "%d %s" % [cost, "Elmas" if cur == "gems" else "Altın"]
 	btn.disabled = level >= max_level or not GameState.can_afford(cur, cost)
-	FortressStyle.button(btn, cur == "gold" and not btn.disabled, Vector2(182, 64), 15)
-	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	FortressStyle.button(btn, cur == "gold" and not btn.disabled, Vector2(186, 48), 15)
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.pressed.connect(on_action.bind("research", id, -1))
-	row.add_child(btn)
-	return panel
+	v.add_child(btn)
+	return card
 
 
 static func build_merchant(parent: Control, on_open_chest: Callable, on_action: Callable) -> void:
@@ -111,7 +119,7 @@ static func build_merchant(parent: Control, on_open_chest: Callable, on_action: 
 	root.add_theme_constant_override("separation", 20)
 	scroll.add_child(root)
 
-	var chest_hdr := FortressStyle.label("GANİMET SANDIKLARI  •  %100 OYUN İÇİ", 21, Color(1.0, 0.88, 0.46), false, true)
+	var chest_hdr := FortressStyle.label("GANİMET SANDIKLARI", 22, Color(1.0, 0.88, 0.46), false, true)
 	chest_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(chest_hdr)
 
@@ -126,7 +134,6 @@ static func build_merchant(parent: Control, on_open_chest: Callable, on_action: 
 	market_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(market_hdr)
 
-	# Generous 38/34px padding so market cards NEVER touch outer iron border!
 	var market_panel := PanelContainer.new()
 	market_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	FortressStyle.sub_panel(market_panel, 38.0, 34.0)
@@ -147,21 +154,20 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 	var rarity: String = str(c.get("rarity", "rare"))
 	var card := FortressStyle.card_frame(rarity, false, Vector2(320, 400))
 	if rarity == "legendary":
-		FortressStyle.attach_glow_pulse(card, Color(0.98, 0.98, 0.98), Color(1.16, 1.12, 1.02), 1.6)
+		FortressStyle.attach_glow_pulse(card, Color(0.98, 0.98, 0.98), Color(1.14, 1.10, 1.02), 1.6)
 
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 8)
 	card.add_child(v)
 
-	# Flip legendary_chest horizontally so ALL 3 chests face the exact same direction!
-	var chest_ic := FortressStyle.icon("res://assets/icons/chests/%s.png" % id, Vector2(146, 146), id == "legendary_chest")
+	var chest_ic := FortressStyle.icon("res://assets/icons/chests/%s.png" % id, Vector2(142, 142), id == "legendary_chest")
 	FortressStyle.attach_glow_pulse(chest_ic, Color(0.96, 0.96, 0.96), Color(1.12, 1.10, 1.04), 1.8)
 	v.add_child(chest_ic)
 
 	var nm := FortressStyle.label(str(c["name"]), 17, FortressStyle.rarity_color(rarity), true, true)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.custom_minimum_size = Vector2(256, 28)
+	nm.custom_minimum_size = Vector2(250, 28)
 	v.add_child(nm)
 
 	var short_desc: String = "Diyar Özü, Evrim Rünü ve Tılsım"
@@ -171,7 +177,7 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 		short_desc = "Garantili Epik/Efsanevi Tılsım + Rün"
 	var desc := FortressStyle.label(short_desc, 14, Color(0.86, 0.88, 0.92), true)
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc.custom_minimum_size = Vector2(256, 38)
+	desc.custom_minimum_size = Vector2(250, 38)
 	v.add_child(desc)
 
 	var cur: String = str(c.get("cost_currency", "gold"))
@@ -186,7 +192,7 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 		var open_btn := Button.new()
 		open_btn.text = "%d %s" % [amt, "Elmas" if cur == "gems" else "Altın"]
 		open_btn.disabled = not GameState.can_afford(cur, amt)
-		FortressStyle.button(open_btn, true, Vector2(114, 46), 13)
+		FortressStyle.button(open_btn, true, Vector2(110, 46), 13)
 		open_btn.pressed.connect(on_open_chest.bind(id, false))
 		pair_row.add_child(open_btn)
 
@@ -194,7 +200,7 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 		var key_btn := Button.new()
 		key_btn.text = "Anahtar (%d)" % keys
 		key_btn.disabled = keys < int(c.get("alt_material_amount", 1))
-		FortressStyle.button(key_btn, false, Vector2(118, 46), 12)
+		FortressStyle.button(key_btn, false, Vector2(114, 46), 12)
 		key_btn.pressed.connect(on_open_chest.bind(id, true))
 		pair_row.add_child(key_btn)
 	else:
