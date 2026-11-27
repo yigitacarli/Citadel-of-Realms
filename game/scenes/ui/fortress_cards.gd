@@ -180,13 +180,13 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 	if not alt_mat.is_empty():
 		var pair_row := HBoxContainer.new()
 		pair_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		pair_row.add_theme_constant_override("separation", 8)
+		pair_row.add_theme_constant_override("separation", 6)
 		v.add_child(pair_row)
 
 		var open_btn := Button.new()
 		open_btn.text = "%d %s" % [amt, "Elmas" if cur == "gems" else "Altın"]
 		open_btn.disabled = not GameState.can_afford(cur, amt)
-		FortressStyle.button(open_btn, true, Vector2(124, 48), 14)
+		FortressStyle.button(open_btn, true, Vector2(114, 46), 13)
 		open_btn.pressed.connect(on_open_chest.bind(id, false))
 		pair_row.add_child(open_btn)
 
@@ -194,7 +194,7 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 		var key_btn := Button.new()
 		key_btn.text = "Anahtar (%d)" % keys
 		key_btn.disabled = keys < int(c.get("alt_material_amount", 1))
-		FortressStyle.button(key_btn, false, Vector2(130, 48), 13)
+		FortressStyle.button(key_btn, false, Vector2(118, 46), 12)
 		key_btn.pressed.connect(on_open_chest.bind(id, true))
 		pair_row.add_child(key_btn)
 	else:

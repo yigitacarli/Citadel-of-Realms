@@ -30,7 +30,6 @@ static func build(parent: Control, category: String, selected_id: String, on_cat
 	split.add_theme_constant_override("separation", 18)
 	root.add_child(split)
 
-	# Generous 38/34px padding inside iron frame so item cards NEVER touch the border!
 	var left_panel := PanelContainer.new()
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -121,13 +120,12 @@ static func _fill_inspector(host: PanelContainer, e: Dictionary, kind: String, o
 	v.add_theme_constant_override("separation", 12)
 	host.add_child(v)
 
-	# Glowing hero pedestal
 	var pedestal := PanelContainer.new()
-	pedestal.custom_minimum_size = Vector2(220, 196)
+	pedestal.custom_minimum_size = Vector2(210, 186)
 	pedestal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	FortressStyle.iron_strip(pedestal, 14.0, 14.0, FortressStyle.rarity_color(rarity))
-	var hero := FortressStyle.preview_icon(kind, id, Vector2(168, 168))
-	FortressStyle.attach_glow_pulse(hero, Color(0.96, 0.96, 0.96), Color(1.16, 1.12, 1.04), 1.6)
+	var hero := FortressStyle.preview_icon(kind, id, Vector2(156, 156))
+	FortressStyle.attach_glow_pulse(hero, Color(0.96, 0.96, 0.96), Color(1.18, 1.14, 1.04), 1.6)
 	pedestal.add_child(hero)
 	v.add_child(pedestal)
 
@@ -139,24 +137,37 @@ static func _fill_inspector(host: PanelContainer, e: Dictionary, kind: String, o
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
-	var desc := FortressStyle.label(str(e.get("desc", "")), 16, Color(0.88, 0.88, 0.92), true)
+	var desc := FortressStyle.label(str(e.get("desc", "")), 16, Color(0.90, 0.90, 0.94), true)
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(desc)
+
+	# Rich 2x2 RPG Stat Grid (fills inspector cleanly with real gameplay numbers!)
+	var stat_grid := GridContainer.new()
+	stat_grid.columns = 2
+	stat_grid.add_theme_constant_override("h_separation", 10)
+	stat_grid.add_theme_constant_override("v_separation", 10)
+	v.add_child(stat_grid)
+	for pair in _stat_pairs(e, kind, owned):
+		var cell := PanelContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		FortressStyle.iron_strip(cell, 12.0, 8.0, Color(0.46, 0.42, 0.34, 0.8))
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 2)
+		cell.add_child(cv)
+		var k_lbl := FortressStyle.label(str(pair[0]), 13, Color(0.72, 0.78, 0.88), false, true)
+		k_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cv.add_child(k_lbl)
+		var v_lbl := FortressStyle.label(str(pair[1]), 17, Color(1.0, 0.92, 0.62), false, true)
+		v_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cv.add_child(v_lbl)
+		stat_grid.add_child(cell)
 
 	var spec_txt: String = str(e.get("special_desc", ""))
 	if not spec_txt.is_empty():
 		var spec_box := PanelContainer.new()
-		FortressStyle.iron_strip(spec_box, 16.0, 12.0, Color(0.38, 0.68, 0.92, 0.85))
-		var spec_lbl := FortressStyle.label("Özel Güç: " + spec_txt, 15, Color(0.72, 0.90, 1.0), true)
-		spec_box.add_child(spec_lbl)
+		FortressStyle.iron_strip(spec_box, 14.0, 10.0, Color(0.38, 0.68, 0.92, 0.85))
+		spec_box.add_child(FortressStyle.label("Özel Güç: " + spec_txt, 15, Color(0.74, 0.92, 1.0), true))
 		v.add_child(spec_box)
-
-	var stat_box := PanelContainer.new()
-	FortressStyle.iron_strip(stat_box, 14.0, 10.0, Color(0.55, 0.48, 0.34, 0.75))
-	var stat_lbl := FortressStyle.label(_inspector_stats(e, kind, owned), 16, Color(0.98, 0.90, 0.66), true)
-	stat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stat_box.add_child(stat_lbl)
-	v.add_child(stat_box)
 
 	if kind == "weapon" and owned:
 		var tier: int = int((GameState.owned_weapons[id] as Dictionary).get("tier", 1))
@@ -220,6 +231,51 @@ static func _fill_inspector(host: PanelContainer, e: Dictionary, kind: String, o
 		_add_btn(acts, "Aktif" if equipped else "Kuşan", not equipped, Vector2(225, 56), on_action.bind("equip_" + kind, id, -1), equipped)
 
 
+static func _stat_pairs(e: Dictionary, kind: String, owned: bool) -> Array[Array]:
+	var id: String = str(e["id"])
+	if kind == "weapon":
+		var st: Dictionary = GameState.owned_weapons.get(id, {"level": 1, "tier": 1}) as Dictionary
+		var lvl: int = int(st.get("level", 1))
+		var tier: int = int(st.get("tier", 1))
+		var dmg: float = float(e.get("base_dmg_bonus", 0.0)) + float(e.get("dmg_per_level", 2.0)) * float(lvl - 1)
+		return [
+			["SEVİYE", "%d / %d" % [lvl, int(e.get("max_level", 50))]],
+			["EVRİM", "Kademe %d / 3" % tier],
+			["HASAR BONUSU", "+%.0f" % dmg],
+			["ATIŞ HIZI", "×%.2f" % float(e.get("fire_rate_mult", 1.0))],
+		]
+	if kind == "turret":
+		var lvl: int = int((GameState.owned_turrets.get(id, {"level": 1}) as Dictionary).get("level", 1))
+		return [
+			["SEVİYE", "%d / %d" % [lvl, int(e.get("max_level", 40))]],
+			["ATIŞ ARALIĞI", "%.2f sn" % float(e.get("fire_interval", 1.4))],
+			["HASAR ÇARPANI", "×%.2f" % float(e.get("damage_mult", 1.0))],
+			["ALAN YARIÇAPI", "%.0f px" % float(e.get("splash_radius", 0.0))],
+		]
+	if kind == "skill":
+		var lvl: int = int(GameState.owned_skills.get(id, 1)) if owned else 1
+		var p: Dictionary = e.get("params", {}) as Dictionary
+		return [
+			["BÜYÜ SEVİYESİ", "%d / %d" % [lvl, int(e.get("max_level", 10))]],
+			["TABAN HASAR", "%d" % int(p.get("damage", 50))],
+			["MANA BEDELİ", "%d Mana" % int(e.get("mana", 35))],
+			["BEKLEME / ALAN", "%.1f sn • %.0fpx" % [float(e.get("cooldown", 8.0)), float(p.get("radius", 240.0))]],
+		]
+	if kind == "wall":
+		return [
+			["SUR CANI", "×%.2f" % float(e.get("hp_mult", 1.0))],
+			["DÜZ ZIRH", "+%d" % int(e.get("armor_flat", 0))],
+			["YANSITMA", "%d%%" % int(round(float(e.get("reflect_ratio", 0.0)) * 100.0))],
+			["MANA YENİLEME", "+%.1f/sn" % float(e.get("mana_regen_bonus", 0.0))],
+		]
+	return [
+		["HASAR ÇARPANI", "×%.2f" % float(e.get("dps_mult", 1.0))],
+		["YAVAŞLATMA", "%d%%" % int(round(float(e.get("slow_ratio", 0.35)) * 100.0))],
+		["ZIRH ERİTME", "%d%%" % int(round(float(e.get("armor_shred", 0.0)) * 100.0))],
+		["AÇILMA BÖLÜMÜ", "Bölüm %d" % int(e.get("unlock_stage", 1))],
+	]
+
+
 static func _add_btn(row: Container, text: String, gold: bool, size: Vector2, cb: Callable, disabled: bool = false) -> void:
 	var b := Button.new()
 	b.text = text
@@ -273,17 +329,3 @@ static func _tile_status(e: Dictionary, kind: String, owned: bool, equipped: boo
 		var st: Dictionary = GameState.owned_weapons[str(e["id"])] as Dictionary
 		return "Sv.%d • K%d" % [int(st["level"]), int(st["tier"])]
 	return "Sahip"
-
-
-static func _inspector_stats(e: Dictionary, kind: String, owned: bool) -> String:
-	var id: String = str(e["id"])
-	if kind == "weapon":
-		var st: Dictionary = GameState.owned_weapons.get(id, {"level": 1, "tier": 1}) as Dictionary
-		return "Seviye %d/%d  •  Kademe %d/3  •  Hız ×%.2f" % [int(st["level"]), int(e.get("max_level", 50)), int(st["tier"]), float(e.get("fire_rate_mult", 1.0))]
-	if kind == "turret":
-		return "Atış Aralığı: %.2f sn  •  Hasar Çarpanı: ×%.2f" % [float(e.get("fire_interval", 1.4)), float(e.get("damage_mult", 1.0))]
-	if kind == "skill":
-		return "Mana: %d  •  Bekleme: %.1f sn" % [int(e.get("mana", 35)), float(e.get("cooldown", 8.0))]
-	if not owned:
-		return "Açılma Koşulu: Bölüm %d" % int(e.get("unlock_stage", 1))
-	return "Kale Savunma Ekipmanı"

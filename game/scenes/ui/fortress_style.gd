@@ -8,10 +8,10 @@ static var _title_font: FontVariation = null
 static var _body_font: FontVariation = null
 
 const RARITY_COLORS := {
-	"common": Color(0.76, 0.80, 0.86),
-	"rare": Color(0.42, 0.82, 1.0),
-	"epic": Color(0.84, 0.56, 1.0),
-	"legendary": Color(1.0, 0.82, 0.34),
+	"common": Color(0.78, 0.82, 0.88),
+	"rare": Color(0.42, 0.84, 1.0),
+	"epic": Color(0.86, 0.58, 1.0),
+	"legendary": Color(1.0, 0.84, 0.34),
 }
 
 const RARITY_NAMES := {
@@ -34,7 +34,8 @@ static func title_font() -> Font:
 	if _title_font == null:
 		_title_font = FontVariation.new()
 		_title_font.base_font = load("res://assets/fonts/Cinzel.ttf") as FontFile
-		_title_font.variation_opentype = {"wght": 700}
+		_title_font.variation_opentype = {"wght": 900}
+		_title_font.variation_embolden = 0.48
 	return _title_font
 
 
@@ -42,7 +43,8 @@ static func body_font() -> Font:
 	if _body_font == null:
 		_body_font = FontVariation.new()
 		_body_font.base_font = load("res://assets/fonts/Alegreya.ttf") as FontFile
-		_body_font.variation_opentype = {"wght": 600}
+		_body_font.variation_opentype = {"wght": 800}
+		_body_font.variation_embolden = 0.30
 	return _body_font
 
 
@@ -106,16 +108,16 @@ static func button(node: Button, gold: bool = false, min_size: Vector2 = Vector2
 	var stem: String = "btn_gold_" if gold else "btn_stone_"
 	node.custom_minimum_size = min_size
 	node.add_theme_font_override("font", title_font())
-	node.add_theme_stylebox_override("normal", exact_box(stem + "normal", 14.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("hover", exact_box(stem + "normal", 14.0, 8.0, Color(1.16, 1.14, 1.08)))
-	node.add_theme_stylebox_override("pressed", exact_box(stem + "pressed", 14.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("disabled", exact_box(stem + "pressed", 14.0, 8.0, Color(0.55, 0.55, 0.60, 0.85)))
+	node.add_theme_stylebox_override("normal", exact_box(stem + "normal", 12.0, 8.0, Color.WHITE))
+	node.add_theme_stylebox_override("hover", exact_box(stem + "normal", 12.0, 8.0, Color(1.16, 1.14, 1.08)))
+	node.add_theme_stylebox_override("pressed", exact_box(stem + "pressed", 12.0, 8.0, Color.WHITE))
+	node.add_theme_stylebox_override("disabled", exact_box(stem + "pressed", 12.0, 8.0, Color(0.55, 0.55, 0.60, 0.85)))
 	node.add_theme_font_size_override("font_size", font_size)
 	node.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
 	node.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.94))
 	node.add_theme_color_override("font_disabled_color", Color(0.60, 0.60, 0.64))
-	node.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.92))
-	node.add_theme_constant_override("outline_size", 4)
+	node.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.94))
+	node.add_theme_constant_override("outline_size", 5)
 
 
 static func tab_button(node: Button, active: bool) -> void:
@@ -127,7 +129,9 @@ static func tab_button(node: Button, active: bool) -> void:
 	node.add_theme_stylebox_override("pressed", exact_box(file, 14.0, 8.0, Color(0.92, 0.92, 0.92)))
 	node.add_theme_stylebox_override("disabled", exact_box(file, 14.0, 8.0, Color(0.7, 0.7, 0.7)))
 	node.add_theme_font_size_override("font_size", 18)
-	node.add_theme_color_override("font_color", Color(1.0, 0.95, 0.76) if active else Color(0.80, 0.82, 0.88))
+	node.add_theme_color_override("font_color", Color(1.0, 0.95, 0.76) if active else Color(0.84, 0.86, 0.92))
+	node.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.92))
+	node.add_theme_constant_override("outline_size", 4)
 
 
 static func ribbon_banner(title_text: String, width: float = 480.0, font_size: int = 24) -> Control:
@@ -147,12 +151,12 @@ static func ribbon_banner(title_text: String, width: float = 480.0, font_size: i
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_size_override("font_size", font_size)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.64))
-	lbl.add_theme_color_override("font_outline_color", Color(0.10, 0.03, 0.02, 0.95))
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.93, 0.66))
+	lbl.add_theme_color_override("font_outline_color", Color(0.10, 0.03, 0.02, 0.96))
 	lbl.add_theme_constant_override("outline_size", 5)
 	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lbl.offset_top = 0.0
-	lbl.offset_bottom = -round(height * 0.20)
+	lbl.offset_top = 4.0
+	lbl.offset_bottom = -round(height * 0.12)
 	holder.add_child(lbl)
 	return holder
 
@@ -189,7 +193,7 @@ static func preview_icon(kind: String, id: String, dimensions: Vector2 = Vector2
 			if kind == "wall":
 				atlas.region = Rect2(0, 320, base_tex.get_width(), 420)
 			else:
-				atlas.region = Rect2(0, 360, base_tex.get_width(), 170)
+				atlas.region = Rect2(32, 420, 76, 110)
 			tr.texture = atlas
 		frame.add_child(tr)
 		return frame
@@ -213,12 +217,14 @@ static func currency_chip(icon_file: String, value_text: String, color: Color = 
 	return row
 
 
-static func label(value: String, font_size: int = 18, color: Color = Color(0.95, 0.93, 0.88), wrap: bool = false, use_title_font: bool = false) -> Label:
+static func label(value: String, font_size: int = 18, color: Color = Color(0.96, 0.94, 0.88), wrap: bool = false, use_title_font: bool = false) -> Label:
 	var l := Label.new()
 	l.text = value
 	l.add_theme_font_override("font", title_font() if use_title_font else body_font())
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02, 0.92))
+	l.add_theme_constant_override("outline_size", 4 if use_title_font else 3)
 	l.clip_text = false
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

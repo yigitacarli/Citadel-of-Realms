@@ -42,7 +42,7 @@ func _build_shell() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 28)
 	margin.add_theme_constant_override("margin_right", 28)
-	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_top", 14)
 	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
 
@@ -50,31 +50,42 @@ func _build_shell() -> void:
 	root.add_theme_constant_override("separation", 10)
 	margin.add_child(root)
 
-	# True Screen-Centered Header Bar (Ribbon is mathematically dead-center!)
+	# True Mathematically Dead-Center Header using CenterContainer overlay
 	var header := Control.new()
 	header.custom_minimum_size = Vector2(0, 96)
 	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_child(header)
 
+	var ribbon_center := CenterContainer.new()
+	ribbon_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ribbon_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon_center.add_child(FortressStyle.ribbon_banner("KALE KARARGÂHI", 480.0, 24))
+	header.add_child(ribbon_center)
+
+	var sides := HBoxContainer.new()
+	sides.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(sides)
+
 	var back := Button.new()
 	back.text = "← Ana Menü"
 	FortressStyle.button(back, false, Vector2(174, 54), 16)
-	back.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
 		get_tree().change_scene_to_file(MENU_SCENE)
 	)
-	header.add_child(back)
+	sides.add_child(back)
 
-	var ribbon := FortressStyle.ribbon_banner("KALE KARARGÂHI", 480.0, 24)
-	ribbon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	header.add_child(ribbon)
+	var mid_sp := Control.new()
+	mid_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid_sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sides.add_child(mid_sp)
 
 	var right_group := HBoxContainer.new()
 	right_group.add_theme_constant_override("separation", 12)
-	right_group.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	right_group.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	header.add_child(right_group)
+	right_group.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sides.add_child(right_group)
 
 	var cur_panel := PanelContainer.new()
 	cur_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -94,7 +105,7 @@ func _build_shell() -> void:
 	)
 	right_group.add_child(battle_btn)
 
-	# Centered Fixed-Aspect Tab Bar (zero stretching!)
+	# Centered Fixed-Aspect Tab Bar
 	var tab_row := HBoxContainer.new()
 	tab_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	tab_row.add_theme_constant_override("separation", 16)
@@ -215,7 +226,7 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 	_modal_layer.visible = true
 
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.02, 0.05, 0.80)
+	bg.color = Color(0.01, 0.02, 0.04, 0.86)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modal_layer.add_child(bg)
 
@@ -224,10 +235,10 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 	_modal_layer.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(600, 600)
-	panel.pivot_offset = Vector2(300, 300)
-	panel.scale = Vector2(0.80, 0.80)
-	FortressStyle.main_panel_square(panel, 50.0)
+	panel.custom_minimum_size = Vector2(640, 640)
+	panel.pivot_offset = Vector2(320, 320)
+	panel.scale = Vector2(0.75, 0.75)
+	FortressStyle.main_panel_square(panel, 54.0)
 	center.add_child(panel)
 
 	var v := VBoxContainer.new()
@@ -236,14 +247,39 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 	panel.add_child(v)
 
 	var ch: Dictionary = DataDB.get_chest(chest_id)
-	var title := FortressStyle.label(str(ch.get("name", "Sandık")).to_upper(), 23, Color(1.0, 0.88, 0.44), false, true)
+	var rarity: String = str(ch.get("rarity", "legendary"))
+	var glow_col: Color = FortressStyle.rarity_color(rarity)
+
+	var title := FortressStyle.label(str(ch.get("name", "Sandık")).to_upper(), 24, glow_col.lightened(0.2), false, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
-	var flip_c: bool = chest_id == "legendary_chest"
-	var chest_pic := FortressStyle.icon("res://assets/icons/chests/%s.png" % chest_id, Vector2(172, 172), flip_c)
-	chest_pic.pivot_offset = Vector2(86, 86)
-	v.add_child(chest_pic)
+	# Chest stage with dramatic particle burst
+	var stage_holder := Control.new()
+	stage_holder.custom_minimum_size = Vector2(210, 195)
+	stage_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(stage_holder)
+
+	var burst := CPUParticles2D.new()
+	burst.position = Vector2(105, 96)
+	burst.emitting = false
+	burst.one_shot = true
+	burst.amount = 48
+	burst.lifetime = 0.9
+	burst.explosiveness = 0.92
+	burst.spread = 180.0
+	burst.initial_velocity_min = 120.0
+	burst.initial_velocity_max = 310.0
+	burst.gravity = Vector2(0, 160)
+	burst.scale_amount_min = 4.0
+	burst.scale_amount_max = 9.0
+	burst.color = glow_col.lightened(0.25)
+	stage_holder.add_child(burst)
+
+	var chest_pic := FortressStyle.icon("res://assets/icons/chests/%s.png" % chest_id, Vector2(186, 186), chest_id == "legendary_chest")
+	chest_pic.position = Vector2(12, 4)
+	chest_pic.pivot_offset = Vector2(93, 93)
+	stage_holder.add_child(chest_pic)
 
 	var row := HFlowContainer.new()
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -258,23 +294,27 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 		var ramt: int = int(rw.get("amount", 1))
 		var icon_p: String = "res://assets/icons/materials/currency_gems.png"
 		var name_t: String = "Elmas"
+		var r_col: Color = Color(1.0, 0.82, 0.34)
 		if rtype == "relic":
+			var rel: Dictionary = DataDB.get_relic(rid)
 			icon_p = "res://assets/icons/relics/%s.png" % rid
-			name_t = str(DataDB.get_relic(rid).get("name", rid))
+			name_t = str(rel.get("name", rid))
+			r_col = FortressStyle.rarity_color(str(rel.get("rarity", "epic")))
 		elif rtype == "material":
 			icon_p = "res://assets/icons/materials/%s.png" % rid
 			name_t = str(DataDB.get_material(rid).get("name", rid))
+			r_col = Color(0.55, 0.85, 1.0)
 		var rcard := PanelContainer.new()
-		rcard.custom_minimum_size = Vector2(142, 124)
-		rcard.pivot_offset = Vector2(71, 62)
+		rcard.custom_minimum_size = Vector2(146, 128)
+		rcard.pivot_offset = Vector2(73, 64)
 		rcard.scale = Vector2.ZERO
-		FortressStyle.iron_strip(rcard, 10.0, 8.0, Color(0.88, 0.70, 0.30, 0.92))
+		FortressStyle.iron_strip(rcard, 10.0, 8.0, r_col)
 		var rv := VBoxContainer.new()
 		rv.alignment = BoxContainer.ALIGNMENT_CENTER
 		rv.add_theme_constant_override("separation", 4)
 		rcard.add_child(rv)
-		rv.add_child(FortressStyle.icon(icon_p, Vector2(56, 56)))
-		var rl := FortressStyle.label("%s\n×%d" % [name_t, ramt], 14, Color(1.0, 0.94, 0.78), true)
+		rv.add_child(FortressStyle.icon(icon_p, Vector2(58, 58)))
+		var rl := FortressStyle.label("%s\n×%d" % [name_t, ramt], 14, Color(1.0, 0.95, 0.80), true)
 		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rv.add_child(rl)
 		row.add_child(rcard)
@@ -283,24 +323,37 @@ func _show_chest_modal(chest_id: String, rewards: Array) -> void:
 	var ok_btn := Button.new()
 	ok_btn.text = "Topla ve Kapat"
 	ok_btn.visible = false
-	FortressStyle.button(ok_btn, true, Vector2(230, 56), 17)
+	FortressStyle.button(ok_btn, true, Vector2(236, 56), 17)
 	ok_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok_btn.pressed.connect(func() -> void: _modal_layer.visible = false)
 	v.add_child(ok_btn)
 
-	# 2-Stage Chest Opening Animation: Shake -> Burst Open -> Staggered Reward Pop!
+	# Full-screen golden flash overlay for dramatic burst
+	var flash := ColorRect.new()
+	flash.color = Color(glow_col.r, glow_col.g, glow_col.b, 0.0)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_modal_layer.add_child(flash)
+
+	# 3-Stage Spectacular Chest Opening: Escalating Shake -> Golden Flash & Spark Explosion -> Staggered Pop!
 	var tw := create_tween()
-	tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(panel, "scale", Vector2.ONE, 0.22)
-	tw.tween_property(chest_pic, "rotation_degrees", -9.0, 0.07)
-	tw.tween_property(chest_pic, "rotation_degrees", 9.0, 0.07)
-	tw.tween_property(chest_pic, "rotation_degrees", -7.0, 0.06)
-	tw.tween_property(chest_pic, "rotation_degrees", 0.0, 0.06)
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(chest_pic, "scale", Vector2(1.12, 0.90), 0.10)
+	tw.tween_property(chest_pic, "rotation_degrees", -11.0, 0.06)
+	tw.tween_property(chest_pic, "rotation_degrees", 11.0, 0.06)
+	tw.tween_property(chest_pic, "rotation_degrees", -14.0, 0.05)
+	tw.tween_property(chest_pic, "rotation_degrees", 14.0, 0.05)
+	tw.tween_property(chest_pic, "scale", Vector2(1.26, 0.82), 0.08)
 	tw.tween_callback(func() -> void:
+		chest_pic.rotation_degrees = 0.0
 		chest_pic.texture = load("res://assets/icons/chests/%s_open.png" % chest_id) as Texture2D
-		chest_pic.modulate = Color(2.0, 1.85, 1.4)
+		chest_pic.modulate = Color(2.4, 2.2, 1.6)
+		flash.color.a = 0.55
+		burst.emitting = true
 		ok_btn.visible = true
 	)
-	tw.tween_property(chest_pic, "modulate", Color.WHITE, 0.30)
+	tw.parallel().tween_property(chest_pic, "scale", Vector2(1.0, 1.0), 0.28).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(chest_pic, "modulate", Color.WHITE, 0.35)
+	tw.parallel().tween_property(flash, "color:a", 0.0, 0.40)
 	for rn in reward_nodes:
-		tw.tween_property(rn, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(rn, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -1,6 +1,13 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" load_steps=8 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Alegreya.ttf" id="1_font"]
+
+[sub_resource type="FontVariation" id="FontVariation_body"]
+base_font = ExtResource("1_font")
+variation_opentype = {
+2003265652: 800
+}
+variation_embolden = 0.28
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
 bg_color = Color(0.18, 0.16, 0.14, 0.72)
@@ -89,20 +96,20 @@ content_margin_right = 18.0
 content_margin_bottom = 14.0
 
 [resource]
-default_font = ExtResource("1_font")
+default_font = SubResource("FontVariation_body")
 Button/colors/font_color = Color(0.98, 0.93, 0.82, 1)
 Button/colors/font_disabled_color = Color(0.6, 0.56, 0.5, 0.65)
 Button/colors/font_hover_color = Color(1, 0.96, 0.86, 1)
-Button/colors/font_outline_color = Color(0.1, 0.06, 0.03, 0.9)
+Button/colors/font_outline_color = Color(0.1, 0.06, 0.03, 0.92)
 Button/colors/font_pressed_color = Color(1, 0.88, 0.52, 1)
-Button/constants/outline_size = 4
+Button/constants/outline_size = 5
 Button/styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
 Button/styles/focus = SubResource("StyleBoxFlat_btn_hover")
 Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
 Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
 Button/styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 Label/colors/font_color = Color(0.97, 0.93, 0.84, 1)
-Label/colors/font_outline_color = Color(0.08, 0.05, 0.02, 0.9)
+Label/colors/font_outline_color = Color(0.08, 0.05, 0.02, 0.92)
 Label/constants/outline_size = 4
 Panel/styles/panel = SubResource("StyleBoxFlat_panel")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
