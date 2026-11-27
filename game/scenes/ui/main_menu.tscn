@@ -23,76 +23,102 @@ texture = ExtResource("2_bg")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Vignette" type="ColorRect" parent="."]
+[node name="LeftShade" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 9
 anchor_bottom = 1.0
-grow_horizontal = 2
+offset_right = 760.0
 grow_vertical = 2
-color = Color(0.05, 0.04, 0.03, 0.58)
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.08, 0.56)
 
-[node name="CenterBox" type="CenterContainer" parent="."]
+[node name="TopCurrencyPanel" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 1
+anchor_left = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = -560.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = 94.0
+grow_horizontal = 0
 
-[node name="Card" type="PanelContainer" parent="CenterBox"]
-custom_minimum_size = Vector2(680, 560)
+[node name="CurrencyRow" type="HBoxContainer" parent="TopCurrencyPanel"]
 layout_mode = 2
-
-[node name="VBox" type="VBoxContainer" parent="CenterBox/Card"]
-layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="CenterBox/Card/VBox"]
+[node name="LeftColumn" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 84.0
+offset_top = -310.0
+offset_right = 640.0
+offset_bottom = 290.0
+grow_vertical = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="LeftColumn"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.42, 1)
-theme_override_font_sizes/font_size = 76
+theme_override_colors/font_color = Color(1, 0.87, 0.44, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.03, 0.02, 0.95)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 74
 text = "DEFENDER IV"
 horizontal_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="CenterBox/Card/VBox"]
+[node name="RibbonSlot" type="CenterContainer" parent="LeftColumn"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Kale Savunması — Orman Diyarı"
-horizontal_alignment = 1
 
-[node name="CurrencyLabel" type="Label" parent="CenterBox/Card/VBox"]
+[node name="LoadoutPanel" type="PanelContainer" parent="LeftColumn"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.88, 0.65, 1)
-theme_override_font_sizes/font_size = 24
-text = "Altın: 0   •   Elmas: 0   •   Açık Bölüm: 1"
-horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="CenterBox/Card/VBox"]
-custom_minimum_size = Vector2(440, 92)
+[node name="LoadoutRow" type="HBoxContainer" parent="LeftColumn/LoadoutPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="PlayButton" type="Button" parent="LeftColumn"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 34
-text = "Oyna (Bölüm Seç)"
+text = "SAVAŞA GİR"
 
-[node name="UpgradeButton" type="Button" parent="CenterBox/Card/VBox"]
-custom_minimum_size = Vector2(440, 84)
+[node name="HubButton" type="Button" parent="LeftColumn"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 30
-text = "Yükseltmeler"
+text = "KALE KARARGÂHI"
 
-[node name="DevBoostButton" type="Button" parent="CenterBox/Card/VBox"]
-custom_minimum_size = Vector2(440, 62)
+[node name="MerchantButton" type="Button" parent="LeftColumn"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 22
-text = "Test: +50.000 Altın & +200 Elmas"
+text = "TÜCCAR & SANDIKLAR"
 
-[node name="ResetButton" type="Button" parent="CenterBox/Card/VBox"]
-custom_minimum_size = Vector2(240, 54)
+[node name="BottomTools" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -76.0
+offset_right = -28.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 14
+
+[node name="DevBoostButton" type="Button" parent="BottomTools"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
+text = "Test Paketi (+Altın, Elmas, Öz, Rün, Anahtar)"
+
+[node name="Spacer" type="Control" parent="BottomTools"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ResetButton" type="Button" parent="BottomTools"]
+layout_mode = 2
 text = "Kaydı Sıfırla"
