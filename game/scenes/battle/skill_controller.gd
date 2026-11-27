@@ -185,7 +185,7 @@ func _update_aim_pos(screen_pos: Vector2) -> void:
 
 
 func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int, radius: float, params: Dictionary, enemies: Array[EnemyBase]) -> void:
-	var vfx_key: String = "lightning_strike"
+	var vfx_key: String = sid
 	var sfx_key: String = "lightning"
 	var shake: float = 10.0
 
@@ -201,6 +201,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 					e.apply_stun(stun_dur)
 					if was_frozen and projectiles_container != null:
 						VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "KIRILMA!")
+			sfx_key = "lightning" if sid == "lightning_strike" else "chain_tempest"
 			shake = 12.0 if sid == "lightning_strike" else 15.0
 		"fire_rain", "meteor_storm":
 			var burn_dps: int = int(params.get("burn_dps", 10))
@@ -214,22 +215,22 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 					e.apply_burn(burn_dps, burn_dur)
 					if was_frozen and projectiles_container != null:
 						VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "BUHAR!")
-			vfx_key = "fire_rain"
-			sfx_key = "fire_rain"
-			shake = 14.0
+			sfx_key = "fire_rain" if sid == "fire_rain" else "meteor_storm"
+			shake = 14.0 if sid == "fire_rain" else 17.0
 		"frost_nova", "glacial_wall":
 			var freeze_dur: float = float(params.get("freeze_duration", 3.2))
 			for e in enemies:
 				if e.position.distance_to(impact_pos) <= radius:
 					e.take_hit(dmg, 4.0, "water", false)
 					e.apply_freeze(freeze_dur)
-			vfx_key = "frost_nova"
-			shake = 9.0
+			sfx_key = "frost_nova"
+			shake = 9.0 if sid == "frost_nova" else 12.0
 		"wind_blade":
 			var kb: float = float(params.get("knockback", 120.0))
 			for e in enemies:
 				if e.position.distance_to(impact_pos) <= radius:
 					e.take_hit(dmg, kb, "wind", false)
+			sfx_key = "wind_blade"
 			shake = 10.0
 		"earth_quake":
 			var stun_dur: float = float(params.get("stun_duration", 1.6))
@@ -238,7 +239,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 					e.apply_armor_shred(0.45, 5.0)
 					e.take_hit(dmg, 10.0, "earth", false, 0.35)
 					e.apply_stun(stun_dur)
-			vfx_key = "fire_rain"
+			sfx_key = "earth_quake"
 			shake = 15.0
 		"void_rift":
 			var stun_dur: float = float(params.get("stun_duration", 2.2))
@@ -247,6 +248,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 					e.global_position = e.global_position.lerp(impact_pos, 0.55 * (1.0 - e.knockback_resist))
 					e.take_hit(dmg, 0.0, element, false, 0.5)
 					e.apply_stun(stun_dur)
+			sfx_key = "void_rift"
 			shake = 16.0
 		_:
 			for e in enemies:
@@ -255,7 +257,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 
 	if projectiles_container != null:
 		VfxHelper.spawn_skill_vfx(projectiles_container, impact_pos, radius, vfx_key)
-	AudioManager.play_sfx(sfx_key, -2.0, 0.08)
+	AudioManager.play_sfx(sfx_key, -2.0, 0.06)
 	screen_shake_requested.emit(shake)
 
 

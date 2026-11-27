@@ -37,6 +37,7 @@ func _ready() -> void:
 	_merchant_btn.pressed.connect(func() -> void: _open_hub(3))
 	_dev_boost_btn.pressed.connect(_on_dev_boost_pressed)
 	_reset_btn.pressed.connect(_on_reset_pressed)
+	AudioManager.play_music("music_menu", -14.0)
 	_refresh()
 
 

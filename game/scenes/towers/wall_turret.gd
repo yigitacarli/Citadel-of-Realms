@@ -125,6 +125,7 @@ func _fire_at(target: EnemyBase) -> void:
 	proj.global_position = global_position
 	proj.z_index = 26
 	parent_node.add_child(proj)
+	AudioManager.play_sfx("turret_shot", -11.0, 0.08)
 
 	var dist: float = global_position.distance_to(target_pos)
 	var speed: float = 1450.0 if special_id == "rapid_strafe" else 1050.0

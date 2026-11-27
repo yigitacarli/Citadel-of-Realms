@@ -112,9 +112,11 @@ func _ready() -> void:
 	mana_bar.max_value = _max_mana
 	mana_bar.value = _display_mana
 	_style_top_hud()
+	_add_audio_toggle_button()
 	_update_hp_text()
 	_update_mana_text()
 	_update_gold_text()
+	AudioManager.play_music("music_battle", -15.0)
 	wave_spawner.start_stage(_stage_id)
 
 
@@ -243,6 +245,7 @@ func _compute_stars() -> int:
 func _on_archer_crit_landed() -> void:
 	if _is_battle_over:
 		return
+	AudioManager.play_sfx("crit_hit", -5.0, 0.06)
 	var restore: float = float(_bonuses.get("crit_mana_restore", 0.0))
 	if archer.weapon_special == "crit_siphon":
 		restore += 3.0
@@ -319,6 +322,7 @@ func _on_enemy_spawned(enemy: EnemyBase) -> void:
 func _on_boss_charge_started(boss_name: String) -> void:
 	if not _is_battle_over:
 		set_wave_text("⚠ %s SALDIRI HAZIRLIĞI — ATEŞ EDİP KES!" % boss_name)
+		AudioManager.play_sfx("boss_warn", -2.0, 0.03)
 		trigger_shake(8.0)
 
 
@@ -326,6 +330,7 @@ func _on_boss_charge_interrupted(world_pos: Vector2) -> void:
 	if _is_battle_over:
 		return
 	set_wave_text("KESİLDİ! Boss zırhı kırıldı!")
+	AudioManager.play_sfx("boss_interrupt", -2.0, 0.04)
 	VfxHelper.spawn_damage_number(projectiles, world_pos + Vector2(0.0, -140.0), 0, true, "KESİLDİ!")
 	trigger_shake(10.0)
 
@@ -333,9 +338,30 @@ func _on_boss_charge_interrupted(world_pos: Vector2) -> void:
 func _on_boss_slam_unleashed(damage: int, world_pos: Vector2) -> void:
 	if _is_battle_over:
 		return
-	VfxHelper.spawn_skill_vfx(projectiles, world_pos, 180.0, "fire_rain")
+	VfxHelper.spawn_skill_vfx(projectiles, world_pos, 180.0, "earth_quake")
+	AudioManager.play_sfx("earth_quake", -2.0, 0.05)
 	castle.take_damage(damage, true)
 	trigger_shake(18.0)
+
+
+func _add_audio_toggle_button() -> void:
+	var top_bar: HBoxContainer = get_node_or_null("HUD/TopBar") as HBoxContainer
+	if top_bar == null:
+		return
+	var btn := Button.new()
+	btn.name = "AudioToggleButton"
+	btn.text = "Ses: Açık" if AudioManager.sfx_enabled else "Ses: Kapalı"
+	btn.custom_minimum_size = Vector2(138, 48)
+	btn.add_theme_font_size_override("font_size", 18)
+	btn.pressed.connect(func() -> void:
+		var next_state: bool = not AudioManager.sfx_enabled
+		AudioManager.set_audio_enabled(next_state)
+		btn.text = "Ses: Açık" if next_state else "Ses: Kapalı"
+		if next_state:
+			AudioManager.play_sfx("ui_click", -4.0, 0.04)
+	)
+	top_bar.add_child(btn)
+	top_bar.move_child(btn, 1)
 
 
 func _on_wave_cleared(completed_wave: int, total_waves: int) -> void:
