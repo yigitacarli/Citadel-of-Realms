@@ -1,19 +1,31 @@
 class_name Archer
 extends Node2D
 
+signal crit_landed
+
 const ARROW_SCENE: PackedScene = preload("res://scenes/projectiles/arrow.tscn")
 const MIN_AIM_ANGLE_DEG: float = -65.0
 const MAX_AIM_ANGLE_DEG: float = 65.0
-const MULTISHOT_SPREAD_DEG: float = 3.0
+const MULTISHOT_SPREAD_DEG: float = 3.2
 
-@export var fire_interval: float = 0.26
+@export var fire_interval: float = 0.57
 @export var arrow_damage: int = 12
-@export var arrow_speed: float = 1350.0
-@export var arrow_knockback: float = 18.0
+@export var arrow_speed: float = 2250.0
+@export var arrow_knockback: float = 8.0
 @export var arrow_count: int = 1
 @export var crit_chance: float = 0.05
 
+var multishot_scale: float = 1.0
+var crit_mult: float = Combat.CRIT_MULT
+var weapon_id: String = "hunter_bow"
+var weapon_element: String = "none"
+var weapon_special: String = "steady_aim"
+var weapon_tier: int = 1
+var armor_pierce: float = 0.0
+var _bolt_texture: Texture2D = null
+
 var projectiles_container: Node2D = null
+var entities_container: Node2D = null
 var firing_enabled: bool = true
 
 var _is_holding: bool = false
@@ -23,9 +35,36 @@ var _target_angle: float = 0.0
 var _current_angle: float = 0.0
 var _cooldown: float = 0.0
 var _recoil: float = 0.0
+var _hold_time: float = 0.0
+var _shot_counter: int = 0
 
 @onready var _bow_pivot: Node2D = $BowPivot
 @onready var _muzzle: Marker2D = $BowPivot/Muzzle
+
+
+func configure_from_loadout(bow_cfg: Dictionary) -> void:
+	weapon_id = str(bow_cfg.get("weapon_id", "hunter_bow"))
+	arrow_damage = maxi(1, int(bow_cfg.get("damage", arrow_damage)))
+	fire_interval = clampf(float(bow_cfg.get("fire_interval", fire_interval)), 0.055, 1.0)
+	arrow_speed = float(bow_cfg.get("arrow_speed", arrow_speed))
+	arrow_count = clampi(int(bow_cfg.get("arrow_count", arrow_count)), 1, 5)
+	multishot_scale = float(bow_cfg.get("multishot_scale", BattleLoadout.get_multishot_scale(arrow_count)))
+	crit_chance = clampf(float(bow_cfg.get("crit_chance", crit_chance)), 0.0, 0.85)
+	crit_mult = float(bow_cfg.get("crit_mult", Combat.CRIT_MULT))
+	arrow_knockback = maxf(0.0, float(bow_cfg.get("knockback", arrow_knockback)))
+	weapon_element = str(bow_cfg.get("element", "none"))
+	weapon_special = str(bow_cfg.get("special_id", "steady_aim"))
+	weapon_tier = maxi(1, int(bow_cfg.get("tier", 1)))
+	armor_pierce = clampf(float(bow_cfg.get("armor_pierce", 0.0)), 0.0, 1.0)
+
+	var bow_path: String = "res://assets/sprites/weapons/%s.png" % weapon_id
+	var bow_sprite: Sprite2D = get_node_or_null("BowPivot/CrossbowSprite") as Sprite2D
+	if bow_sprite != null and ResourceLoader.exists(bow_path):
+		bow_sprite.texture = load(bow_path) as Texture2D
+		bow_sprite.scale = Vector2(0.62, 0.62)
+		bow_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var bolt_path: String = "res://assets/sprites/weapons/bolt_%s.png" % weapon_id
+	_bolt_texture = load(bolt_path) as Texture2D if ResourceLoader.exists(bolt_path) else null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -64,17 +103,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if _cooldown > 0.0:
-		_cooldown = maxf(0.0, _cooldown - delta)
+		_cooldown -= delta
 
 	if _recoil > 0.0:
 		_recoil = maxf(0.0, _recoil - 75.0 * delta)
 		_bow_pivot.position.x = -_recoil
 
 	if not firing_enabled:
+		_hold_time = 0.0
 		return
 
 	if not _is_holding and not _pending_tap_shot:
+		_hold_time = maxf(0.0, _hold_time - delta * 2.0)
+		_cooldown = maxf(0.0, _cooldown)
 		return
+
+	if _is_holding:
+		_hold_time = minf(4.0, _hold_time + delta)
 
 	var snap_t: float = minf(1.0, delta / 0.035)
 	_current_angle = lerp_angle(_current_angle, _target_angle, snap_t)
@@ -84,7 +129,12 @@ func _process(delta: float) -> void:
 		_current_angle = _target_angle
 		_bow_pivot.rotation = _current_angle
 		_fire_volley()
-		_cooldown = fire_interval
+		var eff_interval: float = fire_interval
+		if weapon_special == "overclock_barrage":
+			var ramp: float = 1.0 + 0.40 * (_hold_time / 4.0)
+			eff_interval = maxf(0.055, fire_interval / ramp)
+		# Carry over leftover delta so fire rate is frame-rate independent
+		_cooldown = maxf(0.01, _cooldown + eff_interval)
 		_pending_tap_shot = false
 
 
@@ -110,14 +160,35 @@ func _fire_volley() -> void:
 	if parent_node == null:
 		return
 
+	_shot_counter += 1
+	var is_fifth: bool = (_shot_counter % 5 == 0)
 	var count: int = clampi(arrow_count, 1, 5)
+	var per_arrow_dmg: int = maxi(1, int(round(float(arrow_damage) * multishot_scale)))
+	var per_arrow_kb: float = arrow_knockback * multishot_scale
 	var half_span: float = (float(count - 1) * 0.5) * deg_to_rad(MULTISHOT_SPREAD_DEG)
 	for i in range(count):
 		var offset: float = float(i) * deg_to_rad(MULTISHOT_SPREAD_DEG) - half_span
 		var arrow: Arrow = ARROW_SCENE.instantiate() as Arrow
 		parent_node.add_child(arrow)
 		var is_crit: bool = randf() < crit_chance
-		arrow.setup(_muzzle.global_position, _current_angle + offset, arrow_damage, arrow_speed, arrow_knockback, is_crit)
+		arrow.setup(
+			_muzzle.global_position,
+			_current_angle + offset,
+			per_arrow_dmg,
+			arrow_speed,
+			per_arrow_kb,
+			is_crit,
+			weapon_element,
+			weapon_special,
+			weapon_tier,
+			armor_pierce,
+			crit_mult,
+			entities_container,
+			is_fifth and i == count / 2,
+			_bolt_texture
+		)
+		if is_crit:
+			arrow.crit_hit.connect(func() -> void: crit_landed.emit())
 
 	_recoil = 10.0
 	_bow_pivot.position.x = -_recoil

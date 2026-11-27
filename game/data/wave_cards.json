@@ -1,0 +1,74 @@
+[
+  {
+    "id": "card_rapid_draw",
+    "name": "Hızlı Germe",
+    "desc": "Bu bölümde arbalet atış hızı +%18 artar.",
+    "rarity": "common",
+    "accent": "#5ce1ff",
+    "effect": "fire_rate_pct",
+    "value": 0.18
+  },
+  {
+    "id": "card_heavy_bolts",
+    "name": "Ağır Temren",
+    "desc": "Bu bölümde ok hasarı +%20 artar.",
+    "rarity": "common",
+    "accent": "#ffb84d",
+    "effect": "bow_dmg_pct",
+    "value": 0.20
+  },
+  {
+    "id": "card_armor_breaker",
+    "name": "Zırh Delici Uç",
+    "desc": "Bu bölümde oklar hedefin zırhının +%35'ini yok sayar.",
+    "rarity": "rare",
+    "accent": "#d9923b",
+    "effect": "armor_pierce",
+    "value": 0.35
+  },
+  {
+    "id": "card_keen_eye",
+    "name": "Keskin Nişan",
+    "desc": "Bu bölümde kritik vuruş ihtimali +%15 artar.",
+    "rarity": "rare",
+    "accent": "#ff6b6b",
+    "effect": "crit_chance",
+    "value": 0.15
+  },
+  {
+    "id": "card_mana_surge",
+    "name": "Mana Akışı",
+    "desc": "Anında +40 Mana ve bu bölümde +%35 mana yenilenmesi.",
+    "rarity": "common",
+    "accent": "#4da6ff",
+    "effect": "mana_surge",
+    "value": 0.35
+  },
+  {
+    "id": "card_wall_repair",
+    "name": "Kale Onarımı",
+    "desc": "Kale canının %25'ini anında onarır.",
+    "rarity": "common",
+    "accent": "#5ef29e",
+    "effect": "heal_wall_pct",
+    "value": 0.25
+  },
+  {
+    "id": "card_turret_overclock",
+    "name": "Kule Aşırı Yükü",
+    "desc": "Bu bölümde duvar kuleleri %25 daha hızlı ateş eder.",
+    "rarity": "rare",
+    "accent": "#9b7bff",
+    "effect": "turret_speed_pct",
+    "value": 0.25
+  },
+  {
+    "id": "card_storm_bolts",
+    "name": "Fırtına Kıvılcımı",
+    "desc": "Bu bölümde okların geri itmesi +%40 artar ve rüzgâr gücü kazanır.",
+    "rarity": "epic",
+    "accent": "#66f0ff",
+    "effect": "storm_infuse",
+    "value": 0.40
+  }
+]

@@ -99,39 +99,58 @@ static func card_frame(rarity: String, selected: bool = false, size: Vector2 = V
 	var p := PanelContainer.new()
 	p.custom_minimum_size = size
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var tint: Color = Color(1.22, 1.18, 1.08, 1.0) if selected else Color.WHITE
-	p.add_theme_stylebox_override("panel", exact_box("card_" + valid, 22.0, 26.0, tint))
+	p.size_flags_vertical = Control.SIZE_FILL
+	var tint: Color = Color(1.18, 1.14, 1.06, 1.0) if selected else Color.WHITE
+	p.add_theme_stylebox_override("panel", exact_box("card_" + valid, 24.0, 26.0, tint))
+	if selected:
+		var sel := Panel.new()
+		sel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var ssb := StyleBoxFlat.new()
+		ssb.bg_color = Color(1.0, 0.86, 0.36, 0.08)
+		ssb.border_color = Color(1.0, 0.86, 0.34, 0.96)
+		ssb.set_border_width_all(3)
+		ssb.set_corner_radius_all(8)
+		ssb.expand_margin_left = -8.0
+		ssb.expand_margin_right = -8.0
+		ssb.expand_margin_top = -10.0
+		ssb.expand_margin_bottom = -10.0
+		sel.add_theme_stylebox_override("panel", ssb)
+		p.add_child(sel)
 	return p
 
 
 static func button(node: Button, gold: bool = false, min_size: Vector2 = Vector2(180, 54), font_size: int = 18) -> void:
 	var stem: String = "btn_gold_" if gold else "btn_stone_"
+	var norm_tint: Color = Color(0.90, 0.86, 0.82) if gold else Color.WHITE
+	var hover_tint: Color = Color(1.06, 1.02, 0.96) if gold else Color(1.16, 1.14, 1.08)
 	node.custom_minimum_size = min_size
 	node.add_theme_font_override("font", title_font())
-	node.add_theme_stylebox_override("normal", exact_box(stem + "normal", 12.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("hover", exact_box(stem + "normal", 12.0, 8.0, Color(1.16, 1.14, 1.08)))
-	node.add_theme_stylebox_override("pressed", exact_box(stem + "pressed", 12.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("disabled", exact_box(stem + "pressed", 12.0, 8.0, Color(0.55, 0.55, 0.60, 0.85)))
+	node.add_theme_stylebox_override("normal", exact_box(stem + "normal", 14.0, 8.0, norm_tint))
+	node.add_theme_stylebox_override("hover", exact_box(stem + "normal", 14.0, 8.0, hover_tint))
+	node.add_theme_stylebox_override("pressed", exact_box(stem + "pressed", 14.0, 8.0, Color.WHITE))
+	node.add_theme_stylebox_override("disabled", exact_box(stem + "pressed", 14.0, 8.0, Color(0.62, 0.62, 0.68, 0.88)))
 	node.add_theme_font_size_override("font_size", font_size)
-	node.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
-	node.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.94))
-	node.add_theme_color_override("font_disabled_color", Color(0.60, 0.60, 0.64))
-	node.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.94))
-	node.add_theme_constant_override("outline_size", 5)
+	node.add_theme_color_override("font_color", Color(1.0, 0.98, 0.90))
+	node.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.96))
+	node.add_theme_color_override("font_disabled_color", Color(0.76, 0.74, 0.70))
+	node.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.01, 0.98))
+	node.add_theme_constant_override("outline_size", 6 if gold else 5)
 
 
 static func tab_button(node: Button, active: bool) -> void:
 	var file: String = "tab_active" if active else "tab_inactive"
-	node.custom_minimum_size = Vector2(216, 68)
+	var norm_tint: Color = Color(0.90, 0.86, 0.82) if active else Color.WHITE
+	node.custom_minimum_size = Vector2(216, 66)
 	node.add_theme_font_override("font", title_font())
-	node.add_theme_stylebox_override("normal", exact_box(file, 14.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("hover", exact_box(file, 14.0, 8.0, Color(1.14, 1.12, 1.06)))
+	node.add_theme_stylebox_override("normal", exact_box(file, 14.0, 8.0, norm_tint))
+	node.add_theme_stylebox_override("hover", exact_box(file, 14.0, 8.0, Color(1.10, 1.08, 1.02)))
 	node.add_theme_stylebox_override("pressed", exact_box(file, 14.0, 8.0, Color(0.92, 0.92, 0.92)))
 	node.add_theme_stylebox_override("disabled", exact_box(file, 14.0, 8.0, Color(0.7, 0.7, 0.7)))
 	node.add_theme_font_size_override("font_size", 18)
-	node.add_theme_color_override("font_color", Color(1.0, 0.95, 0.76) if active else Color(0.84, 0.86, 0.92))
-	node.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.92))
-	node.add_theme_constant_override("outline_size", 4)
+	node.add_theme_color_override("font_color", Color(1.0, 0.97, 0.84) if active else Color(0.88, 0.90, 0.95))
+	node.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.01, 0.98))
+	node.add_theme_constant_override("outline_size", 6 if active else 4)
 
 
 static func ribbon_banner(title_text: String, width: float = 480.0, font_size: int = 24) -> Control:
@@ -222,12 +241,36 @@ static func preview_icon(kind: String, id: String, dimensions: Vector2 = Vector2
 	return icon(p, dimensions)
 
 
+static func format_int(n: int) -> String:
+	var neg: bool = n < 0
+	var s: String = str(absi(n))
+	var out: String = ""
+	var count: int = 0
+	for i in range(s.length() - 1, -1, -1):
+		if count > 0 and count % 3 == 0:
+			out = "." + out
+		out = s[i] + out
+		count += 1
+	return ("-" + out) if neg else out
+
+
+static func populate_currency_bar(row: HBoxContainer) -> void:
+	for c in row.get_children():
+		c.queue_free()
+	row.add_child(currency_chip("currency_gold", format_int(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Silah, kule ve araştırma yükseltmelerinde kullanılır."))
+	row.add_child(currency_chip("currency_gems", format_int(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Nadir ekipman, büyü ve sandık açmada kullanılır."))
+	row.add_child(currency_chip("evolve_rune", format_int(GameState.get_material_count("evolve_rune")), Color(1.0, 0.82, 0.42), "Evrim Rünü — Arbaletleri üst kademeye (K1→K2→K3) evrimleştirir."))
+	row.add_child(currency_chip("chest_key", format_int(GameState.get_material_count("chest_key")), Color(1.0, 0.74, 0.38), "Sandık Anahtarı — Tüccar'da Efsanevi Kraliyet Sandığını ücretsiz açar."))
+
+
 static func currency_chip(icon_file: String, value_text: String, color: Color = Color(1.0, 0.90, 0.56), tip: String = "") -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.tooltip_text = tip
 	var ic := icon(MAT_DIR + icon_file + ".png", Vector2(36, 36))
+	if icon_file in ["evolve_rune", "chest_key"]:
+		ic.modulate = Color(1.24, 1.18, 1.08)
 	ic.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(ic)
 	var lbl := label(value_text, 20, color, false, true)

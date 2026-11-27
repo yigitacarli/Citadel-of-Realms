@@ -11,6 +11,8 @@ const FORTRESS_PATH := "res://data/fortress.json"
 const RELICS_PATH := "res://data/relics.json"
 const MATERIALS_PATH := "res://data/materials.json"
 const SHOP_PATH := "res://data/shop.json"
+const FORMATIONS_PATH := "res://data/formations.json"
+const WAVE_CARDS_PATH := "res://data/wave_cards.json"
 
 var _enemies: Dictionary = {}
 var _stages: Dictionary = {}
@@ -35,6 +37,10 @@ var _chests: Dictionary = {}
 var _chest_order: Array[String] = []
 var _market: Dictionary = {}
 var _market_order: Array[String] = []
+var _formations: Dictionary = {}
+var _formation_order: Array[String] = []
+var _wave_cards: Dictionary = {}
+var _wave_card_order: Array[String] = []
 
 
 func _ready() -> void:
@@ -51,6 +57,8 @@ func load_all() -> void:
 	_load_indexed_array(TURRETS_PATH, _turrets, _turret_order)
 	_load_indexed_array(RELICS_PATH, _relics, _relic_order)
 	_load_indexed_array(MATERIALS_PATH, _materials, _material_order)
+	_load_indexed_array(FORMATIONS_PATH, _formations, _formation_order)
+	_load_indexed_array(WAVE_CARDS_PATH, _wave_cards, _wave_card_order)
 	_load_fortress()
 	_load_shop()
 
@@ -190,6 +198,14 @@ func get_market_item(id: String) -> Dictionary:
 
 func get_all_market_items() -> Array[Dictionary]:
 	return _get_ordered_copies(_market, _market_order)
+
+
+func get_formation(id: String) -> Dictionary:
+	return _get_copy(_formations, id)
+
+
+func get_all_wave_cards() -> Array[Dictionary]:
+	return _get_ordered_copies(_wave_cards, _wave_card_order)
 
 
 func _get_copy(store: Dictionary, id: String, warn_kind: String = "") -> Dictionary:

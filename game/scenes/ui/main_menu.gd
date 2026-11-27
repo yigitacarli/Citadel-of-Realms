@@ -15,6 +15,7 @@ const HUB_SCENE := "res://scenes/ui/fortress_hub.tscn"
 
 
 func _ready() -> void:
+	_replace_left_shade_with_gradient()
 	_title_label.add_theme_font_override("font", FortressStyle.title_font())
 	FortressStyle.iron_strip(_currency_panel, 20.0, 10.0)
 	_ribbon_slot.add_child(FortressStyle.ribbon_banner("KARANLIK DİYARLARIN SON KALESİ", 500.0, 17))
@@ -22,10 +23,11 @@ func _ready() -> void:
 	FortressStyle.button(_play_btn, true, Vector2(330, 88), 26)
 	FortressStyle.button(_hub_btn, false, Vector2(330, 76), 21)
 	FortressStyle.button(_merchant_btn, false, Vector2(330, 72), 20)
-	FortressStyle.button(_dev_boost_btn, false, Vector2(360, 50), 14)
-	FortressStyle.button(_reset_btn, false, Vector2(170, 50), 15)
+	_dev_boost_btn.text = "Test Paketi (+Kaynak)"
+	FortressStyle.button(_dev_boost_btn, false, Vector2(268, 50), 15)
+	FortressStyle.button(_reset_btn, false, Vector2(180, 50), 15)
 
-	FortressStyle.attach_glow_pulse(_play_btn, Color(0.98, 0.98, 0.98), Color(1.12, 1.08, 0.96), 1.8)
+	FortressStyle.attach_glow_pulse(_play_btn, Color(0.98, 0.98, 0.98), Color(1.10, 1.06, 0.96), 1.8)
 
 	_play_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
@@ -38,13 +40,36 @@ func _ready() -> void:
 	_refresh()
 
 
+func _replace_left_shade_with_gradient() -> void:
+	var old_shade: Node = get_node_or_null("LeftShade")
+	if old_shade != null:
+		old_shade.visible = false
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([
+		Color(0.02, 0.03, 0.06, 0.68),
+		Color(0.02, 0.03, 0.06, 0.42),
+		Color(0.02, 0.03, 0.06, 0.0),
+	])
+	grad.offsets = PackedFloat32Array([0.0, 0.34, 0.62])
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.width = 256
+	gtex.height = 4
+	gtex.fill_from = Vector2(0.0, 0.5)
+	gtex.fill_to = Vector2(1.0, 0.5)
+	var shade := TextureRect.new()
+	shade.name = "LeftGradientShade"
+	shade.texture = gtex
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	move_child(shade, 1)
+
+
 func _refresh() -> void:
-	for c in _currency_row.get_children():
-		c.queue_free()
-	_currency_row.add_child(FortressStyle.currency_chip("currency_gold", str(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Silah, kule ve araştırma yükseltmelerinde kullanılır."))
-	_currency_row.add_child(FortressStyle.currency_chip("currency_gems", str(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Nadir ekipman, büyü ve sandık açmada kullanılır."))
-	_currency_row.add_child(FortressStyle.currency_chip("evolve_rune", str(GameState.get_material_count("evolve_rune")), Color(1.0, 0.78, 0.36), "Evrim Rünü — Arbaletleri üst kademeye evrimleştirir."))
-	_currency_row.add_child(FortressStyle.currency_chip("chest_key", str(GameState.get_material_count("chest_key")), Color(1.0, 0.68, 0.32), "Sandık Anahtarı — Efsanevi Kraliyet Sandığını ücretsiz açar."))
+	FortressStyle.populate_currency_bar(_currency_row)
 
 
 func _open_hub(tab_idx: int) -> void:

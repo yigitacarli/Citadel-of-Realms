@@ -18,5 +18,6 @@
 - **UI:** Dark oak wood panels, tarnished gold/bronze bevel borders, parchment-cream text with dark outlines (`game/assets/ui_theme.tres`).
 
 ## Animation & Audio Quality Standards
+- **Grunt animation pilot:** Experiment with a left-facing 3/4 side view (approximately 60?); the arena remains top-down. The current generated strips require frame-boundary cleanup before visual acceptance.
 - **Animations:** Replace static bobbing with **articulated multi-part 2D rigs** (separate torso, head, weapon arm, legs/wings animated via `AnimationPlayer`) or **clean multi-frame sprite sheets** for walk, attack wind-up/strike, and death.
 - **Audio:** Replace simple synthetic beeps with high-quality CC0/open-licensed medieval fantasy SFX (bowstring tension, armor/flesh impacts, thunderclaps, fire blasts, stone thuds) + looping dark-fantasy battle music, documented in `game/assets/LICENSES.md`.

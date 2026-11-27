@@ -8,6 +8,13 @@ signal destroyed
 @export var wall_front_x: float = 300.0
 
 var current_hp: int = 200
+var wall_id: String = "stone_wall"
+var wall_armor: float = 0.0
+var wall_reflect: float = 0.0
+var wave_shield_ratio: float = 0.0
+var current_shield: int = 0
+var battle_frozen: bool = false
+
 var _flash_timer: float = 0.0
 
 @onready var _wall_sprite: Sprite2D = $WallSprite
@@ -15,6 +22,57 @@ var _flash_timer: float = 0.0
 
 func _ready() -> void:
 	reset_hp()
+
+
+func configure_from_loadout(wall_cfg: Dictionary) -> void:
+	max_hp = maxi(50, int(wall_cfg.get("max_hp", max_hp)))
+	wall_armor = maxf(0.0, float(wall_cfg.get("armor", 0.0)))
+	wall_reflect = clampf(float(wall_cfg.get("reflect", 0.0)), 0.0, 2.0)
+	wave_shield_ratio = clampf(float(wall_cfg.get("wave_shield_ratio", 0.0)), 0.0, 0.75)
+	wall_id = str(wall_cfg.get("id", "stone_wall"))
+	var wall_path: String = "res://assets/sprites/fortress/%s.png" % wall_id
+	if _wall_sprite != null and ResourceLoader.exists(wall_path):
+		_wall_sprite.texture = load(wall_path) as Texture2D
+	var layout: Dictionary = get_mount_layout()
+	wall_front_x = float(layout["wall_front_x"])
+	reset_hp()
+
+
+func get_mount_layout() -> Dictionary:
+	# Per-wall calibrated mount positions with WallSprite centered at x = 180 ([0..360])
+	match wall_id:
+		"cyber_wall":
+			return {
+				"archer": Vector2(186.0, 540.0),
+				"turret_top": Vector2(146.0, 148.0),
+				"turret_bottom": Vector2(146.0, 926.0),
+				"moat_x": 356.0,
+				"wall_front_x": 300.0,
+			}
+		"thorn_wall":
+			return {
+				"archer": Vector2(190.0, 540.0),
+				"turret_top": Vector2(142.0, 200.0),
+				"turret_bottom": Vector2(142.0, 880.0),
+				"moat_x": 332.0,
+				"wall_front_x": 295.0,
+			}
+		"runic_wall":
+			return {
+				"archer": Vector2(162.0, 474.0),
+				"turret_top": Vector2(122.0, 205.0),
+				"turret_bottom": Vector2(122.0, 875.0),
+				"moat_x": 296.0,
+				"wall_front_x": 265.0,
+			}
+		_:
+			return {
+				"archer": Vector2(174.0, 536.0),
+				"turret_top": Vector2(114.0, 126.0),
+				"turret_bottom": Vector2(104.0, 875.0),
+				"moat_x": 292.0,
+				"wall_front_x": 265.0,
+			}
 
 
 func _process(delta: float) -> void:
@@ -26,15 +84,41 @@ func _process(delta: float) -> void:
 
 func reset_hp() -> void:
 	current_hp = max_hp
+	current_shield = int(round(float(max_hp) * wave_shield_ratio))
 	_flash_timer = 0.0
 	if _wall_sprite != null:
 		_wall_sprite.modulate = Color.WHITE
 
 
-func take_damage(amount: int, is_heavy: bool = false) -> void:
-	if current_hp <= 0 or amount <= 0:
+func refresh_wave_shield() -> void:
+	if wave_shield_ratio > 0.0 and current_hp > 0:
+		current_shield = int(round(float(max_hp) * wave_shield_ratio))
+
+
+func heal(amount: int) -> void:
+	if current_hp <= 0 or amount <= 0 or battle_frozen:
 		return
-	current_hp = maxi(0, current_hp - amount)
+	current_hp = mini(max_hp, current_hp + amount)
+
+
+func take_damage(amount: int, is_heavy: bool = false, attacker: EnemyBase = null) -> void:
+	if battle_frozen or current_hp <= 0 or amount <= 0:
+		return
+
+	if wall_reflect > 0.0 and attacker != null and is_instance_valid(attacker) and attacker.state != EnemyBase.State.DEAD:
+		var ref_dmg: int = maxi(1, int(round(float(amount) * wall_reflect)))
+		attacker.take_hit(ref_dmg, 0.0, "none")
+
+	var mitigated: int = maxi(1, amount - int(round(wall_armor)))
+	if current_shield > 0:
+		var absorbed: int = mini(current_shield, mitigated)
+		current_shield -= absorbed
+		mitigated -= absorbed
+		if mitigated <= 0:
+			_flash_timer = 0.10
+			return
+
+	current_hp = maxi(0, current_hp - mitigated)
 	_flash_timer = 0.18
 	damaged.emit(current_hp, max_hp, is_heavy)
 	if current_hp <= 0:

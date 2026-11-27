@@ -51,6 +51,7 @@ static func build(parent: Control, category: String, selected_id: String, on_cat
 	scroll.add_child(pad)
 
 	var flow := HFlowContainer.new()
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flow.add_theme_constant_override("h_separation", 18)
 	flow.add_theme_constant_override("v_separation", 18)
@@ -63,7 +64,7 @@ static func build(parent: Control, category: String, selected_id: String, on_cat
 	var inspector := PanelContainer.new()
 	inspector.custom_minimum_size = Vector2(540, 0)
 	inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	FortressStyle.sub_panel(inspector, 36.0, 32.0)
+	FortressStyle.sub_panel(inspector, 36.0, 38.0)
 	split.add_child(inspector)
 	if not active_entry.is_empty():
 		_fill_inspector(inspector, active_entry, category, on_action)
@@ -74,27 +75,28 @@ static func _make_tile(e: Dictionary, kind: String, selected: bool, on_select: C
 	var owned: bool = _is_owned(kind, id)
 	var equipped: bool = _is_equipped(kind, id)
 	var rarity: String = str(e.get("rarity", "common"))
-	var card := FortressStyle.card_frame(rarity, selected, Vector2(204, 255))
+	var card := FortressStyle.card_frame(rarity, selected, Vector2(210, 262))
 	if selected:
-		FortressStyle.attach_glow_pulse(card, Color(1.04, 1.02, 0.98), Color(1.22, 1.16, 1.04), 1.3)
+		FortressStyle.attach_glow_pulse(card, Color(1.02, 1.01, 0.98), Color(1.14, 1.10, 1.02), 1.4)
 
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", 5)
 	card.add_child(box)
 
-	var pic := FortressStyle.preview_icon(kind, id, Vector2(118, 118))
+	var pic := FortressStyle.preview_icon(kind, id, Vector2(114, 114))
 	if not owned:
-		pic.modulate = Color(0.50, 0.52, 0.58, 0.82)
+		pic.modulate = Color(0.56, 0.58, 0.64, 0.86)
 	box.add_child(pic)
 
-	var nm := FortressStyle.label(str(e.get("name", id)), 16, Color(1.0, 0.96, 0.86), true, true)
+	var nm := FortressStyle.label(str(e.get("name", id)), 15, Color(1.0, 0.96, 0.86), true, true)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.custom_minimum_size = Vector2(156, 38)
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	nm.custom_minimum_size = Vector2(154, 42)
 	box.add_child(nm)
 
 	var status_txt: String = _tile_status(e, kind, owned, equipped)
-	var status_col: Color = Color(0.48, 0.94, 0.62) if equipped else (Color(0.76, 0.86, 1.0) if owned else Color(0.74, 0.70, 0.62))
+	var status_col: Color = Color(0.48, 0.94, 0.62) if equipped else (Color(0.76, 0.86, 1.0) if owned else Color(0.84, 0.80, 0.72))
 	var st := FortressStyle.label(status_txt, 14, status_col)
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(st)
@@ -121,11 +123,12 @@ static func _fill_inspector(host: PanelContainer, e: Dictionary, kind: String, o
 	host.add_child(v)
 
 	var pedestal := PanelContainer.new()
-	pedestal.custom_minimum_size = Vector2(210, 186)
+	pedestal.custom_minimum_size = Vector2(206, 182)
 	pedestal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	FortressStyle.iron_strip(pedestal, 14.0, 14.0, FortressStyle.rarity_color(rarity))
-	var hero := FortressStyle.preview_icon(kind, id, Vector2(156, 156))
-	FortressStyle.attach_glow_pulse(hero, Color(0.96, 0.96, 0.96), Color(1.18, 1.14, 1.04), 1.6)
+	var ped_col: Color = FortressStyle.rarity_color(rarity).darkened(0.18)
+	FortressStyle.iron_strip(pedestal, 14.0, 14.0, ped_col)
+	var hero := FortressStyle.preview_icon(kind, id, Vector2(152, 152))
+	FortressStyle.attach_glow_pulse(hero, Color(0.96, 0.96, 0.96), Color(1.16, 1.12, 1.04), 1.6)
 	pedestal.add_child(hero)
 	v.add_child(pedestal)
 
@@ -165,8 +168,8 @@ static func _fill_inspector(host: PanelContainer, e: Dictionary, kind: String, o
 	var spec_txt: String = str(e.get("special_desc", ""))
 	if not spec_txt.is_empty():
 		var spec_box := PanelContainer.new()
-		FortressStyle.iron_strip(spec_box, 14.0, 10.0, Color(0.38, 0.68, 0.92, 0.85))
-		spec_box.add_child(FortressStyle.label("Özel Güç: " + spec_txt, 15, Color(0.74, 0.92, 1.0), true))
+		FortressStyle.iron_strip(spec_box, 14.0, 10.0, Color(0.64, 0.50, 0.28, 0.85))
+		spec_box.add_child(FortressStyle.label("Özel Güç: " + spec_txt, 15, Color(0.92, 0.88, 0.74), true))
 		v.add_child(spec_box)
 
 	if kind == "weapon" and owned:

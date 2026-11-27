@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pincer_wolves",
+    "name": "Çift Kanat Kurt Baskını",
+    "units": [
+      { "enemy": "runner", "y": 230, "delay": 0.0 },
+      { "enemy": "runner", "y": 850, "delay": 0.0 },
+      { "enemy": "runner", "y": 280, "delay": 0.55 },
+      { "enemy": "runner", "y": 800, "delay": 0.55 }
+    ]
+  },
+  {
+    "id": "shield_line",
+    "name": "Kalkan Duvarı & Destek",
+    "units": [
+      { "enemy": "tank", "y": 420, "delay": 0.0 },
+      { "enemy": "tank", "y": 660, "delay": 0.0 },
+      { "enemy": "ranged", "y": 480, "delay": 1.1 },
+      { "enemy": "ranged", "y": 600, "delay": 1.1 }
+    ]
+  },
+  {
+    "id": "sky_and_ground",
+    "name": "Hava & Yer Kıskacı",
+    "units": [
+      { "enemy": "flyer", "y": 220, "delay": 0.0 },
+      { "enemy": "flyer", "y": 310, "delay": 0.35 },
+      { "enemy": "flyer", "y": 400, "delay": 0.7 },
+      { "enemy": "grunt", "y": 720, "delay": 0.0 },
+      { "enemy": "grunt", "y": 800, "delay": 0.35 },
+      { "enemy": "grunt", "y": 880, "delay": 0.7 }
+    ]
+  },
+  {
+    "id": "v_wedge",
+    "name": "V Kaması Hücumu",
+    "units": [
+      { "enemy": "tank", "y": 540, "delay": 0.0 },
+      { "enemy": "grunt", "y": 430, "delay": 0.45 },
+      { "enemy": "grunt", "y": 650, "delay": 0.45 },
+      { "enemy": "runner", "y": 300, "delay": 0.85 },
+      { "enemy": "runner", "y": 780, "delay": 0.85 }
+    ]
+  },
+  {
+    "id": "siege_escort",
+    "name": "Ağır Kuşatma Düzeni",
+    "units": [
+      { "enemy": "tank", "y": 380, "delay": 0.0 },
+      { "enemy": "tank", "y": 700, "delay": 0.0 },
+      { "enemy": "grunt", "y": 540, "delay": 0.3 },
+      { "enemy": "ranged", "y": 440, "delay": 1.0 },
+      { "enemy": "ranged", "y": 640, "delay": 1.0 },
+      { "enemy": "flyer", "y": 240, "delay": 0.8 },
+      { "enemy": "flyer", "y": 840, "delay": 0.8 }
+    ]
+  }
+]

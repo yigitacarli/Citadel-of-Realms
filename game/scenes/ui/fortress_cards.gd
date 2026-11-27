@@ -49,12 +49,18 @@ static func build_research(parent: Control, research_cat: String, on_cat: Callab
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	frame.add_child(scroll)
 
+	var vcenter := VBoxContainer.new()
+	vcenter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vcenter.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vcenter.alignment = BoxContainer.ALIGNMENT_CENTER
+	scroll.add_child(vcenter)
+
 	var flow := HFlowContainer.new()
 	flow.alignment = FlowContainer.ALIGNMENT_CENTER
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flow.add_theme_constant_override("h_separation", 22)
-	flow.add_theme_constant_override("v_separation", 20)
-	scroll.add_child(flow)
+	flow.add_theme_constant_override("v_separation", 22)
+	vcenter.add_child(flow)
 
 	for entry in DataDB.get_all_upgrades(research_cat):
 		flow.add_child(_make_research_card(entry, on_action))
@@ -73,19 +79,20 @@ static func _make_research_card(e: Dictionary, on_action: Callable) -> PanelCont
 	var unit: String = str(e.get("unit", ""))
 
 	var rarity: String = "epic" if cur == "gems" else ("rare" if level >= max_level else "common")
-	var card := FortressStyle.card_frame(rarity, false, Vector2(268, 335))
+	var card := FortressStyle.card_frame(rarity, false, Vector2(272, 342))
 
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 6)
+	v.add_theme_constant_override("separation", 7)
 	card.add_child(v)
 
 	var icon_path: String = str(RESEARCH_ICONS.get(id, "res://assets/sprites/weapons/hunter_bow.png"))
-	v.add_child(FortressStyle.icon(icon_path, Vector2(106, 106)))
+	v.add_child(FortressStyle.icon(icon_path, Vector2(102, 102)))
 
-	var nm := FortressStyle.label(str(e.get("name", id)), 17, Color(1.0, 0.91, 0.56), true, true)
+	var nm := FortressStyle.label(str(e.get("name", id)), 16, Color(1.0, 0.91, 0.56), true, true)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.custom_minimum_size = Vector2(210, 26)
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	nm.custom_minimum_size = Vector2(196, 36)
 	v.add_child(nm)
 
 	var lv_lbl := FortressStyle.label("Sv. %d / %d" % [level, max_level], 14, Color(0.76, 0.84, 0.96), false, true)
@@ -98,9 +105,9 @@ static func _make_research_card(e: Dictionary, on_action: Callable) -> PanelCont
 	v.add_child(stat_lbl)
 
 	var btn := Button.new()
-	btn.text = "MAKS" if level >= max_level else "%d %s" % [cost, "Elmas" if cur == "gems" else "Altın"]
+	btn.text = "MAKS" if level >= max_level else "%s %s" % [FortressStyle.format_int(cost), "Elmas" if cur == "gems" else "Altın"]
 	btn.disabled = level >= max_level or not GameState.can_afford(cur, cost)
-	FortressStyle.button(btn, cur == "gold" and not btn.disabled, Vector2(186, 48), 15)
+	FortressStyle.button(btn, cur == "gold" and not btn.disabled, Vector2(174, 46), 14)
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.pressed.connect(on_action.bind("research", id, -1))
 	v.add_child(btn)
@@ -112,38 +119,39 @@ static func build_merchant(parent: Control, on_open_chest: Callable, on_action: 
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	parent.add_child(scroll)
 
 	var root := VBoxContainer.new()
 	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	root.add_theme_constant_override("separation", 20)
+	root.add_theme_constant_override("separation", 12)
 	scroll.add_child(root)
 
-	var chest_hdr := FortressStyle.label("GANİMET SANDIKLARI", 22, Color(1.0, 0.88, 0.46), false, true)
+	var chest_hdr := FortressStyle.label("GANİMET SANDIKLARI", 21, Color(1.0, 0.88, 0.46), false, true)
 	chest_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(chest_hdr)
 
 	var chests_row := HBoxContainer.new()
 	chests_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	chests_row.add_theme_constant_override("separation", 30)
+	chests_row.add_theme_constant_override("separation", 28)
 	root.add_child(chests_row)
 	for c in DataDB.get_all_chests():
 		chests_row.add_child(_make_chest_card(c, on_open_chest))
 
-	var market_hdr := FortressStyle.label("MALZEME TEZGÂHI", 20, Color(0.72, 0.88, 1.0), false, true)
+	var market_hdr := FortressStyle.label("MALZEME TEZGÂHI", 19, Color(0.72, 0.88, 1.0), false, true)
 	market_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(market_hdr)
 
 	var market_panel := PanelContainer.new()
 	market_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	FortressStyle.sub_panel(market_panel, 38.0, 34.0)
+	FortressStyle.sub_panel(market_panel, 36.0, 28.0)
 	root.add_child(market_panel)
 
 	var flow := HFlowContainer.new()
 	flow.alignment = FlowContainer.ALIGNMENT_CENTER
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	flow.add_theme_constant_override("h_separation", 16)
-	flow.add_theme_constant_override("v_separation", 16)
+	flow.add_theme_constant_override("h_separation", 14)
+	flow.add_theme_constant_override("v_separation", 14)
 	market_panel.add_child(flow)
 	for entry in DataDB.get_all_market_items():
 		flow.add_child(_make_market_card(entry, on_action))
@@ -152,22 +160,23 @@ static func build_merchant(parent: Control, on_open_chest: Callable, on_action: 
 static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelContainer:
 	var id: String = str(c["id"])
 	var rarity: String = str(c.get("rarity", "rare"))
-	var card := FortressStyle.card_frame(rarity, false, Vector2(320, 400))
+	var card := FortressStyle.card_frame(rarity, false, Vector2(316, 368))
 	if rarity == "legendary":
-		FortressStyle.attach_glow_pulse(card, Color(0.98, 0.98, 0.98), Color(1.14, 1.10, 1.02), 1.6)
+		FortressStyle.attach_glow_pulse(card, Color(0.98, 0.98, 0.98), Color(1.12, 1.08, 1.02), 1.6)
 
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 7)
 	card.add_child(v)
 
-	var chest_ic := FortressStyle.icon("res://assets/icons/chests/%s.png" % id, Vector2(142, 142), id == "legendary_chest")
+	var chest_ic := FortressStyle.icon("res://assets/icons/chests/%s.png" % id, Vector2(132, 132), id == "legendary_chest")
 	FortressStyle.attach_glow_pulse(chest_ic, Color(0.96, 0.96, 0.96), Color(1.12, 1.10, 1.04), 1.8)
 	v.add_child(chest_ic)
 
-	var nm := FortressStyle.label(str(c["name"]), 17, FortressStyle.rarity_color(rarity), true, true)
+	var nm := FortressStyle.label(str(c["name"]), 16, FortressStyle.rarity_color(rarity), true, true)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.custom_minimum_size = Vector2(250, 28)
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	nm.custom_minimum_size = Vector2(246, 26)
 	v.add_child(nm)
 
 	var short_desc: String = "Diyar Özü, Evrim Rünü ve Tılsım"
@@ -177,7 +186,7 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 		short_desc = "Garantili Epik/Efsanevi Tılsım + Rün"
 	var desc := FortressStyle.label(short_desc, 14, Color(0.86, 0.88, 0.92), true)
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc.custom_minimum_size = Vector2(250, 38)
+	desc.custom_minimum_size = Vector2(246, 34)
 	v.add_child(desc)
 
 	var cur: String = str(c.get("cost_currency", "gold"))
@@ -186,13 +195,13 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 	if not alt_mat.is_empty():
 		var pair_row := HBoxContainer.new()
 		pair_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		pair_row.add_theme_constant_override("separation", 6)
+		pair_row.add_theme_constant_override("separation", 10)
 		v.add_child(pair_row)
 
 		var open_btn := Button.new()
 		open_btn.text = "%d %s" % [amt, "Elmas" if cur == "gems" else "Altın"]
 		open_btn.disabled = not GameState.can_afford(cur, amt)
-		FortressStyle.button(open_btn, true, Vector2(110, 46), 13)
+		FortressStyle.button(open_btn, true, Vector2(114, 44), 13)
 		open_btn.pressed.connect(on_open_chest.bind(id, false))
 		pair_row.add_child(open_btn)
 
@@ -200,14 +209,14 @@ static func _make_chest_card(c: Dictionary, on_open_chest: Callable) -> PanelCon
 		var key_btn := Button.new()
 		key_btn.text = "Anahtar (%d)" % keys
 		key_btn.disabled = keys < int(c.get("alt_material_amount", 1))
-		FortressStyle.button(key_btn, false, Vector2(114, 46), 12)
+		FortressStyle.button(key_btn, false, Vector2(118, 44), 12)
 		key_btn.pressed.connect(on_open_chest.bind(id, true))
 		pair_row.add_child(key_btn)
 	else:
 		var open_btn := Button.new()
-		open_btn.text = "%d %s ile Aç" % [amt, "Elmas" if cur == "gems" else "Altın"]
+		open_btn.text = "%s %s ile Aç" % [FortressStyle.format_int(amt), "Elmas" if cur == "gems" else "Altın"]
 		open_btn.disabled = not GameState.can_afford(cur, amt)
-		FortressStyle.button(open_btn, true, Vector2(220, 50), 15)
+		FortressStyle.button(open_btn, true, Vector2(214, 46), 14)
 		open_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		open_btn.pressed.connect(on_open_chest.bind(id, false))
 		v.add_child(open_btn)
@@ -219,28 +228,29 @@ static func _make_market_card(entry: Dictionary, on_action: Callable) -> PanelCo
 	var mid: String = str(entry["material_id"])
 	var cur: String = str(entry.get("cost_currency", "gold"))
 	var amt: int = int(entry.get("cost_amount", 0))
-	var card := FortressStyle.card_frame("rare" if cur == "gems" else "common", false, Vector2(192, 240))
+	var card := FortressStyle.card_frame("rare" if cur == "gems" else "common", false, Vector2(196, 242))
 
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 6)
+	v.add_theme_constant_override("separation", 5)
 	card.add_child(v)
 
-	v.add_child(FortressStyle.icon("res://assets/icons/materials/%s.png" % mid, Vector2(74, 74)))
+	v.add_child(FortressStyle.icon("res://assets/icons/materials/%s.png" % mid, Vector2(68, 68)))
 
-	var nm := FortressStyle.label(str(entry["name"]), 14, Color(1.0, 0.95, 0.86), true, true)
+	var nm := FortressStyle.label(str(entry["name"]), 13, Color(1.0, 0.95, 0.86), true, true)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.custom_minimum_size = Vector2(148, 34)
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	nm.custom_minimum_size = Vector2(142, 42)
 	v.add_child(nm)
 
-	var bag := FortressStyle.label("Çanta: %d" % GameState.get_material_count(mid), 13, Color(0.72, 0.82, 0.94))
+	var bag := FortressStyle.label("Çanta: %d" % GameState.get_material_count(mid), 13, Color(0.76, 0.84, 0.94))
 	bag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(bag)
 
 	var btn := Button.new()
-	btn.text = "%d %s" % [amt, "Elmas" if cur == "gems" else "Altın"]
+	btn.text = "%s %s" % [FortressStyle.format_int(amt), "Elmas" if cur == "gems" else "Altın"]
 	btn.disabled = not GameState.can_afford(cur, amt)
-	FortressStyle.button(btn, cur == "gold", Vector2(142, 44), 14)
+	FortressStyle.button(btn, cur == "gold", Vector2(132, 42), 13)
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.pressed.connect(on_action.bind("market", eid, -1))
 	v.add_child(btn)

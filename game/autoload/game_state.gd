@@ -6,9 +6,11 @@ signal progress_changed
 signal inventory_changed
 signal loadout_changed
 
+const DEV_UNLOCK_ALL_STAGES: bool = false
+
 var gold: int = 0
 var gems: int = 0
-var highest_unlocked_stage: int = 500 # DEV: all stages unlocked for playtesting
+var highest_unlocked_stage: int = 500 if DEV_UNLOCK_ALL_STAGES else 1
 var current_stage: int = 1
 var stage_stars: Dictionary = {}
 var upgrade_levels: Dictionary = {}
@@ -107,6 +109,10 @@ func get_battle_bonuses() -> Dictionary:
 	return InventoryService.compute_battle_bonuses(self, DataDB)
 
 
+func get_battle_loadout() -> Dictionary:
+	return BattleLoadout.build(self, DataDB)
+
+
 func get_upgrade_level(upgrade_id: String) -> int:
 	return int(upgrade_levels.get(upgrade_id, 0))
 
@@ -135,9 +141,9 @@ func get_bow_damage() -> int:
 
 func get_fire_interval() -> float:
 	var b: Dictionary = get_battle_bonuses()
-	var rate: float = maxf(1.0, get_upgrade_value("fire_rate", 3.8, 0.35))
+	var rate: float = maxf(0.8, get_upgrade_value("fire_rate", 1.75, 0.22))
 	rate *= float(b["weapon_fire_rate_mult"]) * (1.0 + float(b["fire_rate_pct"]))
-	return clampf(1.0 / rate, 0.055, 0.6)
+	return clampf(1.0 / rate, 0.055, 0.85)
 
 
 func get_arrow_count() -> int:
@@ -152,7 +158,7 @@ func get_crit_chance() -> float:
 
 func get_arrow_knockback() -> float:
 	var b: Dictionary = get_battle_bonuses()
-	return maxf(0.0, get_upgrade_value("knockback", 18.0, 3.5) * (1.0 + float(b["knockback_pct"])))
+	return maxf(0.0, get_upgrade_value("knockback", 8.0, 3.0) * (1.0 + float(b["knockback_pct"])))
 
 
 func get_bonus_gold_mult() -> float:
@@ -242,7 +248,7 @@ func to_save_dict() -> Dictionary:
 func load_from_dict(data: Dictionary) -> void:
 	gold = maxi(0, int(data.get("gold", 0)))
 	gems = maxi(0, int(data.get("gems", 0)))
-	highest_unlocked_stage = maxi(500, int(data.get("highest_unlocked_stage", 500))) # DEV: keep all 500 unlocked
+	highest_unlocked_stage = maxi(500 if DEV_UNLOCK_ALL_STAGES else 1, int(data.get("highest_unlocked_stage", 1)))
 	current_stage = maxi(1, int(data.get("current_stage", 1)))
 	stage_stars = _dict_or_default(data.get("stage_stars"), {})
 	upgrade_levels = _dict_or_default(data.get("upgrade_levels"), {})

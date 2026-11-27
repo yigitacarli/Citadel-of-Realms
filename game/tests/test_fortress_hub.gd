@@ -9,12 +9,12 @@ func _ready() -> void:
 	for tab in range(4):
 		hub._select_tab(tab)
 		await get_tree().process_frame
-		assert(hub.body.get_child_count() > 0, "Empty hub tab %d" % tab)
+		assert(hub._body_host.get_child_count() > 0, "Empty hub tab %d" % tab)
 	for cat in ["weapon", "turret", "wall", "moat", "skill"]:
 		hub._select_tab(0)
-		hub._set_category(cat)
+		hub._on_armory_cat(cat)
 		await get_tree().process_frame
-		assert(hub.body.get_child_count() > 1, "Empty armory category " + cat)
+		assert(hub._body_host.get_child_count() > 0 and hub._body_host.get_child(0).get_child_count() > 0, "Empty armory category " + cat)
 	GameState.gold = 10000
 	GameState.highest_unlocked_stage = 500
 	assert(FortressActions.run("unlock_weapon", "storm_bow", -1))

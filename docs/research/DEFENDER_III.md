@@ -8,6 +8,14 @@ Analiz edilen paket `com.droidhen.defender3`. REA paket bildirimini ve ARM64 `li
 - Yay, kule ve yetenekler için savaş nitelikleri ayrı hazırlanıyor. Araştırma, takılı ekipman, başarı ve hazine nitelikleri savaş modeline bağlanıyor. Sur canı, mana ve süreli saldırı artışı aynı savunucu güncellemesinin ayrı parçaları. (`BattleModel::initBowAttr/initTurretAttr/initSkillAttr`, `attachResearchAttr/attachTreasureAttr/attachAchvAttr`, `Defender::update`.)
 - Can çubukları, gölgeler, kritik ve isabet işaretleri, sur efektleri, normal oklar, düşman mermileri, kule mermileri, düşmanlar ve düşman durum etkileri için ayrı geri alma ve yeniden kullanma yolları var. Normal yay okunun ve element kulesi mermisinin atış yolları havuzu çağırıyor. Ok kulesinin ayrı atış yolunda doğrudan ok oluşturma çağrısı da görüldü. (`RecycleManager`, `Bow::shootArrow`, `ArrowTurret::shootArrow`, `ElementTurret::shoot`.)
 
+## Başlangıç atışı ölçümü
+
+27 Kasım 2026 ölçümü. APK ayrı, hesapsız ve çevrimdışı bir emülatöre temiz kuruldu. İlk bölümde kullanılan yükseltilmemiş Rüzgâr yayı, hazırlık ekranında Sv. 1 ve 20 hasar gösterdi. Paket tablosundaki atış hızı niteliği, `EquipController::getAttribute` ve `BattleModel::initBowObj` üzerinden `Bow::initVariables` işlevine aktarıldı. Savaş bonusu olmadan atış aralığı 625 ms. `Bow::shootTask` son atış zamanını bu aralığa göre karşılaştırıyor. Normal ok `Arrow::moveTo` üzerinden ekran ölçeği uygulanarak düz uçuyor.
+
+Yaklaşık 60 kare/sn ve 1280×720 çözünürlükteki ilk bölüm kaydında, sabit nişanda 12 okun aynı yatay konuma varış zamanları ölçüldü. 11 aralık 629–637 ms, medyan 633 ms. İzlenen hızın medyanı yaklaşık 1.719 px/sn, ekran genişliği başına 1,34/sn. Ayrı tekrar denemesinde aynı 50 can ve sıfır fiziksel zırhlı ilk tür, üç yükseltilmemiş yay isabetinde öldü. Can çubuğu ilk iki isabetten sonra ayrı ayrı azaldı, üçüncüde ölüm animasyonu ve 522 → 527 altın değişimi görüldü. O denemede büyü kullanılmadı.
+
+Ham kayıtlar, yay ekranı, ölçüm betiği ve zaman damgaları `reverse-engineering/rea-output/codex/defender3/benchmark-2026-11-27/` altında. `d3-cadence.mp4` atış aralığını, `d3-hits-final.mp4` üç isabeti gösteriyor. `cadence-results.json` her okun izlenen konumundan çıkarılan zaman ve hız değerlerini içeriyor.
+
 ## Hasar, element ve durum etkisi
 
 - Fiziksel yol savunma oranını kullanıyor. Temel büyü yolu saldırının element kimliğine göre hedefteki ilgili direnci seçiyor. Hasar, tam dirence yakın bir eşikte sıfıra düşebiliyor. Genişletilmiş fiziksel yol, hedef elementinden türetilen iki ayrı saldırgan niteliğini okuyor ve birini savunma terimine, diğerini saldırı çarpanına bağlıyor. (`BattleLogicMng::calcMonDamWithPhysics` `0x8c4c68`, `calcDamWithMagic` `0x8c4fa8`.)

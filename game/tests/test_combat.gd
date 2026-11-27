@@ -7,6 +7,7 @@ var _failed: int = 0
 func _init() -> void:
 	_test_element_cycle()
 	_test_damage_formula()
+	_test_multishot_scale()
 	print("Combat tests finished: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -39,7 +40,14 @@ func _test_damage_formula() -> void:
 	_assert_eq(Combat.calculate_damage(20.0, "wind", "earth", 0.0, 0.0, false), 30, "strong element")
 	_assert_eq(Combat.calculate_damage(20.0, "earth", "wind", 0.0, 0.0, false), 15, "weak element")
 	_assert_eq(Combat.calculate_damage(20.0, "fire", "none", 0.5, 0.0, false), 10, "50% resist")
-	_assert_eq(Combat.calculate_damage(20.0, "none", "none", 0.0, 6.0, false), 14, "defense reduction")
-	_assert_eq(Combat.calculate_damage(20.0, "none", "none", 0.0, 6.0, true), 28, "crit doubles post-def base")
+	_assert_eq(Combat.calculate_damage(20.0, "none", "none", 0.0, 20.0, false), 10, "ratio armor 20 -> 50% reduction")
+	_assert_eq(Combat.calculate_damage(20.0, "none", "none", 0.0, 20.0, true), 20, "crit doubles post-armor base")
+	_assert_eq(Combat.calculate_damage(20.0, "none", "none", 0.0, 20.0, false, 0.5), 13, "50% armor pierce")
 	_assert_eq(Combat.calculate_damage(5.0, "none", "none", 0.0, 999.0, false), 1, "minimum 1 damage")
 	_assert_eq(Combat.calculate_damage(100.0, "fire", "none", 2.0, 0.0, false), 5, "resist clamped to 0.95")
+
+
+func _test_multishot_scale() -> void:
+	_assert_eq(BattleLoadout.get_multishot_scale(1), 1.0, "1 arrow full power")
+	_assert_eq(BattleLoadout.get_multishot_scale(2), 0.78, "2 arrows scaled")
+	_assert_eq(BattleLoadout.get_multishot_scale(5), 0.55, "5 arrows scaled")

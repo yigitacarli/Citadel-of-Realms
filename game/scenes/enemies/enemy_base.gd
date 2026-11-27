@@ -4,7 +4,7 @@ extends Area2D
 enum State { WALK, ATTACK, DEAD }
 
 signal died(enemy: EnemyBase, gold_reward: int)
-signal attacked_wall(damage: int, is_heavy: bool)
+signal attacked_wall(damage: int, is_heavy: bool, attacker: EnemyBase)
 signal fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool)
 signal damaged(world_pos: Vector2, amount: int, is_crit: bool)
 
@@ -29,9 +29,15 @@ var current_hp: int = 30
 var element_resist: Dictionary = {}
 var state: State = State.WALK
 var wall_stop_x: float = 340.0
+var battle_frozen: bool = false
 
 var _attack_timer: float = 0.0
 var _hit_slow_timer: float = 0.0
+var _chill_timer: float = 0.0
+var _chill_ratio: float = 0.0
+var _moat_slow_ratio: float = 0.0
+var _armor_shred_timer: float = 0.0
+var _armor_shred_ratio: float = 0.0
 var _stun_timer: float = 0.0
 var _freeze_timer: float = 0.0
 var _burn_timer: float = 0.0
@@ -43,6 +49,12 @@ var _hp_bar_timer: float = 0.0
 var _walk_time: float = 0.0
 var _lunge_x: float = 0.0
 var _death_timer: float = 0.0
+var _grunt_animation: AnimatedSprite2D = null
+var _runner_animation: AnimatedSprite2D = null
+var _flyer_animation: AnimatedSprite2D = null
+var _ranged_animation: AnimatedSprite2D = null
+var _tank_animation: AnimatedSprite2D = null
+var _boss_forest_animation: AnimatedSprite2D = null
 
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: Sprite2D = $Visual/Sprite
@@ -80,6 +92,12 @@ func setup_from_dict(data: Dictionary, wall_x: float) -> void:
 	gold_reward = int(data.get("gold", gold_reward))
 	is_heavy = bool(data.get("is_heavy", is_heavy))
 	wall_stop_x = wall_x + attack_range
+	_configure_grunt_animation()
+	_configure_runner_animation()
+	_configure_flyer_animation()
+	_configure_ranged_animation()
+	_configure_tank_animation()
+	_configure_boss_forest_animation()
 	if _hp_bar != null:
 		_hp_bar.max_value = float(max_hp)
 		_hp_bar.value = float(current_hp)
@@ -87,8 +105,17 @@ func setup_from_dict(data: Dictionary, wall_x: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if battle_frozen:
+		return
+	if _active_animation() != null:
+		_sync_grunt_animation()
 	if state == State.DEAD:
 		_death_timer += delta
+		if _active_animation() != null:
+			_sync_grunt_animation()
+			if _death_timer >= 0.8:
+				queue_free()
+			return
 		var progress: float = minf(1.0, _death_timer / 0.3)
 		_visual.rotation = progress * 0.9
 		_visual.position = Vector2(progress * 26.0, progress * 14.0)
@@ -99,6 +126,14 @@ func _physics_process(delta: float) -> void:
 
 	if _hit_slow_timer > 0.0:
 		_hit_slow_timer = maxf(0.0, _hit_slow_timer - delta)
+	if _chill_timer > 0.0:
+		_chill_timer = maxf(0.0, _chill_timer - delta)
+		if _chill_timer <= 0.0:
+			_chill_ratio = 0.0
+	if _armor_shred_timer > 0.0:
+		_armor_shred_timer = maxf(0.0, _armor_shred_timer - delta)
+		if _armor_shred_timer <= 0.0:
+			_armor_shred_ratio = 0.0
 
 	if _burn_timer > 0.0:
 		_burn_timer = maxf(0.0, _burn_timer - delta)
@@ -108,6 +143,8 @@ func _physics_process(delta: float) -> void:
 			take_hit(maxi(1, int(round(float(_burn_dps) * 0.5))), 0.0, "fire")
 			if state == State.DEAD:
 				return
+		if _burn_timer <= 0.0:
+			_burn_dps = 0
 
 	if _freeze_timer > 0.0:
 		_freeze_timer = maxf(0.0, _freeze_timer - delta)
@@ -127,8 +164,10 @@ func _physics_process(delta: float) -> void:
 		_sprite.modulate = Color(1.4, 1.25, 0.75, 1.0)
 	elif _burn_timer > 0.0:
 		_sprite.modulate = Color(1.35, 0.72, 0.52, 1.0)
+	elif _chill_timer > 0.0 or _moat_slow_ratio > 0.0:
+		_sprite.modulate = Color(0.72, 0.90, 1.25, 1.0)
 	else:
-		_sprite.modulate = Color.WHITE
+		_sprite.modulate = Color(0.84, 0.86, 0.82, 1.0) if _active_animation() != null else Color.WHITE
 
 	if _hp_bar_timer > 0.0:
 		_hp_bar_timer = maxf(0.0, _hp_bar_timer - delta)
@@ -140,21 +179,29 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		State.WALK:
-			var speed_mult: float = 0.5 if _hit_slow_timer > 0.0 else 1.0
+			var slow_pct: float = maxf(_moat_slow_ratio, _chill_ratio)
+			var speed_mult: float = clampf(1.0 - slow_pct, 0.25, 1.0)
+			if _hit_slow_timer > 0.0:
+				speed_mult *= 0.75
 			position.x -= move_speed * speed_mult * delta
 			_walk_time += delta * speed_mult * (1.2 if move_speed > 140.0 else 1.0)
 			var bounce: float = absf(sin(_walk_time * 7.5)) * (10.0 if flying else 6.0)
-			_visual.position = Vector2(_lunge_x, -bounce)
-			_visual.rotation = sin(_walk_time * 7.5) * (0.09 if flying else 0.06)
-			var squash: float = sin(_walk_time * 15.0) * 0.035
-			_visual.scale = Vector2(1.0 - squash, 1.0 + squash)
+			if _active_animation() == null:
+				_visual.position = Vector2(_lunge_x, -bounce)
+				_visual.rotation = sin(_walk_time * 7.5) * (0.09 if flying else 0.06)
+				var squash: float = sin(_walk_time * 15.0) * 0.035
+				_visual.scale = Vector2(1.0 - squash, 1.0 + squash)
+			else:
+				_visual.position = Vector2.ZERO
+				_visual.rotation = 0.0
+				_visual.scale = Vector2.ONE
 			if position.x <= wall_stop_x:
 				position.x = wall_stop_x
 				state = State.ATTACK
 				_attack_timer = attack_interval * 0.35
 		State.ATTACK:
-			_visual.position = Vector2(_lunge_x, 0.0)
-			_visual.rotation = _lunge_x * 0.008
+			_visual.position = Vector2(_lunge_x, 0.0) if _active_animation() == null else Vector2.ZERO
+			_visual.rotation = _lunge_x * 0.008 if _active_animation() == null else 0.0
 			_visual.scale = Vector2.ONE
 			if position.x > wall_stop_x + 8.0:
 				state = State.WALK
@@ -163,20 +210,30 @@ func _physics_process(delta: float) -> void:
 			if _attack_timer <= 0.0:
 				_attack_timer = attack_interval
 				_lunge_x = -18.0
+				if _active_animation() != null:
+					_sync_grunt_animation()
 				if ranged:
 					fired_projectile.emit(global_position + Vector2(-36.0, -68.0), atk, is_heavy)
 				else:
-					attacked_wall.emit(atk, is_heavy)
+					attacked_wall.emit(atk, is_heavy, self)
 
 
-func take_hit(raw_damage: int, knockback: float = 0.0, atk_element: String = "none", is_crit: bool = false) -> bool:
-	if state == State.DEAD:
+func take_hit(
+	raw_damage: int,
+	knockback: float = 0.0,
+	atk_element: String = "none",
+	is_crit: bool = false,
+	armor_pierce: float = 0.0,
+	crit_mult: float = Combat.CRIT_MULT
+) -> bool:
+	if state == State.DEAD or battle_frozen:
 		return false
 
 	var res_val: float = float(element_resist.get(atk_element.to_lower(), 0.0))
-	var final_damage: int = Combat.calculate_damage(float(raw_damage), atk_element, element, res_val, float(def_val), is_crit)
+	var eff_pierce: float = clampf(maxf(armor_pierce, _armor_shred_ratio), 0.0, 1.0)
+	var final_damage: int = Combat.calculate_damage(float(raw_damage), atk_element, element, res_val, float(def_val), is_crit, eff_pierce, crit_mult)
 	current_hp = maxi(0, current_hp - final_damage)
-	_hit_slow_timer = 0.22
+	_hit_slow_timer = 0.12
 	_flash_timer = 0.09
 	_hp_bar_timer = 1.2
 	_hp_bar.value = float(current_hp)
@@ -192,6 +249,26 @@ func take_hit(raw_damage: int, knockback: float = 0.0, atk_element: String = "no
 	if current_hp <= 0:
 		_die()
 	return true
+
+
+func set_moat_slow(ratio: float) -> void:
+	_moat_slow_ratio = clampf(ratio * (1.0 - freeze_resist * 0.5), 0.0, 0.75)
+
+
+func apply_chill(ratio: float, duration: float) -> void:
+	if state == State.DEAD:
+		return
+	var eff_dur: float = duration * (1.0 - freeze_resist * 0.6)
+	if eff_dur > 0.1:
+		_chill_ratio = maxf(_chill_ratio, clampf(ratio, 0.0, 0.75))
+		_chill_timer = maxf(_chill_timer, eff_dur)
+
+
+func apply_armor_shred(ratio: float, duration: float) -> void:
+	if state == State.DEAD:
+		return
+	_armor_shred_ratio = maxf(_armor_shred_ratio, clampf(ratio, 0.0, 0.75))
+	_armor_shred_timer = maxf(_armor_shred_timer, duration)
 
 
 func apply_stun(duration: float) -> void:
@@ -223,12 +300,121 @@ func apply_burn(dps: int, duration: float) -> void:
 		return
 	var effective: float = duration * (1.0 - burn_resist)
 	if effective > 0.1:
-		_burn_dps = maxi(_burn_dps, dps)
+		_burn_dps = maxi(_burn_dps, dps) if _burn_timer > 0.0 else dps
 		_burn_timer = maxf(_burn_timer, effective)
 
 
 func _die() -> void:
 	state = State.DEAD
+	if _active_animation() != null:
+		_visual.position = Vector2.ZERO
+		_visual.rotation = 0.0
+		_visual.scale = Vector2.ONE
 	_hp_bar.visible = false
 	_collision.set_deferred("disabled", true)
 	died.emit(self, gold_reward)
+
+
+func _configure_grunt_animation() -> void:
+	if enemy_id != "grunt" or _grunt_animation != null or not is_node_ready():
+		return
+	_add_ground_shadow(38.0, 12.0)
+	_grunt_animation = preload("res://scenes/enemies/grunt_animation.gd").new()
+	_visual.add_child(_grunt_animation)
+	_sprite.visible = false
+
+
+func _sync_grunt_animation() -> void:
+	var active: AnimatedSprite2D = _active_animation()
+	if active == null:
+		return
+	active.modulate = _sprite.modulate
+	if state == State.DEAD:
+		active.set_pose("death", mini(3, int(_death_timer / 0.2)))
+	elif state == State.WALK:
+		active.set_pose("walk", int(_walk_time * 8.5) % 8)
+	else:
+		var pose: int = 0
+		if _lunge_x < 0.0:
+			var impact_frame: int = 3 if _flyer_animation != null else (4 if _runner_animation != null or _ranged_animation != null or _tank_animation != null or _boss_forest_animation != null else 5)
+			pose = impact_frame + mini(7 - impact_frame, int((18.0 + _lunge_x) / 18.0 * float(8 - impact_frame)))
+		else:
+			var windup_duration: float = minf(0.28, attack_interval * 0.35)
+			if windup_duration > 0.0 and _attack_timer < windup_duration:
+				var windup_last: int = 2 if _flyer_animation != null else (3 if _runner_animation != null or _ranged_animation != null or _tank_animation != null or _boss_forest_animation != null else 4)
+				pose = mini(windup_last, 1 + int((1.0 - _attack_timer / windup_duration) * float(windup_last)))
+		active.set_pose("attack", pose)
+
+
+func _configure_runner_animation() -> void:
+	if enemy_id != "runner" or _runner_animation != null or not is_node_ready():
+		return
+	_add_ground_shadow(44.0, 11.0)
+	_runner_animation = preload("res://scenes/enemies/runner_animation.gd").new()
+	_visual.add_child(_runner_animation)
+	_sprite.visible = false
+
+
+func _configure_flyer_animation() -> void:
+	if enemy_id != "flyer" or _flyer_animation != null or not is_node_ready():
+		return
+	_flyer_animation = preload("res://scenes/enemies/flyer_animation.gd").new()
+	_visual.add_child(_flyer_animation)
+	_sprite.visible = false
+
+
+func _configure_ranged_animation() -> void:
+	if enemy_id != "ranged" or _ranged_animation != null or not is_node_ready():
+		return
+	_add_ground_shadow(38.0, 12.0)
+	_ranged_animation = preload("res://scenes/enemies/ranged_animation.gd").new()
+	_visual.add_child(_ranged_animation)
+	_sprite.visible = false
+
+
+func _configure_tank_animation() -> void:
+	if enemy_id != "tank" or _tank_animation != null or not is_node_ready():
+		return
+	$Visual/Shadow.visible = false
+	_add_ground_shadow(56.0, 17.0)
+	_tank_animation = preload("res://scenes/enemies/tank_animation.gd").new()
+	_visual.add_child(_tank_animation)
+	_sprite.visible = false
+
+
+func _configure_boss_forest_animation() -> void:
+	if enemy_id != "boss_forest" or _boss_forest_animation != null or not is_node_ready():
+		return
+	# BossBehavior supplies the ground shadow for boss encounters.
+	$Visual/Shadow.visible = false
+	_boss_forest_animation = preload("res://scenes/enemies/boss_forest_animation.gd").new()
+	_visual.add_child(_boss_forest_animation)
+	_sprite.visible = false
+
+
+func _add_ground_shadow(rx: float, ry: float) -> void:
+	if _visual.get_node_or_null("GroundShadow") != null:
+		return
+	var shadow := Polygon2D.new()
+	shadow.name = "GroundShadow"
+	shadow.z_index = -1
+	shadow.position = Vector2(0.0, -2.0)
+	shadow.color = Color(0.03, 0.04, 0.05, 0.46)
+	var pts := PackedVector2Array()
+	for i in range(16):
+		var a: float = TAU * float(i) / 16.0
+		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
+	shadow.polygon = pts
+	_visual.add_child(shadow)
+
+
+func _active_animation() -> AnimatedSprite2D:
+	if _boss_forest_animation != null:
+		return _boss_forest_animation
+	if _tank_animation != null:
+		return _tank_animation
+	if _ranged_animation != null:
+		return _ranged_animation
+	if _flyer_animation != null:
+		return _flyer_animation
+	return _runner_animation if _runner_animation != null else _grunt_animation

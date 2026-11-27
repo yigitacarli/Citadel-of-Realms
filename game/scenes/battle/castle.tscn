@@ -7,7 +7,7 @@
 script = ExtResource("1_castle")
 
 [node name="WallSprite" type="Sprite2D" parent="."]
-position = Vector2(150, 540)
+position = Vector2(180, 540)
 texture = ExtResource("2_wall_tex")
 
 [node name="TurretSlotTop" type="Marker2D" parent="."]

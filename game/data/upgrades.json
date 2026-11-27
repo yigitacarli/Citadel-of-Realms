@@ -22,8 +22,8 @@
     "base_cost": 45,
     "cost_step": 30,
     "cost_tier_mult": 1.14,
-    "base_value": 3.8,
-    "value_growth": 0.35,
+    "base_value": 1.75,
+    "value_growth": 0.22,
     "unit": "ok/sn",
     "currency": "gold"
   },
@@ -64,8 +64,8 @@
     "base_cost": 55,
     "cost_step": 35,
     "cost_tier_mult": 1.14,
-    "base_value": 18.0,
-    "value_growth": 3.5,
+    "base_value": 8.0,
+    "value_growth": 3.0,
     "unit": "itme",
     "currency": "gold"
   },
