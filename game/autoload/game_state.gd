@@ -31,6 +31,13 @@ var relics: Dictionary = {}
 var equipped_relics: Array[String] = ["", "", "", ""]
 var materials: Dictionary = {}
 
+# Endless Mode & offline Achievements (Save v3)
+var is_endless_mode: bool = false
+var endless_best_wave: int = 0
+var endless_high_scores: Array[Dictionary] = []
+var stats: Dictionary = {"total_kills": 0, "bosses_killed": 0, "spells_cast": 0}
+var claimed_achievements: Array[String] = []
+
 
 func add_currencies(add_gold: int, add_gems: int = 0) -> void:
 	if add_gold <= 0 and add_gems <= 0:
@@ -220,6 +227,38 @@ func record_stage_victory(stage_id: int, stars: int, reward_gold: int, reward_ge
 	progress_changed.emit()
 
 
+func record_stat(stat_key: String, delta: int = 1) -> void:
+	if stat_key.is_empty() or delta <= 0:
+		return
+	stats[stat_key] = int(stats.get(stat_key, 0)) + delta
+
+
+func record_endless_run(waves_cleared: int, kills: int, earned_gold: int) -> bool:
+	var is_new_best: bool = waves_cleared > endless_best_wave
+	if is_new_best:
+		endless_best_wave = waves_cleared
+	var score: int = waves_cleared * 1000 + kills * 25 + earned_gold
+	var entry: Dictionary = {
+		"wave": waves_cleared,
+		"kills": kills,
+		"gold": earned_gold,
+		"score": score,
+		"date": Time.get_date_string_from_system(),
+	}
+	endless_high_scores.append(entry)
+	endless_high_scores.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var wa: int = int(a.get("wave", 0))
+		var wb: int = int(b.get("wave", 0))
+		if wa != wb:
+			return wa > wb
+		return int(a.get("score", 0)) > int(b.get("score", 0))
+	)
+	if endless_high_scores.size() > 5:
+		endless_high_scores.resize(5)
+	progress_changed.emit()
+	return is_new_best
+
+
 func to_save_dict() -> Dictionary:
 	return {
 		"gold": gold,
@@ -242,6 +281,10 @@ func to_save_dict() -> Dictionary:
 		"relics": relics.duplicate(true),
 		"equipped_relics": equipped_relics.duplicate(),
 		"materials": materials.duplicate(true),
+		"endless_best_wave": endless_best_wave,
+		"endless_high_scores": endless_high_scores.duplicate(true),
+		"stats": stats.duplicate(true),
+		"claimed_achievements": claimed_achievements.duplicate(),
 	}
 
 
@@ -272,6 +315,10 @@ func load_from_dict(data: Dictionary) -> void:
 	relics = _dict_or_default(data.get("relics"), {})
 	equipped_relics = _str_array_fixed(data.get("equipped_relics"), ["", "", "", ""])
 	materials = _dict_or_default(data.get("materials"), {})
+	endless_best_wave = maxi(0, int(data.get("endless_best_wave", 0)))
+	endless_high_scores = _dict_array(data.get("endless_high_scores"))
+	stats = _dict_or_default(data.get("stats"), {"total_kills": 0, "bosses_killed": 0, "spells_cast": 0})
+	claimed_achievements = _str_array_any(data.get("claimed_achievements"))
 	currencies_changed.emit(gold, gems)
 	upgrades_changed.emit()
 	progress_changed.emit()
@@ -300,6 +347,11 @@ func reset_all() -> void:
 	relics.clear()
 	equipped_relics = ["", "", "", ""]
 	materials.clear()
+	is_endless_mode = false
+	endless_best_wave = 0
+	endless_high_scores.clear()
+	stats = {"total_kills": 0, "bosses_killed": 0, "spells_cast": 0}
+	claimed_achievements.clear()
 	currencies_changed.emit(gold, gems)
 	upgrades_changed.emit()
 	progress_changed.emit()
@@ -326,4 +378,21 @@ func _str_array_fixed(raw: Variant, fallback: Array[String]) -> Array[String]:
 		var arr: Array = raw as Array
 		for i in range(mini(out.size(), arr.size())):
 			out[i] = str(arr[i])
+	return out
+
+
+func _str_array_any(raw: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if raw is Array:
+		for v in (raw as Array):
+			out.append(str(v))
+	return out
+
+
+func _dict_array(raw: Variant) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if raw is Array:
+		for v in (raw as Array):
+			if v is Dictionary:
+				out.append((v as Dictionary).duplicate(true))
 	return out

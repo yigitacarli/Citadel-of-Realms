@@ -1,7 +1,7 @@
 extends Node
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 3
 
 
 func _ready() -> void:
@@ -72,4 +72,13 @@ func _migrate_state(state: Dictionary, from_version: int) -> Dictionary:
 			s["equipped_relics"] = ["", "", "", ""]
 		if not s.has("materials"):
 			s["materials"] = {}
+	if from_version < 3:
+		if not s.has("endless_best_wave"):
+			s["endless_best_wave"] = 0
+		if not s.has("endless_high_scores"):
+			s["endless_high_scores"] = []
+		if not s.has("stats"):
+			s["stats"] = {"total_kills": 0, "bosses_killed": 0, "spells_cast": 0}
+		if not s.has("claimed_achievements"):
+			s["claimed_achievements"] = []
 	return s

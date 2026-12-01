@@ -51,25 +51,25 @@ func get_mount_layout() -> Dictionary:
 			}
 		"thorn_wall":
 			return {
-				"archer": Vector2(190.0, 540.0),
-				"turret_top": Vector2(142.0, 200.0),
-				"turret_bottom": Vector2(142.0, 880.0),
+				"archer": Vector2(168.0, 490.0),
+				"turret_top": Vector2(148.0, 86.0),
+				"turret_bottom": Vector2(144.0, 994.0),
 				"moat_x": 332.0,
 				"wall_front_x": 295.0,
 			}
 		"runic_wall":
 			return {
-				"archer": Vector2(162.0, 474.0),
-				"turret_top": Vector2(122.0, 205.0),
-				"turret_bottom": Vector2(122.0, 875.0),
+				"archer": Vector2(158.0, 474.0),
+				"turret_top": Vector2(136.0, 54.0),
+				"turret_bottom": Vector2(136.0, 1002.0),
 				"moat_x": 296.0,
 				"wall_front_x": 265.0,
 			}
 		_:
 			return {
-				"archer": Vector2(174.0, 536.0),
-				"turret_top": Vector2(114.0, 126.0),
-				"turret_bottom": Vector2(104.0, 875.0),
+				"archer": Vector2(154.0, 488.0),
+				"turret_top": Vector2(108.0, 72.0),
+				"turret_bottom": Vector2(110.0, 996.0),
 				"moat_x": 292.0,
 				"wall_front_x": 265.0,
 			}

@@ -9,6 +9,7 @@ static func build_stage(stage_id: int, realms: Array[Dictionary]) -> Dictionary:
 	var clamped_id: int = clampi(stage_id, 1, MAX_SUPPORTED_STAGE)
 	var realm: Dictionary = get_realm_for_stage(clamped_id, realms)
 	var pool: Array = realm.get("enemies", ["grunt", "runner", "flyer", "ranged", "tank"])
+	var role_ids: Dictionary = realm.get("formation_enemy_map", {})
 	var tier: int = (clamped_id - 1) / 10
 	var sub_stage: int = ((clamped_id - 1) % 10) + 1
 	var wave_count: int = 4
@@ -22,9 +23,9 @@ static func build_stage(stage_id: int, realms: Array[Dictionary]) -> Dictionary:
 		for g in range(groups):
 			var enemy_id: String = str(pool[(clamped_id + w + g) % pool.size()])
 			var base_count: int = 5 + mini(tier, 14) + w * 2 - g
-			if enemy_id == "tank":
+			if enemy_id == str(role_ids.get("tank", "tank")):
 				base_count = maxi(2, base_count / 2)
-			elif enemy_id == "ranged":
+			elif enemy_id == str(role_ids.get("ranged", "ranged")):
 				base_count = maxi(2, int(round(float(base_count) * 0.6)))
 			var interval: float = maxf(0.45, 1.35 - float(mini(tier, 18)) * 0.04 - float(w) * 0.08 + float(g) * 0.25)
 			spawns.append({

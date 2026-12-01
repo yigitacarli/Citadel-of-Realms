@@ -6,7 +6,13 @@
     "stage_start": 1,
     "stage_end": 10,
     "tint": "#ffffff",
-    "enemies": ["grunt", "runner", "flyer", "ranged", "tank"],
+    "enemies": [
+      "grunt",
+      "runner",
+      "flyer",
+      "ranged",
+      "tank"
+    ],
     "boss": "boss_forest"
   },
   {
@@ -16,8 +22,21 @@
     "stage_start": 11,
     "stage_end": 20,
     "tint": "#d9a973",
-    "enemies": ["grunt", "runner", "ranged", "tank", "flyer"],
-    "boss": "boss_forest"
+    "enemies": [
+      "desert_grunt",
+      "desert_runner",
+      "desert_ranged",
+      "desert_tank",
+      "desert_flyer"
+    ],
+    "boss": "boss_desert",
+    "formation_enemy_map": {
+      "grunt": "desert_grunt",
+      "runner": "desert_runner",
+      "ranged": "desert_ranged",
+      "tank": "desert_tank",
+      "flyer": "desert_flyer"
+    }
   },
   {
     "id": "snow",
@@ -26,8 +45,21 @@
     "stage_start": 21,
     "stage_end": 30,
     "tint": "#9ec8eb",
-    "enemies": ["grunt", "flyer", "ranged", "tank", "runner"],
-    "boss": "boss_forest"
+    "enemies": [
+      "snow_grunt",
+      "snow_runner",
+      "snow_flyer",
+      "snow_ranged",
+      "snow_tank"
+    ],
+    "boss": "boss_snow",
+    "formation_enemy_map": {
+      "grunt": "snow_grunt",
+      "runner": "snow_runner",
+      "flyer": "snow_flyer",
+      "ranged": "snow_ranged",
+      "tank": "snow_tank"
+    }
   },
   {
     "id": "volcano",
@@ -36,8 +68,21 @@
     "stage_start": 31,
     "stage_end": 40,
     "tint": "#d97862",
-    "enemies": ["tank", "ranged", "runner", "flyer", "grunt"],
-    "boss": "boss_forest"
+    "enemies": [
+      "volcano_grunt",
+      "volcano_runner",
+      "volcano_flyer",
+      "volcano_ranged",
+      "volcano_tank"
+    ],
+    "boss": "boss_volcano",
+    "formation_enemy_map": {
+      "grunt": "volcano_grunt",
+      "runner": "volcano_runner",
+      "flyer": "volcano_flyer",
+      "ranged": "volcano_ranged",
+      "tank": "volcano_tank"
+    }
   },
   {
     "id": "shadow",
@@ -46,8 +91,21 @@
     "stage_start": 41,
     "stage_end": 50,
     "tint": "#9c82c9",
-    "enemies": ["flyer", "ranged", "runner", "tank", "grunt"],
-    "boss": "boss_forest"
+    "enemies": [
+      "shadow_grunt",
+      "shadow_runner",
+      "shadow_flyer",
+      "shadow_ranged",
+      "shadow_tank"
+    ],
+    "boss": "boss_shadow",
+    "formation_enemy_map": {
+      "grunt": "shadow_grunt",
+      "runner": "shadow_runner",
+      "flyer": "shadow_flyer",
+      "ranged": "shadow_ranged",
+      "tank": "shadow_tank"
+    }
   },
   {
     "id": "steampunk",
@@ -56,8 +114,21 @@
     "stage_start": 51,
     "stage_end": 60,
     "tint": "#c7a46b",
-    "enemies": ["tank", "flyer", "ranged", "grunt", "runner"],
-    "boss": "boss_forest"
+    "enemies": [
+      "steampunk_grunt",
+      "steampunk_runner",
+      "steampunk_flyer",
+      "steampunk_ranged",
+      "steampunk_tank"
+    ],
+    "boss": "boss_steampunk",
+    "formation_enemy_map": {
+      "grunt": "steampunk_grunt",
+      "runner": "steampunk_runner",
+      "flyer": "steampunk_flyer",
+      "ranged": "steampunk_ranged",
+      "tank": "steampunk_tank"
+    }
   },
   {
     "id": "cyberpunk",
@@ -66,8 +137,21 @@
     "stage_start": 61,
     "stage_end": 70,
     "tint": "#69c7d9",
-    "enemies": ["runner", "flyer", "ranged", "tank", "grunt"],
-    "boss": "boss_forest"
+    "enemies": [
+      "cyberpunk_grunt",
+      "cyberpunk_runner",
+      "cyberpunk_flyer",
+      "cyberpunk_ranged",
+      "cyberpunk_tank"
+    ],
+    "boss": "boss_cyberpunk",
+    "formation_enemy_map": {
+      "grunt": "cyberpunk_grunt",
+      "runner": "cyberpunk_runner",
+      "flyer": "cyberpunk_flyer",
+      "ranged": "cyberpunk_ranged",
+      "tank": "cyberpunk_tank"
+    }
   },
   {
     "id": "cosmic",
@@ -76,7 +160,20 @@
     "stage_start": 71,
     "stage_end": 80,
     "tint": "#7c68c9",
-    "enemies": ["ranged", "flyer", "tank", "runner", "grunt"],
-    "boss": "boss_forest"
+    "enemies": [
+      "cosmic_grunt",
+      "cosmic_runner",
+      "cosmic_flyer",
+      "cosmic_ranged",
+      "cosmic_tank"
+    ],
+    "boss": "boss_cosmic",
+    "formation_enemy_map": {
+      "grunt": "cosmic_grunt",
+      "runner": "cosmic_runner",
+      "flyer": "cosmic_flyer",
+      "ranged": "cosmic_ranged",
+      "tank": "cosmic_tank"
+    }
   }
 ]

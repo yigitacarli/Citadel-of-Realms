@@ -1,6 +1,8 @@
 class_name WaveSpawner
 extends Node
 
+const EndlessWaveGen = preload("res://scripts/endless_wave_generator.gd")
+
 signal wave_started(wave_index: int, total_waves: int)
 signal wave_cleared(completed_wave: int, total_waves: int)
 signal enemy_spawned(enemy: EnemyBase)
@@ -31,20 +33,43 @@ var _running: bool = false
 var _intermission_paused: bool = false
 var _scene_cache: Dictionary = {}
 var _stage_generation: int = 0
+var _formation_enemy_map: Dictionary = {}
+var _endless_mode: bool = false
 
 
 func start_stage(stage_id: int) -> void:
 	_stage_generation += 1
+	_endless_mode = false
 	var stage: Dictionary = DataDB.get_stage(stage_id)
 	if stage.is_empty():
 		return
 	_waves = stage.get("waves", [])
+	var realm: Dictionary = DataDB.get_realm_for_stage(stage_id)
+	_formation_enemy_map = realm.get("formation_enemy_map", {})
 	var raw_boss: Variant = stage.get("boss", null)
 	_boss_id = str(raw_boss) if raw_boss != null else ""
 	_hp_mult = float(stage.get("hp_mult", 1.0))
 	_atk_mult = float(stage.get("atk_mult", 1.0))
 	_def_bonus = int(stage.get("def_bonus", 0))
 	_current_wave = -1
+	_alive_count = 0
+	_spawn_queue.clear()
+	_breather_timer = 0.0
+	_intermission_paused = false
+	_running = true
+	_begin_next_wave()
+
+
+func start_endless() -> void:
+	_stage_generation += 1
+	_endless_mode = true
+	_waves = []
+	_formation_enemy_map = {}
+	_boss_id = ""
+	_hp_mult = 1.0
+	_atk_mult = 1.0
+	_def_bonus = 0
+	_current_wave = 0
 	_alive_count = 0
 	_spawn_queue.clear()
 	_breather_timer = 0.0
@@ -78,7 +103,10 @@ func _process(delta: float) -> void:
 		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y)
 
 	if _spawn_queue.is_empty() and _alive_count <= 0:
-		if _current_wave + 1 >= _waves.size():
+		if _endless_mode:
+			_breather_timer = WAVE_BREATHER_SEC
+			wave_cleared.emit(_current_wave, 0)
+		elif _current_wave + 1 >= _waves.size():
 			_running = false
 			all_waves_cleared.emit()
 		else:
@@ -88,14 +116,27 @@ func _process(delta: float) -> void:
 
 func _begin_next_wave() -> void:
 	_current_wave += 1
-	if _current_wave >= _waves.size():
-		_running = false
-		all_waves_cleared.emit()
-		return
+	var wave_data: Dictionary = {}
+	var total_waves_out: int = _waves.size()
+	var wave_num_out: int = _current_wave + 1
+	if _endless_mode:
+		wave_data = EndlessWaveGen.build_wave(_current_wave, DataDB.get_all_realms())
+		_hp_mult = float(wave_data.get("hp_mult", 1.0))
+		_atk_mult = float(wave_data.get("atk_mult", 1.0))
+		_def_bonus = int(wave_data.get("def_bonus", 0))
+		_formation_enemy_map = wave_data.get("formation_enemy_map", {}) as Dictionary
+		_boss_id = str(wave_data.get("boss", ""))
+		total_waves_out = 0
+		wave_num_out = _current_wave
+	else:
+		if _current_wave >= _waves.size():
+			_running = false
+			all_waves_cleared.emit()
+			return
+		wave_data = _waves[_current_wave]
 
 	_wave_clock = 0.0
 	_spawn_queue.clear()
-	var wave_data: Dictionary = _waves[_current_wave]
 	var spawns: Array = wave_data.get("spawns", [])
 	for group in spawns:
 		if not (group is Dictionary):
@@ -120,13 +161,15 @@ func _begin_next_wave() -> void:
 		var f_start: float = float(f_entry.get("start", 2.0))
 		for unit in (fdef.get("units", []) as Array):
 			if unit is Dictionary:
+				var formation_enemy: String = str(unit.get("enemy", "grunt"))
 				_spawn_queue.append({
-					"enemy": str(unit.get("enemy", "grunt")),
+					"enemy": str(_formation_enemy_map.get(formation_enemy, formation_enemy)),
 					"time": f_start + float(unit.get("delay", 0.0)),
 					"y": float(unit.get("y", -1.0)),
 				})
 
-	if _current_wave == _waves.size() - 1 and not _boss_id.is_empty():
+	var spawn_boss_now: bool = (not _boss_id.is_empty()) and (_endless_mode or _current_wave == _waves.size() - 1)
+	if spawn_boss_now:
 		_spawn_queue.append({
 			"enemy": _boss_id,
 			"time": 2.2,
@@ -136,7 +179,7 @@ func _begin_next_wave() -> void:
 	_spawn_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return float(a["time"]) < float(b["time"])
 	)
-	wave_started.emit(_current_wave + 1, _waves.size())
+	wave_started.emit(wave_num_out, total_waves_out)
 
 
 func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0) -> void:
@@ -176,7 +219,7 @@ func _get_cached_scene(path: String) -> PackedScene:
 
 func _on_enemy_died(enemy: EnemyBase, _gold: int) -> void:
 	var generation: int = _stage_generation
-	if enemy.enemy_id in ["grunt", "runner", "flyer", "ranged", "tank", "boss_forest"]:
+	if enemy != null and enemy.has_sprite_animation():
 		await get_tree().create_timer(0.8).timeout
 	if generation == _stage_generation and _running:
 		_alive_count = maxi(0, _alive_count - 1)

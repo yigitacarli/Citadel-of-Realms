@@ -71,3 +71,5 @@ Naming: files `snake_case`, classes `PascalCase` (`class_name EnemyBase`), autol
 
 ### Fortress hub UI
 `scenes/ui/fortress_hub.tscn` provides the four-tab hub. `fortress_cards.gd` builds data-driven equipment, research, relic, material and merchant cards; `fortress_actions.gd` delegates mutations to `InventoryService` and `GameState`. `fortress_style.gd` uses the painted UI kit with `StyleBoxTexture` and the hub uses a dedicated full-screen painted background. State-changing actions save through `SaveManager`. The stage selector and main menu lead to the hub.
+
+Realm data may define `formation_enemy_map` to map formation unit roles to realm-specific enemy IDs. Unmapped IDs remain unchanged.

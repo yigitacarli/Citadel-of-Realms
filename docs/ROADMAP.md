@@ -46,7 +46,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [x] **T5.7** Battle Loadout Integration & Roguelite Wave Cards: wire equipped crossbow unique mechanics (piercing plasma, frost slow, explosive fire, void pull, etc.), 2 independent turret types, wall/moat passives, 4 active relics, stage loot rewards on Result Screen, and wave-intermission 1-of-3 Roguelite Card selection.
 - [x] **T5.8** Real articulated 2D enemy animations (`AnimationPlayer` walk/attack/death) + skill animations/VFX & high-quality CC0 fantasy SFX & battle music.
   - Realm 1 enemy animations complete (6/6: grunt, runner, flyer, ranged, tank, boss_forest — 8-frame 4×2 walk/attack + 4-frame death sheets). All 9 skill VFX animations, radial glow particles, 10 new fantasy SFX, and looping menu/battle music wired.
-- [ ] **T5.9** Distinct Realm Content (all 8 realms: unique top-down arena art, realm-themed enemies & bosses) + Endless Mode with local high-scores + offline Achievements/Quests.
+- [x] **T5.9** Distinct Realm Content (all 8 realms: unique top-down arena art, realm-themed enemies & bosses) + Endless Mode with local high-scores + offline Achievements/Quests.
 
 ## Phase 6: Release
 - [ ] **T6.1** Final name + logo + icon (replace the "Defender IV" placeholder everywhere; trademark risk) + remove temporary `# DEV:` unlocks.

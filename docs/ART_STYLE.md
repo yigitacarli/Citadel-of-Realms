@@ -17,6 +17,24 @@
   - **Earth / Poison:** Ochre gold & emerald rune (`#4AE068`)
 - **UI:** Dark oak wood panels, tarnished gold/bronze bevel borders, parchment-cream text with dark outlines (`game/assets/ui_theme.tres`).
 
+## 2D Game Sprite Style (Locked Art Constitution — Mobile-Readable Hand-Painted Dark Fantasy)
+All enemy and boss sprites across all 8 realms MUST balance serious dark-fantasy atmosphere with **crisp mobile-screen readability** (~60–110 px displayed height on phones):
+- **Style Pillar:** **Clean Stylized Hand-Painted Dark Fantasy** (reference quality: *Warcraft III / Torchlight II / Ruined King / Battle Chasers* — serious weathered medieval dark fantasy, NEVER flat cartoon/comic-book cel-shading with thick black outlines, and NEVER noisy hyper-detailed concept art that turns to mud on phone screens).
+- **Strict Left-Facing Side Profile (~80°–85° LEFT):** Characters MUST face and march strictly **LEFT** toward the castle (matching the clear left-facing marching orientation of `desert_grunt_walk.png`), NEVER angled toward the viewer/camera. Only a slight 10–15° turn is allowed so shields/weapons read with depth during walk and attack cycles.
+- **Mobile Readability & Value Separation (CRITICAL):**
+  - **Chunky heroic proportions (~1:4.8 to 1:5.2 head-to-body ratio):** Larger helmets/heads, broad pauldrons, sturdy boots, and oversized high-contrast weapons so every unit class (grunt, runner, flyer, ranged, tank, boss) is instantly recognizable on a small phone screen.
+  - **Simplified, bold painted forms:** Remove noisy sub-pixel micro-details (tiny buckles, dense stitching, micro-cracks, chaotic fur strands). Group armor, cloth, fur, and weapons into clean, bold hand-painted shapes with clear **light-vs-dark value separation** between head, torso, limbs, and weapon.
+  - **Matte-to-satin painterly brushwork:** Soft organic brushed shading with weathered texture and top-down ambient lighting; soft painted dark-umber/charcoal edges (~1–1.5 px, NEVER thick pure-black cartoon outlines and NEVER glossy 3D metallic glare).
+  - **High-readability focal accents:** Grounded dark-fantasy body colors with bright, crisp accents on eyes, helmet crests, capes, magic cores, or weapon blades so units pop cleanly against every realm floor on mobile screens.
+- **Technical Sheet Spec:**
+  - `<id>_master.png`: Transparent RGBA reference strictly facing LEFT (~80°–85° profile).
+  - `<id>_walk.png` & `<id>_attack.png`: `1024×512` RGBA (4×2 = 8 frames, `256×256` cells), strictly facing LEFT, seamless loop, character fills ~65–72% of cell with generous padding, feet aligned ~18–24 px bottom padding, zero weapon clipping.
+  - `<id>_death.png`: `1024×340` RGBA (4×1 = 4 frames, `256×340` cells), strictly facing LEFT, consistent ground baseline (~72 px bottom padding).
+- **In-engine grounding:** Enemy sprites use `game/assets/shaders/enemy_sprite_grounding.gdshader`, radial soft ground shadows, footstep dust, and mipmap-enabled linear filtering.
+
+## Fortress Wall Alignment Rule
+All 4 castle walls (`stone_wall.png`, `thorn_wall.png`, `runic_wall.png`, `cyber_wall.png`) share `360×1080` canvas dimensions and MUST align their visual **top turret pad, central crossbow bastion, and bottom turret pad** to the exact same pixel coordinates used by `castle.gd` so mounted crossbows and dual turrets sit seamlessly on every wall skin.
+
 ## Animation & Audio Quality Standards
 - **Grunt animation pilot:** Experiment with a left-facing 3/4 side view (approximately 60?); the arena remains top-down. The current generated strips require frame-boundary cleanup before visual acceptance.
 - **Animations:** Replace static bobbing with **articulated multi-part 2D rigs** (separate torso, head, weapon arm, legs/wings animated via `AnimationPlayer`) or **clean multi-frame sprite sheets** for walk, attack wind-up/strike, and death.

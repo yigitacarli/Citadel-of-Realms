@@ -13,6 +13,7 @@ const MATERIALS_PATH := "res://data/materials.json"
 const SHOP_PATH := "res://data/shop.json"
 const FORMATIONS_PATH := "res://data/formations.json"
 const WAVE_CARDS_PATH := "res://data/wave_cards.json"
+const ACHIEVEMENTS_PATH := "res://data/achievements.json"
 
 var _enemies: Dictionary = {}
 var _stages: Dictionary = {}
@@ -41,6 +42,8 @@ var _formations: Dictionary = {}
 var _formation_order: Array[String] = []
 var _wave_cards: Dictionary = {}
 var _wave_card_order: Array[String] = []
+var _achievements: Dictionary = {}
+var _achievement_order: Array[String] = []
 
 
 func _ready() -> void:
@@ -59,6 +62,7 @@ func load_all() -> void:
 	_load_indexed_array(MATERIALS_PATH, _materials, _material_order)
 	_load_indexed_array(FORMATIONS_PATH, _formations, _formation_order)
 	_load_indexed_array(WAVE_CARDS_PATH, _wave_cards, _wave_card_order)
+	_load_indexed_array(ACHIEVEMENTS_PATH, _achievements, _achievement_order)
 	_load_fortress()
 	_load_shop()
 
@@ -89,6 +93,17 @@ func get_all_realms() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in _realms:
 		out.append(r.duplicate(true))
+	return out
+
+
+func get_achievement(id: String) -> Dictionary:
+	return _get_copy(_achievements, id)
+
+
+func get_all_achievements() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id in _achievement_order:
+		out.append((_achievements[id] as Dictionary).duplicate(true))
 	return out
 
 

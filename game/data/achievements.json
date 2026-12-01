@@ -1,0 +1,167 @@
+[
+  {
+    "id": "kill_50",
+    "category": "combat",
+    "title": "İlk Nöbet",
+    "description": "Toplam 50 düşman yen.",
+    "stat": "total_kills",
+    "target": 50,
+    "reward_gold": 250,
+    "reward_gems": 15,
+    "reward_materials": {}
+  },
+  {
+    "id": "kill_500",
+    "category": "combat",
+    "title": "Kale Muhafızı",
+    "description": "Toplam 500 düşman yen.",
+    "stat": "total_kills",
+    "target": 500,
+    "reward_gold": 1200,
+    "reward_gems": 45,
+    "reward_materials": {"chest_key": 1}
+  },
+  {
+    "id": "kill_2500",
+    "category": "combat",
+    "title": "Ordu Kıran",
+    "description": "Toplam 2.500 düşman yen.",
+    "stat": "total_kills",
+    "target": 2500,
+    "reward_gold": 4000,
+    "reward_gems": 120,
+    "reward_materials": {"chest_key": 2, "evolve_rune": 2}
+  },
+  {
+    "id": "boss_1",
+    "category": "boss",
+    "title": "İlk Dev Devrildi",
+    "description": "1 bölüm sonu boss'u yen.",
+    "stat": "bosses_killed",
+    "target": 1,
+    "reward_gold": 500,
+    "reward_gems": 30,
+    "reward_materials": {"chest_key": 1}
+  },
+  {
+    "id": "boss_10",
+    "category": "boss",
+    "title": "Tiran Avcısı",
+    "description": "Toplam 10 boss yen.",
+    "stat": "bosses_killed",
+    "target": 10,
+    "reward_gold": 2500,
+    "reward_gems": 90,
+    "reward_materials": {"evolve_rune": 3}
+  },
+  {
+    "id": "stage_5",
+    "category": "campaign",
+    "title": "Orman Sınırı",
+    "description": "5. bölümü tamamla.",
+    "stat": "highest_cleared_stage",
+    "target": 5,
+    "reward_gold": 400,
+    "reward_gems": 25,
+    "reward_materials": {}
+  },
+  {
+    "id": "stage_10",
+    "category": "campaign",
+    "title": "Karanlık Orman Fatihi",
+    "description": "10. bölümü tamamla.",
+    "stat": "highest_cleared_stage",
+    "target": 10,
+    "reward_gold": 1000,
+    "reward_gems": 60,
+    "reward_materials": {"chest_key": 1, "evolve_rune": 1}
+  },
+  {
+    "id": "stage_20",
+    "category": "campaign",
+    "title": "Kızıl Çöl Fatihi",
+    "description": "20. bölümü tamamla.",
+    "stat": "highest_cleared_stage",
+    "target": 20,
+    "reward_gold": 2200,
+    "reward_gems": 90,
+    "reward_materials": {"chest_key": 2, "evolve_rune": 2}
+  },
+  {
+    "id": "stage_50",
+    "category": "campaign",
+    "title": "Diyarlar Komutanı",
+    "description": "50. bölümü tamamla.",
+    "stat": "highest_cleared_stage",
+    "target": 50,
+    "reward_gold": 6000,
+    "reward_gems": 180,
+    "reward_materials": {"chest_key": 3, "evolve_rune": 5}
+  },
+  {
+    "id": "spells_25",
+    "category": "magic",
+    "title": "Büyü Çırağı",
+    "description": "Savaşta toplam 25 büyü kullan.",
+    "stat": "spells_cast",
+    "target": 25,
+    "reward_gold": 450,
+    "reward_gems": 25,
+    "reward_materials": {}
+  },
+  {
+    "id": "spells_200",
+    "category": "magic",
+    "title": "Arkan Üstadı",
+    "description": "Savaşta toplam 200 büyü kullan.",
+    "stat": "spells_cast",
+    "target": 200,
+    "reward_gold": 2000,
+    "reward_gems": 80,
+    "reward_materials": {"chest_key": 2}
+  },
+  {
+    "id": "endless_5",
+    "category": "endless",
+    "title": "Bitmeyen Kuşatma",
+    "description": "Sonsuz Modda 5. dalgaya ulaş.",
+    "stat": "endless_best_wave",
+    "target": 5,
+    "reward_gold": 600,
+    "reward_gems": 35,
+    "reward_materials": {"chest_key": 1}
+  },
+  {
+    "id": "endless_15",
+    "category": "endless",
+    "title": "Demir İrade",
+    "description": "Sonsuz Modda 15. dalgaya ulaş.",
+    "stat": "endless_best_wave",
+    "target": 15,
+    "reward_gold": 2200,
+    "reward_gems": 90,
+    "reward_materials": {"chest_key": 2, "evolve_rune": 2}
+  },
+  {
+    "id": "endless_30",
+    "category": "endless",
+    "title": "Ölümsüz Sur",
+    "description": "Sonsuz Modda 30. dalgaya ulaş.",
+    "stat": "endless_best_wave",
+    "target": 30,
+    "reward_gold": 6500,
+    "reward_gems": 200,
+    "reward_materials": {"chest_key": 4, "evolve_rune": 5}
+  },
+  {
+    "id": "stars_30",
+    "category": "mastery",
+    "title": "Kusursuz Savunma",
+    "description": "Bölümlerden toplam 30 yıldız topla.",
+    "stat": "total_stars",
+    "target": 30,
+    "reward_gold": 1500,
+    "reward_gems": 75,
+    "reward_materials": {"chest_key": 2}
+  }
+]

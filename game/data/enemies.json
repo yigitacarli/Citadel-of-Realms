@@ -12,8 +12,18 @@
     "flying": false,
     "ranged": false,
     "is_heavy": false,
-    "resist": { "wind": 0.0, "earth": 0.0, "water": 0.0, "fire": 0.0 },
-    "status_resist": { "stun": 0.0, "freeze": 0.0, "burn": 0.0, "knockback": 0.0 },
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
     "gold": 4,
     "scene": "res://scenes/enemies/grunt.tscn"
   },
@@ -30,8 +40,18 @@
     "flying": false,
     "ranged": false,
     "is_heavy": false,
-    "resist": { "wind": 0.0, "earth": 0.0, "water": 0.0, "fire": 0.0 },
-    "status_resist": { "stun": 0.0, "freeze": 0.0, "burn": 0.0, "knockback": 0.1 },
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.1
+    },
     "gold": 5,
     "scene": "res://scenes/enemies/runner.tscn"
   },
@@ -48,8 +68,18 @@
     "flying": true,
     "ranged": false,
     "is_heavy": false,
-    "resist": { "wind": 0.0, "earth": 0.0, "water": 0.0, "fire": 0.0 },
-    "status_resist": { "stun": 0.0, "freeze": 0.0, "burn": 0.0, "knockback": 0.2 },
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.2
+    },
     "gold": 6,
     "scene": "res://scenes/enemies/flyer.tscn"
   },
@@ -66,8 +96,18 @@
     "flying": false,
     "ranged": true,
     "is_heavy": false,
-    "resist": { "wind": 0.0, "earth": 0.0, "water": 0.25, "fire": 0.0 },
-    "status_resist": { "stun": 0.0, "freeze": 0.0, "burn": 0.0, "knockback": 0.15 },
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.25,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.15
+    },
     "gold": 8,
     "scene": "res://scenes/enemies/ranged.tscn"
   },
@@ -84,8 +124,18 @@
     "flying": false,
     "ranged": false,
     "is_heavy": true,
-    "resist": { "wind": 0.0, "earth": 0.3, "water": 0.0, "fire": 0.1 },
-    "status_resist": { "stun": 0.35, "freeze": 0.35, "burn": 0.0, "knockback": 0.75 },
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.3,
+      "water": 0.0,
+      "fire": 0.1
+    },
+    "status_resist": {
+      "stun": 0.35,
+      "freeze": 0.35,
+      "burn": 0.0,
+      "knockback": 0.75
+    },
     "gold": 12,
     "scene": "res://scenes/enemies/tank.tscn"
   },
@@ -102,9 +152,1195 @@
     "flying": false,
     "ranged": false,
     "is_heavy": true,
-    "resist": { "wind": 0.0, "earth": 0.4, "water": 0.2, "fire": 0.2 },
-    "status_resist": { "stun": 0.9, "freeze": 0.9, "burn": 0.3, "knockback": 0.95 },
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.4,
+      "water": 0.2,
+      "fire": 0.2
+    },
+    "status_resist": {
+      "stun": 0.9,
+      "freeze": 0.9,
+      "burn": 0.3,
+      "knockback": 0.95
+    },
     "gold": 120,
     "scene": "res://scenes/enemies/boss_forest.tscn"
+  },
+  {
+    "id": "desert_grunt",
+    "name": "Kum Akıncısı",
+    "hp": 46,
+    "atk": 9,
+    "def": 1,
+    "speed": 98,
+    "range": 36,
+    "attack_interval": 1.25,
+    "element": "earth",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 6,
+    "scene": "res://scenes/enemies/desert_grunt.tscn"
+  },
+  {
+    "id": "desert_runner",
+    "name": "Çöl Çakalı",
+    "hp": 28,
+    "atk": 8,
+    "def": 0,
+    "speed": 185,
+    "range": 30,
+    "attack_interval": 0.95,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 7,
+    "scene": "res://scenes/enemies/desert_runner.tscn"
+  },
+  {
+    "id": "desert_flyer",
+    "name": "Alev Kanatlı Akbaba",
+    "hp": 34,
+    "atk": 10,
+    "def": 0,
+    "speed": 136,
+    "range": 42,
+    "attack_interval": 1.15,
+    "element": "fire",
+    "flying": true,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 8,
+    "scene": "res://scenes/enemies/desert_flyer.tscn"
+  },
+  {
+    "id": "desert_ranged",
+    "name": "Güneş Rünü Kâhini",
+    "hp": 40,
+    "atk": 11,
+    "def": 1,
+    "speed": 84,
+    "range": 450,
+    "attack_interval": 1.85,
+    "element": "fire",
+    "flying": false,
+    "ranged": true,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 10,
+    "scene": "res://scenes/enemies/desert_ranged.tscn"
+  },
+  {
+    "id": "desert_tank",
+    "name": "Obsidyen Anubis Muhafızı",
+    "hp": 148,
+    "atk": 20,
+    "def": 6,
+    "speed": 56,
+    "range": 44,
+    "attack_interval": 1.75,
+    "element": "earth",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 15,
+    "scene": "res://scenes/enemies/desert_tank.tscn"
+  },
+  {
+    "id": "boss_desert",
+    "name": "Kadim Kum Firavunu",
+    "hp": 1150,
+    "atk": 36,
+    "def": 9,
+    "speed": 44,
+    "range": 56,
+    "attack_interval": 1.9,
+    "element": "earth",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 180,
+    "scene": "res://scenes/enemies/boss_desert.tscn"
+  },
+  {
+    "id": "snow_grunt",
+    "name": "Buz Draugr Piyadesi",
+    "hp": 49,
+    "atk": 10,
+    "def": 2,
+    "speed": 102,
+    "range": 34,
+    "attack_interval": 1.25,
+    "element": "water",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.25,
+      "fire": -0.2
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 8,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "snow_runner",
+    "name": "Kış Kurdu",
+    "hp": 34,
+    "atk": 10,
+    "def": 0,
+    "speed": 188,
+    "range": 30,
+    "attack_interval": 0.92,
+    "element": "water",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.25,
+      "fire": -0.2
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 8,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "snow_flyer",
+    "name": "Tipi Harpisi",
+    "hp": 40,
+    "atk": 11,
+    "def": 0,
+    "speed": 138,
+    "range": 42,
+    "attack_interval": 1.12,
+    "element": "water",
+    "flying": true,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.25,
+      "fire": -0.2
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 10,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "snow_ranged",
+    "name": "Buzul Şamanı",
+    "hp": 47,
+    "atk": 13,
+    "def": 1,
+    "speed": 85,
+    "range": 450,
+    "attack_interval": 1.8,
+    "element": "water",
+    "flying": false,
+    "ranged": true,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.25,
+      "fire": -0.2
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 12,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "snow_tank",
+    "name": "Buzul Yeti Golemi",
+    "hp": 175,
+    "atk": 23,
+    "def": 7,
+    "speed": 56,
+    "range": 44,
+    "attack_interval": 1.72,
+    "element": "water",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.25,
+      "fire": -0.2
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.45
+    },
+    "gold": 17,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "boss_snow",
+    "name": "Donmuş Jotun Kralı",
+    "hp": 1366,
+    "atk": 41,
+    "def": 10,
+    "speed": 44,
+    "range": 58,
+    "attack_interval": 1.88,
+    "element": "water",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": 0.25,
+      "fire": -0.2
+    },
+    "status_resist": {
+      "stun": 0.5,
+      "freeze": 0.5,
+      "burn": 0.25,
+      "knockback": 0.85
+    },
+    "gold": 212,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "volcano_grunt",
+    "name": "Obsidyen İblis",
+    "hp": 55,
+    "atk": 10,
+    "def": 2,
+    "speed": 102,
+    "range": 34,
+    "attack_interval": 1.25,
+    "element": "fire",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": -0.25,
+      "fire": 0.3
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 9,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "volcano_runner",
+    "name": "Kül Cehennem Tazısı",
+    "hp": 37,
+    "atk": 10,
+    "def": 0,
+    "speed": 188,
+    "range": 30,
+    "attack_interval": 0.92,
+    "element": "fire",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": -0.25,
+      "fire": 0.3
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 9,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "volcano_flyer",
+    "name": "Kül Gargoylu",
+    "hp": 45,
+    "atk": 12,
+    "def": 0,
+    "speed": 138,
+    "range": 42,
+    "attack_interval": 1.12,
+    "element": "fire",
+    "flying": true,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": -0.25,
+      "fire": 0.3
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 10,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "volcano_ranged",
+    "name": "Alev Tarikatçısı",
+    "hp": 52,
+    "atk": 14,
+    "def": 1,
+    "speed": 85,
+    "range": 450,
+    "attack_interval": 1.8,
+    "element": "fire",
+    "flying": false,
+    "ranged": true,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": -0.25,
+      "fire": 0.3
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 12,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "volcano_tank",
+    "name": "Bazalt Lav Devi",
+    "hp": 193,
+    "atk": 24,
+    "def": 7,
+    "speed": 56,
+    "range": 44,
+    "attack_interval": 1.72,
+    "element": "fire",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": -0.25,
+      "fire": 0.3
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.45
+    },
+    "gold": 18,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "boss_volcano",
+    "name": "Boynuzlu Magma Lordu",
+    "hp": 1513,
+    "atk": 44,
+    "def": 10,
+    "speed": 44,
+    "range": 58,
+    "attack_interval": 1.88,
+    "element": "fire",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.0,
+      "water": -0.25,
+      "fire": 0.3
+    },
+    "status_resist": {
+      "stun": 0.5,
+      "freeze": 0.5,
+      "burn": 0.25,
+      "knockback": 0.85
+    },
+    "gold": 224,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "shadow_grunt",
+    "name": "Paslı İskelet Piyade",
+    "hp": 60,
+    "atk": 11,
+    "def": 3,
+    "speed": 102,
+    "range": 34,
+    "attack_interval": 1.25,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.2,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": -0.15
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 9,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "shadow_runner",
+    "name": "Gölge Tazısı",
+    "hp": 41,
+    "atk": 11,
+    "def": 1,
+    "speed": 188,
+    "range": 30,
+    "attack_interval": 0.92,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.2,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": -0.15
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 9,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "shadow_flyer",
+    "name": "Mezarlık Hayaleti",
+    "hp": 49,
+    "atk": 12,
+    "def": 1,
+    "speed": 138,
+    "range": 42,
+    "attack_interval": 1.12,
+    "element": "wind",
+    "flying": true,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.2,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": -0.15
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 11,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "shadow_ranged",
+    "name": "Ölüçevirmen Mürit",
+    "hp": 57,
+    "atk": 15,
+    "def": 2,
+    "speed": 85,
+    "range": 450,
+    "attack_interval": 1.8,
+    "element": "wind",
+    "flying": false,
+    "ranged": true,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.2,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": -0.15
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 13,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "shadow_tank",
+    "name": "Kemik-Demir Yaratık",
+    "hp": 212,
+    "atk": 26,
+    "def": 8,
+    "speed": 56,
+    "range": 44,
+    "attack_interval": 1.72,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.2,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": -0.15
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.45
+    },
+    "gold": 19,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "boss_shadow",
+    "name": "Korku Liç Hükümdarı",
+    "hp": 1659,
+    "atk": 47,
+    "def": 11,
+    "speed": 44,
+    "range": 58,
+    "attack_interval": 1.88,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.2,
+      "earth": 0.0,
+      "water": 0.0,
+      "fire": -0.15
+    },
+    "status_resist": {
+      "stun": 0.5,
+      "freeze": 0.5,
+      "burn": 0.25,
+      "knockback": 0.85
+    },
+    "gold": 236,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "steampunk_grunt",
+    "name": "Pirinç Otomat Asker",
+    "hp": 65,
+    "atk": 12,
+    "def": 3,
+    "speed": 102,
+    "range": 34,
+    "attack_interval": 1.25,
+    "element": "earth",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": -0.2,
+      "earth": 0.25,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 10,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "steampunk_runner",
+    "name": "Çarklı Örümcek Tazı",
+    "hp": 44,
+    "atk": 12,
+    "def": 1,
+    "speed": 188,
+    "range": 30,
+    "attack_interval": 0.92,
+    "element": "earth",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": -0.2,
+      "earth": 0.25,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 10,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "steampunk_flyer",
+    "name": "Bakır Ornitopter",
+    "hp": 53,
+    "atk": 13,
+    "def": 1,
+    "speed": 138,
+    "range": 42,
+    "attack_interval": 1.12,
+    "element": "earth",
+    "flying": true,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": -0.2,
+      "earth": 0.25,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 11,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "steampunk_ranged",
+    "name": "Buhar Nişancısı",
+    "hp": 62,
+    "atk": 16,
+    "def": 2,
+    "speed": 85,
+    "range": 450,
+    "attack_interval": 1.8,
+    "element": "earth",
+    "flying": false,
+    "ranged": true,
+    "is_heavy": false,
+    "resist": {
+      "wind": -0.2,
+      "earth": 0.25,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 14,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "steampunk_tank",
+    "name": "Demir Kazan Meki",
+    "hp": 231,
+    "atk": 28,
+    "def": 8,
+    "speed": 56,
+    "range": 44,
+    "attack_interval": 1.72,
+    "element": "earth",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": -0.2,
+      "earth": 0.25,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.45
+    },
+    "gold": 20,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "boss_steampunk",
+    "name": "Buhar Dretnot Devi",
+    "hp": 1806,
+    "atk": 50,
+    "def": 11,
+    "speed": 44,
+    "range": 58,
+    "attack_interval": 1.88,
+    "element": "earth",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": -0.2,
+      "earth": 0.25,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.5,
+      "freeze": 0.5,
+      "burn": 0.25,
+      "knockback": 0.85
+    },
+    "gold": 248,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cyberpunk_grunt",
+    "name": "Siber İnfazcı",
+    "hp": 71,
+    "atk": 13,
+    "def": 4,
+    "speed": 102,
+    "range": 34,
+    "attack_interval": 1.25,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.25,
+      "earth": -0.15,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 10,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cyberpunk_runner",
+    "name": "Siber Panter Botu",
+    "hp": 49,
+    "atk": 13,
+    "def": 2,
+    "speed": 188,
+    "range": 30,
+    "attack_interval": 0.92,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.25,
+      "earth": -0.15,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 10,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cyberpunk_flyer",
+    "name": "Suikastçı Dron",
+    "hp": 58,
+    "atk": 14,
+    "def": 2,
+    "speed": 138,
+    "range": 42,
+    "attack_interval": 1.12,
+    "element": "wind",
+    "flying": true,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.25,
+      "earth": -0.15,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 12,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cyberpunk_ranged",
+    "name": "Siber Keskin Nişancı",
+    "hp": 68,
+    "atk": 17,
+    "def": 3,
+    "speed": 85,
+    "range": 450,
+    "attack_interval": 1.8,
+    "element": "wind",
+    "flying": false,
+    "ranged": true,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.25,
+      "earth": -0.15,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 14,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cyberpunk_tank",
+    "name": "Ağır İsyancı Meki",
+    "hp": 253,
+    "atk": 29,
+    "def": 9,
+    "speed": 56,
+    "range": 44,
+    "attack_interval": 1.72,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.25,
+      "earth": -0.15,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.45
+    },
+    "gold": 21,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "boss_cyberpunk",
+    "name": "Apex Meka-Şogun",
+    "hp": 1976,
+    "atk": 53,
+    "def": 12,
+    "speed": 44,
+    "range": 58,
+    "attack_interval": 1.88,
+    "element": "wind",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.25,
+      "earth": -0.15,
+      "water": 0.0,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.5,
+      "freeze": 0.5,
+      "burn": 0.25,
+      "knockback": 0.85
+    },
+    "gold": 262,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cosmic_grunt",
+    "name": "Hiçlik Tarikatçısı",
+    "hp": 78,
+    "atk": 14,
+    "def": 4,
+    "speed": 102,
+    "range": 34,
+    "attack_interval": 1.25,
+    "element": "water",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.2,
+      "water": 0.2,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 11,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cosmic_runner",
+    "name": "Kozmik Avcı",
+    "hp": 53,
+    "atk": 14,
+    "def": 2,
+    "speed": 188,
+    "range": 30,
+    "attack_interval": 0.92,
+    "element": "water",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.2,
+      "water": 0.2,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 11,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cosmic_flyer",
+    "name": "Astral Manta",
+    "hp": 64,
+    "atk": 15,
+    "def": 2,
+    "speed": 138,
+    "range": 42,
+    "attack_interval": 1.12,
+    "element": "water",
+    "flying": true,
+    "ranged": false,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.2,
+      "water": 0.2,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 13,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cosmic_ranged",
+    "name": "Hiçlik Dokuyucusu",
+    "hp": 75,
+    "atk": 18,
+    "def": 3,
+    "speed": 85,
+    "range": 450,
+    "attack_interval": 1.8,
+    "element": "water",
+    "flying": false,
+    "ranged": true,
+    "is_heavy": false,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.2,
+      "water": 0.2,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.0
+    },
+    "gold": 15,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "cosmic_tank",
+    "name": "Göksel Dikilitaş Golemi",
+    "hp": 278,
+    "atk": 32,
+    "def": 9,
+    "speed": 56,
+    "range": 44,
+    "attack_interval": 1.72,
+    "element": "water",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.2,
+      "water": 0.2,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.0,
+      "freeze": 0.0,
+      "burn": 0.0,
+      "knockback": 0.45
+    },
+    "gold": 22,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
+  },
+  {
+    "id": "boss_cosmic",
+    "name": "Kadim Astral Titan",
+    "hp": 2172,
+    "atk": 57,
+    "def": 12,
+    "speed": 44,
+    "range": 58,
+    "attack_interval": 1.88,
+    "element": "water",
+    "flying": false,
+    "ranged": false,
+    "is_heavy": true,
+    "resist": {
+      "wind": 0.0,
+      "earth": 0.2,
+      "water": 0.2,
+      "fire": 0.0
+    },
+    "status_resist": {
+      "stun": 0.5,
+      "freeze": 0.5,
+      "burn": 0.25,
+      "knockback": 0.85
+    },
+    "gold": 278,
+    "scene": "res://scenes/enemies/enemy_base.tscn"
   }
 ]

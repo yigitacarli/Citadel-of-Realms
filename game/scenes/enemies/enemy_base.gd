@@ -1,6 +1,9 @@
 class_name EnemyBase
 extends Area2D
 
+const EnemyGrounding = preload("res://scenes/enemies/enemy_grounding.gd")
+const RealmSpriteAnim = preload("res://scenes/enemies/realm_sprite_animation.gd")
+
 enum State { WALK, ATTACK, DEAD }
 
 signal died(enemy: EnemyBase, gold_reward: int)
@@ -47,6 +50,8 @@ var _is_targeted: bool = false
 var _flash_timer: float = 0.0
 var _hp_bar_timer: float = 0.0
 var _walk_time: float = 0.0
+var _dust_timer: float = 0.0
+var _realm_tint: Color = Color.WHITE
 var _lunge_x: float = 0.0
 var _death_timer: float = 0.0
 var _grunt_animation: AnimatedSprite2D = null
@@ -55,6 +60,8 @@ var _flyer_animation: AnimatedSprite2D = null
 var _ranged_animation: AnimatedSprite2D = null
 var _tank_animation: AnimatedSprite2D = null
 var _boss_forest_animation: AnimatedSprite2D = null
+var _desert_animation: AnimatedSprite2D = null
+var _realm_animation: AnimatedSprite2D = null
 
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: Sprite2D = $Visual/Sprite
@@ -98,6 +105,9 @@ func setup_from_dict(data: Dictionary, wall_x: float) -> void:
 	_configure_ranged_animation()
 	_configure_tank_animation()
 	_configure_boss_forest_animation()
+	_configure_desert_animation()
+	_configure_realm_animation()
+	_apply_visual_grounding()
 	if _hp_bar != null:
 		_hp_bar.max_value = float(max_hp)
 		_hp_bar.value = float(current_hp)
@@ -185,6 +195,11 @@ func _physics_process(delta: float) -> void:
 				speed_mult *= 0.75
 			position.x -= move_speed * speed_mult * delta
 			_walk_time += delta * speed_mult * (1.2 if move_speed > 140.0 else 1.0)
+			if not flying:
+				_dust_timer += delta * speed_mult
+				if _dust_timer >= (0.52 if is_heavy else 0.42):
+					_dust_timer = 0.0
+					EnemyGrounding.spawn_footstep_dust(self, global_position, _realm_tint, is_heavy)
 			var bounce: float = absf(sin(_walk_time * 7.5)) * (10.0 if flying else 6.0)
 			if _active_animation() == null:
 				_visual.position = Vector2(_lunge_x, -bounce)
@@ -336,12 +351,12 @@ func _sync_grunt_animation() -> void:
 	else:
 		var pose: int = 0
 		if _lunge_x < 0.0:
-			var impact_frame: int = 3 if _flyer_animation != null else (4 if _runner_animation != null or _ranged_animation != null or _tank_animation != null or _boss_forest_animation != null else 5)
+			var impact_frame: int = 3 if _flyer_animation != null else (4 if _desert_animation != null or _runner_animation != null or _ranged_animation != null or _tank_animation != null or _boss_forest_animation != null else 5)
 			pose = impact_frame + mini(7 - impact_frame, int((18.0 + _lunge_x) / 18.0 * float(8 - impact_frame)))
 		else:
 			var windup_duration: float = minf(0.28, attack_interval * 0.35)
 			if windup_duration > 0.0 and _attack_timer < windup_duration:
-				var windup_last: int = 2 if _flyer_animation != null else (3 if _runner_animation != null or _ranged_animation != null or _tank_animation != null or _boss_forest_animation != null else 4)
+				var windup_last: int = 2 if _flyer_animation != null else (3 if _desert_animation != null or _runner_animation != null or _ranged_animation != null or _tank_animation != null or _boss_forest_animation != null else 4)
 				pose = mini(windup_last, 1 + int((1.0 - _attack_timer / windup_duration) * float(windup_last)))
 		active.set_pose("attack", pose)
 
@@ -395,20 +410,26 @@ func _configure_boss_forest_animation() -> void:
 func _add_ground_shadow(rx: float, ry: float) -> void:
 	if _visual.get_node_or_null("GroundShadow") != null:
 		return
-	var shadow := Polygon2D.new()
-	shadow.name = "GroundShadow"
-	shadow.z_index = -1
-	shadow.position = Vector2(0.0, -2.0)
-	shadow.color = Color(0.03, 0.04, 0.05, 0.46)
-	var pts := PackedVector2Array()
-	for i in range(16):
-		var a: float = TAU * float(i) / 16.0
-		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
-	shadow.polygon = pts
-	_visual.add_child(shadow)
+	_visual.add_child(EnemyGrounding.create_soft_shadow(rx, ry))
+
+
+func _apply_visual_grounding() -> void:
+	if not is_node_ready():
+		return
+	_realm_tint = EnemyGrounding.get_realm_tint()
+	var active: AnimatedSprite2D = _active_animation()
+	EnemyGrounding.apply_grounding_material(active if active != null else _sprite, _realm_tint)
+
+
+func has_sprite_animation() -> bool:
+	return _active_animation() != null
 
 
 func _active_animation() -> AnimatedSprite2D:
+	if _realm_animation != null:
+		return _realm_animation
+	if _desert_animation != null:
+		return _desert_animation
 	if _boss_forest_animation != null:
 		return _boss_forest_animation
 	if _tank_animation != null:
@@ -418,3 +439,46 @@ func _active_animation() -> AnimatedSprite2D:
 	if _flyer_animation != null:
 		return _flyer_animation
 	return _runner_animation if _runner_animation != null else _grunt_animation
+
+
+func _configure_desert_animation() -> void:
+	var scripts: Dictionary = {
+		"desert_grunt": preload("res://scenes/enemies/desert_grunt_animation.gd"),
+		"desert_runner": preload("res://scenes/enemies/desert_runner_animation.gd"),
+		"desert_flyer": preload("res://scenes/enemies/desert_flyer_animation.gd"),
+		"desert_ranged": preload("res://scenes/enemies/desert_ranged_animation.gd"),
+		"desert_tank": preload("res://scenes/enemies/desert_tank_animation.gd"),
+		"boss_desert": preload("res://scenes/enemies/boss_desert_animation.gd"),
+	}
+	if not scripts.has(enemy_id) or not is_node_ready() or _desert_animation != null:
+		return
+	for pose: String in ["walk", "attack", "death"]:
+		if not ResourceLoader.exists("res://assets/sprites/enemies/%s_%s.png" % [enemy_id, pose]):
+			return
+	var animation_script: Script = scripts[enemy_id]
+	_desert_animation = animation_script.new() as AnimatedSprite2D
+	_visual.add_child(_desert_animation)
+	_sprite.visible = false
+	if enemy_id == "boss_desert":
+		$Visual/Shadow.visible = false
+	elif not flying:
+		$Visual/Shadow.visible = false
+		_add_ground_shadow(56.0 if is_heavy else 38.0, 17.0 if is_heavy else 12.0)
+
+
+func _configure_realm_animation() -> void:
+	if _active_animation() != null or not is_node_ready() or enemy_id.is_empty():
+		return
+	for pose: String in ["walk", "attack", "death"]:
+		if not ResourceLoader.exists("res://assets/sprites/enemies/%s_%s.png" % [enemy_id, pose]):
+			return
+	var anim: AnimatedSprite2D = RealmSpriteAnim.new() as AnimatedSprite2D
+	anim.call("configure", enemy_id, flying, is_heavy)
+	_realm_animation = anim
+	_visual.add_child(_realm_animation)
+	_sprite.visible = false
+	if enemy_id.begins_with("boss_"):
+		$Visual/Shadow.visible = false
+	elif not flying:
+		$Visual/Shadow.visible = false
+		_add_ground_shadow(56.0 if is_heavy else 38.0, 17.0 if is_heavy else 12.0)

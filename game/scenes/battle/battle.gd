@@ -2,6 +2,7 @@ class_name BattleScene
 extends Node2D
 
 const ENEMY_PROJ_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_projectile.tscn")
+const EndlessWaveGen = preload("res://scripts/endless_wave_generator.gd")
 
 var _loadout: Dictionary = {}
 var _bonuses: Dictionary = {}
@@ -18,6 +19,8 @@ var enable_wave_cards: bool = true
 var _gold_committed: bool = false
 var _second_wind_used: bool = false
 var _stage_id: int = 1
+var _is_endless: bool = false
+var _endless_waves_cleared: int = 0
 var _gold_earned: int = 0
 var _kills: int = 0
 var _turrets: Array[WallTurret] = []
@@ -46,6 +49,7 @@ var _card_picker: WaveCardPicker = null
 
 
 func _ready() -> void:
+	_is_endless = GameState.is_endless_mode
 	_stage_id = clampi(GameState.current_stage, 1, maxi(1, DataDB.get_stage_count()))
 	_loadout = GameState.get_battle_loadout()
 	_bonuses = _loadout.get("bonuses", {}) as Dictionary
@@ -117,7 +121,10 @@ func _ready() -> void:
 	_update_mana_text()
 	_update_gold_text()
 	AudioManager.play_music("music_battle", -15.0)
-	wave_spawner.start_stage(_stage_id)
+	if _is_endless:
+		wave_spawner.start_endless()
+	else:
+		wave_spawner.start_stage(_stage_id)
 
 
 func _input(event: InputEvent) -> void:
@@ -255,6 +262,7 @@ func _on_archer_crit_landed() -> void:
 
 func _on_skill_mana_spent(amount: float) -> void:
 	_mana = maxf(0.0, _mana - amount)
+	GameState.record_stat("spells_cast", 1)
 	_update_mana_text()
 
 
@@ -282,6 +290,21 @@ func _on_castle_destroyed() -> void:
 	_freeze_battle()
 	_update_hp_text()
 	AudioManager.play_sfx("defeat", -2.0, 0.0)
+	if _is_endless:
+		var is_new_best: bool = GameState.record_endless_run(_endless_waves_cleared, _kills, _gold_earned)
+		var rewards: Dictionary = EndlessWaveGen.compute_endless_rewards(_endless_waves_cleared, _kills)
+		var total_gold: int = _gold_earned + int(rewards.get("gold", 0))
+		var bonus_gems: int = int(rewards.get("gems", 0))
+		var loot: Dictionary = {"materials": rewards.get("materials", {}), "relic_shards": {}}
+		GameState.add_currencies(total_gold, bonus_gems)
+		GameState.apply_loot_bundle(loot)
+		SaveManager.save_game()
+		_gold_committed = true
+		_update_gold_text()
+		var record_tag: String = "  ★ YENİ REKOR!" if is_new_best else ""
+		set_wave_text("Sonsuz Mod Bitti • Dalga %d%s" % [_endless_waves_cleared, record_tag])
+		result_screen.show_result(_endless_waves_cleared >= 5, mini(3, _endless_waves_cleared / 5), _kills, total_gold, false, bonus_gems, loot)
+		return
 	set_wave_text("Yenilgi — Kale Yıkıldı!")
 	if _gold_earned > 0:
 		GameState.add_currencies(_gold_earned, 0)
@@ -298,9 +321,15 @@ func _on_wave_started(wave_index: int, total_waves: int) -> void:
 		if heal_pct > 0.0:
 			castle.heal(maxi(1, int(round(float(castle.max_hp) * heal_pct))))
 			_update_hp_text()
-	set_wave_text("Bölüm %d • Dalga %d / %d" % [_stage_id, wave_index, total_waves])
-	if wave_progress != null and total_waves > 0:
-		wave_progress.value = (float(wave_index - 1) / float(total_waves)) * 100.0
+	if _is_endless:
+		var shown_best: int = maxi(GameState.endless_best_wave, _endless_waves_cleared)
+		set_wave_text("Sonsuz Mod • Dalga %d  (Rekor: %d)" % [wave_index, shown_best])
+		if wave_progress != null:
+			wave_progress.value = float(((wave_index - 1) % 5) * 20)
+	else:
+		set_wave_text("Bölüm %d • Dalga %d / %d" % [_stage_id, wave_index, total_waves])
+		if wave_progress != null and total_waves > 0:
+			wave_progress.value = (float(wave_index - 1) / float(total_waves)) * 100.0
 
 
 func _on_enemy_spawned(enemy: EnemyBase) -> void:
@@ -365,6 +394,10 @@ func _add_audio_toggle_button() -> void:
 
 
 func _on_wave_cleared(completed_wave: int, total_waves: int) -> void:
+	if _is_endless:
+		_endless_waves_cleared = maxi(_endless_waves_cleared, completed_wave)
+		if completed_wave % 2 != 0:
+			return
 	if _is_battle_over or not enable_wave_cards or _card_picker == null:
 		return
 	var pool: Array[Dictionary] = DataDB.get_all_wave_cards()
@@ -445,10 +478,13 @@ func _on_boss_spawned(boss_name: String) -> void:
 	trigger_shake(14.0)
 
 
-func _on_enemy_died(_enemy: EnemyBase, gold: int) -> void:
+func _on_enemy_died(enemy: EnemyBase, gold: int) -> void:
 	if _is_battle_over:
 		return
 	_kills += 1
+	GameState.record_stat("total_kills", 1)
+	if enemy != null and enemy.enemy_id.begins_with("boss_"):
+		GameState.record_stat("bosses_killed", 1)
 	_gold_earned += maxi(1, int(round(float(gold) * GameState.get_bonus_gold_mult())))
 	var heal_kill: float = float(_bonuses.get("kill_heal_wall", 0.0))
 	if heal_kill > 0.0:
@@ -496,8 +532,10 @@ func _on_next_stage_requested() -> void:
 
 
 func _on_stage_select_requested() -> void:
+	GameState.is_endless_mode = false
 	get_tree().change_scene_to_file("res://scenes/ui/stage_select.tscn")
 
 
 func _on_fortress_hub_requested() -> void:
+	GameState.is_endless_mode = false
 	get_tree().change_scene_to_file("res://scenes/ui/fortress_hub.tscn")
