@@ -1,0 +1,356 @@
+class_name BattleHud
+extends Control
+
+signal menu_requested
+signal audio_toggled(enabled: bool)
+
+const GOLD_ICON_PATH := "res://assets/icons/materials/currency_gold.png"
+const GEM_ICON_PATH := "res://assets/icons/materials/currency_gems.png"
+const PAUSE_TEX_PATH := "res://assets/ui/hud/hud_pause_btn.png"
+const SOUND_ON_PATH := "res://assets/ui/hud/hud_sound_on.png"
+const SOUND_OFF_PATH := "res://assets/ui/hud/hud_sound_off.png"
+const CREST_ORB_PATH := "res://assets/ui/hud/hud_crest_orb.png"
+const BOSS_EMBLEM_PATH := "res://assets/ui/hud/hud_wave_boss_emblem.png"
+
+const SkillSlotScript = preload("res://scenes/battle/skill_slot_button.gd")
+
+var skill_buttons: Array[Button] = []
+
+var _gold_lbl: Label = null
+var _gem_lbl: Label = null
+var _stage_lbl: Label = null
+var _wave_sub_lbl: Label = null
+var _wave_progress_ratio: float = 0.0
+var _wave_bar_node: Control = null
+
+var _hp_cur: float = 200.0
+var _hp_trail: float = 200.0
+var _hp_max: float = 200.0
+var _mana_cur: float = 100.0
+var _mana_max: float = 100.0
+var _bars_canvas: Control = null
+
+var _sound_btn: Button = null
+var _boss_emblem_tex: Texture2D = null
+var _crest_orb_tex: Texture2D = null
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(BOSS_EMBLEM_PATH):
+		_boss_emblem_tex = load(BOSS_EMBLEM_PATH) as Texture2D
+	if ResourceLoader.exists(CREST_ORB_PATH):
+		_crest_orb_tex = load(CREST_ORB_PATH) as Texture2D
+	_build_top_bar()
+	_build_bottom_left_status()
+	_build_bottom_right_skills()
+
+
+func _process(delta: float) -> void:
+	if _hp_trail > _hp_cur:
+		_hp_trail = move_toward(_hp_trail, _hp_cur, maxf(45.0, (_hp_trail - _hp_cur) * 3.2) * delta)
+		if _bars_canvas != null:
+			_bars_canvas.queue_redraw()
+	elif _hp_trail < _hp_cur:
+		_hp_trail = _hp_cur
+
+
+func set_currencies(gold_val: int, gem_val: int) -> void:
+	if _gold_lbl != null:
+		_gold_lbl.text = str(gold_val)
+	if _gem_lbl != null:
+		_gem_lbl.text = str(gem_val)
+
+
+func set_stage_title(title_text: String, sub_text: String = "") -> void:
+	if _stage_lbl != null:
+		_stage_lbl.text = title_text
+	if _wave_sub_lbl != null and not sub_text.is_empty():
+		_wave_sub_lbl.text = sub_text
+
+
+func set_wave_progress(ratio_0_to_1: float) -> void:
+	_wave_progress_ratio = clampf(ratio_0_to_1, 0.0, 1.0)
+	if _wave_bar_node != null:
+		_wave_bar_node.queue_redraw()
+
+
+func set_hp_values(cur_hp: float, max_hp_val: float) -> void:
+	_hp_max = maxf(1.0, max_hp_val)
+	if cur_hp > _hp_cur:
+		_hp_trail = cur_hp
+	_hp_cur = clampf(cur_hp, 0.0, _hp_max)
+	if _bars_canvas != null:
+		_bars_canvas.queue_redraw()
+
+
+func set_mana_values(cur_mana: float, max_mana_val: float) -> void:
+	_mana_max = maxf(1.0, max_mana_val)
+	_mana_cur = clampf(cur_mana, 0.0, _mana_max)
+	if _bars_canvas != null:
+		_bars_canvas.queue_redraw()
+
+
+func _build_top_bar() -> void:
+	var left_row := HBoxContainer.new()
+	left_row.position = Vector2(22, 16)
+	left_row.add_theme_constant_override("separation", 14)
+	left_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(left_row)
+
+	var pause_btn := _make_circle_icon_btn(64, PAUSE_TEX_PATH, "||")
+	pause_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("ui_click", -4.0, 0.04)
+		menu_requested.emit()
+	)
+	left_row.add_child(pause_btn)
+
+	_sound_btn = _make_circle_icon_btn(56, SOUND_ON_PATH if AudioManager.sfx_enabled else SOUND_OFF_PATH, "♪" if AudioManager.sfx_enabled else "✕")
+	_sound_btn.pressed.connect(func() -> void:
+		var next_state: bool = not AudioManager.sfx_enabled
+		AudioManager.set_audio_enabled(next_state)
+		_refresh_sound_btn(next_state)
+		audio_toggled.emit(next_state)
+		if next_state:
+			AudioManager.play_sfx("ui_click", -4.0, 0.04)
+	)
+	left_row.add_child(_sound_btn)
+
+	var gold_pair := _make_currency_pill(GOLD_ICON_PATH, Color(1.0, 0.88, 0.36))
+	_gold_lbl = gold_pair["label"] as Label
+	left_row.add_child(gold_pair["node"] as Control)
+
+	var gem_pair := _make_currency_pill(GEM_ICON_PATH, Color(0.55, 0.88, 1.0))
+	_gem_lbl = gem_pair["label"] as Label
+	left_row.add_child(gem_pair["node"] as Control)
+
+	# Centered top stage title
+	_stage_lbl = Label.new()
+	_stage_lbl.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_stage_lbl.offset_top = 14
+	_stage_lbl.offset_bottom = 58
+	_stage_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stage_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage_lbl.add_theme_font_override("font", FortressStyle.title_font())
+	_stage_lbl.add_theme_font_size_override("font_size", 30)
+	_stage_lbl.add_theme_color_override("font_color", Color(0.98, 0.91, 0.72))
+	_stage_lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.96))
+	_stage_lbl.add_theme_constant_override("outline_size", 7)
+	add_child(_stage_lbl)
+
+	# Top-right sword wave progress bar
+	var right_box := VBoxContainer.new()
+	right_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	right_box.offset_left = -430
+	right_box.offset_right = -24
+	right_box.offset_top = 14
+	right_box.offset_bottom = 86
+	right_box.add_theme_constant_override("separation", 2)
+	right_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(right_box)
+
+	_wave_bar_node = Control.new()
+	_wave_bar_node.custom_minimum_size = Vector2(400, 44)
+	_wave_bar_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wave_bar_node.draw.connect(_draw_sword_wave_bar)
+	right_box.add_child(_wave_bar_node)
+
+	_wave_sub_lbl = Label.new()
+	_wave_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_wave_sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wave_sub_lbl.add_theme_font_override("font", FortressStyle.title_font())
+	_wave_sub_lbl.add_theme_font_size_override("font_size", 18)
+	_wave_sub_lbl.add_theme_color_override("font_color", Color(0.92, 0.85, 0.68))
+	_wave_sub_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.95))
+	_wave_sub_lbl.add_theme_constant_override("outline_size", 5)
+	right_box.add_child(_wave_sub_lbl)
+
+
+func _build_bottom_left_status() -> void:
+	_bars_canvas = Control.new()
+	_bars_canvas.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_bars_canvas.offset_left = 20
+	_bars_canvas.offset_right = 470
+	_bars_canvas.offset_top = -112
+	_bars_canvas.offset_bottom = -14
+	_bars_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bars_canvas.draw.connect(_draw_bottom_left_bars)
+	add_child(_bars_canvas)
+
+
+func _build_bottom_right_skills() -> void:
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	row.offset_left = -410
+	row.offset_right = -24
+	row.offset_top = -126
+	row.offset_bottom = -14
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(row)
+
+	skill_buttons.clear()
+	for i in range(3):
+		var slot: Button = SkillSlotScript.new() as Button
+		slot.name = "SkillSlot%d" % i
+		row.add_child(slot)
+		skill_buttons.append(slot)
+
+
+func _draw_sword_wave_bar() -> void:
+	var c: Control = _wave_bar_node
+	var bar_x: float = 18.0
+	var bar_y: float = 15.0
+	var bar_w: float = 330.0
+	var bar_h: float = 14.0
+
+	# Pointed sword-blade dark track
+	var blade := PackedVector2Array([
+		Vector2(bar_x - 14.0, bar_y + bar_h * 0.5),
+		Vector2(bar_x, bar_y),
+		Vector2(bar_x + bar_w, bar_y),
+		Vector2(bar_x + bar_w, bar_y + bar_h),
+		Vector2(bar_x, bar_y + bar_h),
+	])
+	c.draw_colored_polygon(blade, Color(0.08, 0.07, 0.10, 0.92))
+	var fill_w: float = bar_w * _wave_progress_ratio
+	if fill_w > 1.0:
+		c.draw_rect(Rect2(bar_x, bar_y + 2.0, fill_w, bar_h - 4.0), Color(0.94, 0.68, 0.18, 0.98))
+		c.draw_rect(Rect2(bar_x, bar_y + 2.0, fill_w, (bar_h - 4.0) * 0.42), Color(1.0, 0.90, 0.55, 0.75))
+	var outline_pts := PackedVector2Array(blade)
+	outline_pts.append(blade[0])
+	c.draw_polyline(outline_pts, Color(0.72, 0.58, 0.30, 0.95), 2.2, true)
+
+	# Sword crossguard & boss crest on right end
+	var gx: float = bar_x + bar_w + 4.0
+	var cy: float = bar_y + bar_h * 0.5
+	c.draw_rect(Rect2(gx - 3.0, cy - 16.0, 6.0, 32.0), Color(0.68, 0.54, 0.26, 1.0))
+	if _boss_emblem_tex != null:
+		c.draw_texture_rect(_boss_emblem_tex, Rect2(gx - 18.0, cy - 22.0, 44.0, 44.0), false)
+	else:
+		c.draw_circle(Vector2(gx + 16.0, cy), 17.0, Color(0.14, 0.08, 0.10, 0.96))
+		c.draw_arc(Vector2(gx + 16.0, cy), 17.0, 0.0, TAU, 24, Color(0.84, 0.66, 0.30, 1.0), 2.5, true)
+		c.draw_circle(Vector2(gx + 11.0, cy - 2.0), 3.0, Color(1.0, 0.25, 0.22, 1.0))
+		c.draw_circle(Vector2(gx + 21.0, cy - 2.0), 3.0, Color(1.0, 0.25, 0.22, 1.0))
+
+
+func _draw_bottom_left_bars() -> void:
+	var c: Control = _bars_canvas
+	var orb_center := Vector2(46.0, 50.0)
+	var orb_r: float = 40.0
+	var bar_x: float = 78.0
+
+	# HP bar (sleek tapered medieval blade bar, no bulky background box)
+	var hp_w: float = 330.0
+	var hp_h: float = 26.0
+	var hp_y: float = 24.0
+	_draw_sleek_bar(c, Rect2(bar_x, hp_y, hp_w, hp_h), _hp_cur / _hp_max, _hp_trail / _hp_max, Color(0.84, 0.14, 0.16, 1.0), Color(1.0, 0.52, 0.36, 0.90), "%d / %d" % [int(round(_hp_cur)), int(round(_hp_max))], 17)
+
+	# Mana bar tucked directly underneath
+	var mp_w: float = 286.0
+	var mp_h: float = 20.0
+	var mp_y: float = hp_y + hp_h + 7.0
+	_draw_sleek_bar(c, Rect2(bar_x, mp_y, mp_w, mp_h), _mana_cur / _mana_max, _mana_cur / _mana_max, Color(0.14, 0.52, 0.94, 1.0), Color(0.45, 0.82, 1.0, 0.80), "%d / %d" % [int(floor(_mana_cur)), int(round(_mana_max))], 14)
+
+	# Circular Fortress Crest / Crystal Medallion anchoring left side
+	c.draw_circle(orb_center + Vector2(0.0, 4.0), orb_r + 2.0, Color(0.0, 0.0, 0.0, 0.55))
+	if _crest_orb_tex != null:
+		c.draw_texture_rect(_crest_orb_tex, Rect2(orb_center - Vector2(orb_r, orb_r), Vector2(orb_r * 2.0, orb_r * 2.0)), false)
+	else:
+		c.draw_circle(orb_center, orb_r, Color(0.09, 0.10, 0.15, 0.98))
+		c.draw_circle(orb_center, orb_r * 0.68, Color(0.16, 0.46, 0.88, 0.95))
+		c.draw_circle(orb_center + Vector2(-6.0, -7.0), orb_r * 0.28, Color(0.65, 0.92, 1.0, 0.82))
+		c.draw_arc(orb_center, orb_r, 0.0, TAU, 36, Color(0.12, 0.09, 0.07, 1.0), 7.0, true)
+		c.draw_arc(orb_center, orb_r, 0.0, TAU, 36, Color(0.82, 0.66, 0.32, 1.0), 3.4, true)
+
+
+func _draw_sleek_bar(c: Control, r: Rect2, ratio: float, trail_ratio: float, fill_col: Color, hi_col: Color, label_txt: String, font_sz: int) -> void:
+	var tip: float = 12.0
+	var poly := PackedVector2Array([
+		r.position,
+		Vector2(r.end.x, r.position.y),
+		Vector2(r.end.x + tip, r.position.y + r.size.y * 0.5),
+		Vector2(r.end.x, r.end.y),
+		Vector2(r.position.x, r.end.y),
+	])
+	c.draw_colored_polygon(poly, Color(0.06, 0.05, 0.08, 0.88))
+	if trail_ratio > ratio + 0.005:
+		c.draw_rect(Rect2(r.position.x + 2.0, r.position.y + 2.0, (r.size.x - 4.0) * clampf(trail_ratio, 0.0, 1.0), r.size.y - 4.0), Color(1.0, 0.86, 0.55, 0.85))
+	var fw: float = (r.size.x - 4.0) * clampf(ratio, 0.0, 1.0)
+	if fw > 1.0:
+		c.draw_rect(Rect2(r.position.x + 2.0, r.position.y + 2.0, fw, r.size.y - 4.0), fill_col)
+		c.draw_rect(Rect2(r.position.x + 2.0, r.position.y + 2.0, fw, (r.size.y - 4.0) * 0.42), hi_col)
+	var border := PackedVector2Array(poly)
+	border.append(poly[0])
+	c.draw_polyline(border, Color(0.76, 0.62, 0.32, 0.96), 2.2, true)
+	var font: Font = FortressStyle.title_font()
+	var tsize: Vector2 = font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, font_sz)
+	var tpos := Vector2(r.position.x + (r.size.x - tsize.x) * 0.5, r.position.y + r.size.y * 0.5 + tsize.y * 0.28)
+	c.draw_string_outline(font, tpos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, 4, Color(0.02, 0.02, 0.04, 0.96))
+	c.draw_string(font, tpos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, Color(0.98, 0.96, 0.90, 1.0))
+
+
+func _make_circle_icon_btn(px: int, tex_path: String, fallback_glyph: String) -> Button:
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(px, px)
+	btn.flat = true
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if ResourceLoader.exists(tex_path):
+		btn.icon = load(tex_path) as Texture2D
+		btn.expand_icon = true
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		btn.text = fallback_glyph
+		btn.add_theme_font_override("font", FortressStyle.title_font())
+		btn.add_theme_font_size_override("font_size", int(px * 0.36))
+		btn.add_theme_color_override("font_color", Color(0.98, 0.88, 0.58))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.11, 0.09, 0.10, 0.92)
+		sb.border_color = Color(0.80, 0.64, 0.32, 1.0)
+		sb.set_border_width_all(3)
+		sb.set_corner_radius_all(px / 2)
+		btn.add_theme_stylebox_override("normal", sb)
+		var hover := sb.duplicate() as StyleBoxFlat
+		hover.bg_color = Color(0.18, 0.14, 0.14, 0.96)
+		btn.add_theme_stylebox_override("hover", hover)
+		btn.add_theme_stylebox_override("pressed", hover)
+	return btn
+
+
+func _refresh_sound_btn(enabled: bool) -> void:
+	if _sound_btn == null:
+		return
+	var path: String = SOUND_ON_PATH if enabled else SOUND_OFF_PATH
+	if ResourceLoader.exists(path):
+		_sound_btn.icon = load(path) as Texture2D
+		_sound_btn.text = ""
+	else:
+		_sound_btn.text = "♪" if enabled else "✕"
+
+
+func _make_currency_pill(icon_path: String, text_col: Color) -> Dictionary:
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 6)
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(icon_path):
+		var icon := TextureRect.new()
+		icon.texture = load(icon_path) as Texture2D
+		icon.custom_minimum_size = Vector2(34, 34)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hbox.add_child(icon)
+	var lbl := Label.new()
+	lbl.text = "0"
+	lbl.add_theme_font_override("font", FortressStyle.title_font())
+	lbl.add_theme_font_size_override("font_size", 26)
+	lbl.add_theme_color_override("font_color", text_col)
+	lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.96))
+	lbl.add_theme_constant_override("outline_size", 6)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_child(lbl)
+	return {"node": hbox, "label": lbl}

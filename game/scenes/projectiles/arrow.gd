@@ -67,6 +67,27 @@ func setup(
 		spr.scale = Vector2(0.45, 0.45)
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(spr)
+	_attach_motion_trail()
+
+
+func _attach_motion_trail() -> void:
+	var trail := Line2D.new()
+	trail.z_index = -1
+	var trail_len: float = 54.0 if _is_crit else 36.0
+	trail.points = PackedVector2Array([Vector2(-trail_len, 0.0), Vector2(-4.0, 0.0)])
+	trail.width = 5.0 if _is_crit else 3.2
+	var col := Color(1.0, 0.90, 0.55, 0.72)
+	match atk_element:
+		"fire": col = Color(1.0, 0.45, 0.14, 0.78)
+		"water": col = Color(0.42, 0.85, 1.0, 0.78)
+		"wind": col = Color(0.55, 1.0, 0.88, 0.78)
+		"earth": col = Color(0.68, 0.94, 0.42, 0.75)
+	if _is_crit:
+		col = Color(1.0, 0.88, 0.25, 0.92)
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(col.r, col.g, col.b, 0.0), col])
+	trail.gradient = grad
+	add_child(trail)
 
 
 func _physics_process(delta: float) -> void:

@@ -3,6 +3,8 @@ extends Node2D
 
 const ENEMY_PROJ_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_projectile.tscn")
 const EndlessWaveGen = preload("res://scripts/endless_wave_generator.gd")
+const BattleHudScript = preload("res://scenes/battle/battle_hud.gd")
+const RealmAtmosphereScript = preload("res://scenes/battle/realm_atmosphere.gd")
 
 var _loadout: Dictionary = {}
 var _bonuses: Dictionary = {}
@@ -27,6 +29,8 @@ var _turrets: Array[WallTurret] = []
 var _moat: LavaMoat = null
 var _skill_controller: SkillController = null
 var _card_picker: WaveCardPicker = null
+var _battle_hud: Control = null
+var _atmosphere: Node2D = null
 
 @onready var castle: Castle = $Castle
 @onready var archer: Archer = $Archer
@@ -63,14 +67,22 @@ func _ready() -> void:
 	archer.crit_landed.connect(_on_archer_crit_landed)
 
 	var realm: Dictionary = DataDB.get_realm_for_stage(_stage_id)
+	var realm_id: String = str(realm.get("id", "forest"))
+	var realm_tint: Color = Color(str(realm.get("tint", "#ffffff")))
 	var bg_node: Sprite2D = $Background/ForestBg
-	var realm_bg_path: String = "res://assets/sprites/realms/bg_%s.png" % str(realm.get("id", "forest"))
+	var realm_bg_path: String = "res://assets/sprites/realms/bg_%s.png" % realm_id
 	if ResourceLoader.exists(realm_bg_path):
 		bg_node.texture = load(realm_bg_path) as Texture2D
 		bg_node.modulate = Color.WHITE
 	else:
-		bg_node.modulate = Color(str(realm.get("tint", "#ffffff")))
+		bg_node.modulate = realm_tint
+	castle.set_realm_tint(realm_tint)
 
+	_atmosphere = RealmAtmosphereScript.new() as Node2D
+	add_child(_atmosphere)
+	_atmosphere.call("setup", realm_id, castle.wall_front_x)
+
+	_setup_modern_hud()
 	_setup_fortress_defenses()
 	_max_mana = float(_loadout.get("mana_max", 100.0))
 	_mana_regen = float(_loadout.get("mana_regen", 6.0))
@@ -81,9 +93,14 @@ func _ready() -> void:
 	add_child(_skill_controller)
 	_skill_controller.entities_container = entities
 	_skill_controller.projectiles_container = projectiles
+	var skill_btns: Array[Button] = _battle_hud.get("skill_buttons") if _battle_hud != null else [lightning_btn, fire_rain_btn, frost_nova_btn]
+	if skill_btns.size() >= 3:
+		lightning_btn = skill_btns[0]
+		fire_rain_btn = skill_btns[1]
+		frost_nova_btn = skill_btns[2]
 	_skill_controller.setup(
 		self,
-		[lightning_btn, fire_rain_btn, frost_nova_btn],
+		skill_btns,
 		_loadout.get("skills", []) as Array,
 		float(_bonuses.get("combo_mult_bonus", 0.0))
 	)
@@ -165,6 +182,19 @@ func trigger_shake(strength: float) -> void:
 func set_wave_text(text: String) -> void:
 	if wave_label != null:
 		wave_label.text = text
+	if _battle_hud != null:
+		_battle_hud.call("set_stage_title", text)
+
+
+func _setup_modern_hud() -> void:
+	for legacy_path in ["HUD/TopBar", "HUD/BottomStatus", "HUD/SkillBar"]:
+		var legacy: CanvasItem = get_node_or_null(legacy_path) as CanvasItem
+		if legacy != null:
+			legacy.visible = false
+	_battle_hud = BattleHudScript.new() as Control
+	$HUD.add_child(_battle_hud)
+	$HUD.move_child(_battle_hud, 0)
+	_battle_hud.connect("menu_requested", _on_stage_select_requested)
 
 
 func _style_top_hud() -> void:
@@ -229,15 +259,21 @@ func _freeze_battle() -> void:
 
 func _update_hp_text() -> void:
 	hp_label.text = "Kale Canı: %d / %d" % [castle.current_hp, castle.max_hp]
+	if _battle_hud != null:
+		_battle_hud.call("set_hp_values", float(castle.current_hp), float(castle.max_hp))
 
 
 func _update_mana_text() -> void:
 	mana_label.text = "Mana: %d / %d" % [int(floor(_mana)), int(round(_max_mana))]
+	if _battle_hud != null:
+		_battle_hud.call("set_mana_values", _mana, _max_mana)
 
 
 func _update_gold_text() -> void:
 	var shown_gold: int = GameState.gold if _gold_committed else (GameState.gold + _gold_earned)
 	gold_label.text = "Altın: %d  •  Elmas: %d" % [shown_gold, GameState.gems]
+	if _battle_hud != null:
+		_battle_hud.call("set_currencies", shown_gold, GameState.gems)
 
 
 func _compute_stars() -> int:
@@ -274,6 +310,7 @@ func _on_skill_aiming_changed(is_aiming: bool) -> void:
 func _on_castle_damaged(_current_hp: int, _max_hp: int, is_heavy: bool) -> void:
 	_update_hp_text()
 	AudioManager.play_sfx("wall_hit", -2.0 if is_heavy else -5.0, 0.08)
+	VfxHelper.spawn_wall_impact(projectiles, Vector2(castle.wall_front_x, randf_range(260.0, 820.0)), is_heavy)
 	trigger_shake(14.0 if is_heavy else 6.0)
 
 
@@ -323,13 +360,21 @@ func _on_wave_started(wave_index: int, total_waves: int) -> void:
 			_update_hp_text()
 	if _is_endless:
 		var shown_best: int = maxi(GameState.endless_best_wave, _endless_waves_cleared)
-		set_wave_text("Sonsuz Mod • Dalga %d  (Rekor: %d)" % [wave_index, shown_best])
+		var ratio_e: float = float((wave_index - 1) % 5) / 5.0
+		set_wave_text("SONSUZ MOD • DALGA %d" % wave_index)
+		if _battle_hud != null:
+			_battle_hud.call("set_stage_title", "SONSUZ MOD • DALGA %d" % wave_index, "Rekor: Dalga %d" % shown_best)
+			_battle_hud.call("set_wave_progress", ratio_e)
 		if wave_progress != null:
-			wave_progress.value = float(((wave_index - 1) % 5) * 20)
+			wave_progress.value = ratio_e * 100.0
 	else:
-		set_wave_text("Bölüm %d • Dalga %d / %d" % [_stage_id, wave_index, total_waves])
+		var ratio_s: float = float(wave_index - 1) / float(maxi(1, total_waves))
+		set_wave_text("BÖLÜM %d" % _stage_id)
+		if _battle_hud != null:
+			_battle_hud.call("set_stage_title", "BÖLÜM %d" % _stage_id, "Dalga %d / %d" % [wave_index, total_waves])
+			_battle_hud.call("set_wave_progress", ratio_s)
 		if wave_progress != null and total_waves > 0:
-			wave_progress.value = (float(wave_index - 1) / float(total_waves)) * 100.0
+			wave_progress.value = ratio_s * 100.0
 
 
 func _on_enemy_spawned(enemy: EnemyBase) -> void:
@@ -483,8 +528,11 @@ func _on_enemy_died(enemy: EnemyBase, gold: int) -> void:
 		return
 	_kills += 1
 	GameState.record_stat("total_kills", 1)
-	if enemy != null and enemy.enemy_id.begins_with("boss_"):
+	var was_boss: bool = enemy != null and enemy.enemy_id.begins_with("boss_")
+	if was_boss:
 		GameState.record_stat("bosses_killed", 1)
+	if enemy != null:
+		VfxHelper.spawn_death_burst(projectiles, enemy.global_position, was_boss)
 	_gold_earned += maxi(1, int(round(float(gold) * GameState.get_bonus_gold_mult())))
 	var heal_kill: float = float(_bonuses.get("kill_heal_wall", 0.0))
 	if heal_kill > 0.0:
@@ -515,6 +563,8 @@ func _on_all_waves_cleared() -> void:
 	_update_gold_text()
 	if wave_progress != null:
 		wave_progress.value = 100.0
+	if _battle_hud != null:
+		_battle_hud.call("set_wave_progress", 1.0)
 	AudioManager.play_sfx("victory", -2.0, 0.0)
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
 	var has_next: bool = _stage_id < DataDB.get_stage_count()

@@ -8,6 +8,7 @@ var music_enabled: bool = true
 
 var _players: Array[AudioStreamPlayer] = []
 var _streams: Dictionary = {}
+var _last_played_ms: Dictionary = {}
 var _next_idx: int = 0
 var _music_player: AudioStreamPlayer = null
 var _current_music: String = ""
@@ -51,14 +52,21 @@ func _preload_all() -> void:
 		"music_battle",
 	]
 	for n in names:
-		var path: String = SFX_DIR + n + ".wav"
-		if ResourceLoader.exists(path):
-			_streams[n] = load(path)
+		for ext in [".ogg", ".mp3", ".wav"]:
+			var path: String = SFX_DIR + n + ext
+			if ResourceLoader.exists(path):
+				_streams[n] = load(path)
+				break
 
 
 func play_sfx(sfx_name: String, volume_db: float = -4.0, pitch_jitter: float = 0.06) -> void:
 	if not sfx_enabled or not _streams.has(sfx_name):
 		return
+	var now_ms: int = Time.get_ticks_msec()
+	var min_gap_ms: int = 45 if sfx_name in ["hit", "bow_shot", "turret_shot"] else 25
+	if now_ms - int(_last_played_ms.get(sfx_name, -9999)) < min_gap_ms:
+		return
+	_last_played_ms[sfx_name] = now_ms
 	var player: AudioStreamPlayer = _players[_next_idx]
 	_next_idx = (_next_idx + 1) % POOL_SIZE
 	player.stream = _streams[sfx_name] as AudioStream

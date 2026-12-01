@@ -42,6 +42,8 @@ func setup(parent_battle: Node2D, buttons: Array[Button], skills_cfg: Array, com
 		var btn: Button = _buttons[i]
 		if i < _skills.size():
 			btn.visible = true
+			if btn.has_method("configure_skill"):
+				btn.call("configure_skill", _skills[i])
 			btn.button_down.connect(_begin_aim.bind(i))
 		else:
 			btn.visible = false
@@ -72,7 +74,11 @@ func sync_buttons(current_mana: float, is_battle_over: bool) -> void:
 		var s: Dictionary = _skills[i]
 		var sid: String = str(s.get("id", ""))
 		var cd_left: float = float(_cooldowns.get(sid, 0.0))
+		var cd_total: float = float(s.get("cooldown", 8.0))
 		var mana_cost: int = int(round(float(s.get("mana", 30.0))))
+		if btn.has_method("update_slot_state"):
+			btn.call("update_slot_state", cd_left, cd_total, current_mana, _enabled and not is_battle_over, _aiming_slot == i)
+			continue
 		var sname: String = str(s.get("name", sid))
 		if cd_left > 0.05:
 			btn.text = "%s (%.1fs)" % [sname, cd_left]

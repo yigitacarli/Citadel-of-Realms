@@ -23,21 +23,71 @@ static func spawn_damage_number(parent: Node2D, world_pos: Vector2, amount: int,
 	if parent == null:
 		return
 	var lbl := Label.new()
-	lbl.text = custom_label if not custom_label.is_empty() else (("%d!" % amount) if is_crit else str(amount))
+	lbl.text = custom_label if not custom_label.is_empty() else (("KRİTİK! %d" % amount) if is_crit else str(amount))
 	lbl.position = world_pos + Vector2(randf_range(-26.0, 26.0), randf_range(-12.0, 12.0))
 	lbl.z_index = 40
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.add_theme_font_size_override("font_size", 32 if is_crit else 24)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.2, 1.0) if is_crit else Color(1.0, 0.96, 0.9, 1.0))
-	lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02, 0.95))
-	lbl.add_theme_constant_override("outline_size", 5)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.34, 0.20, 1.0) if is_crit else Color(1.0, 0.96, 0.9, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.03, 0.01, 0.96))
+	lbl.add_theme_constant_override("outline_size", 6 if is_crit else 5)
 	parent.add_child(lbl)
 
+	if is_crit:
+		lbl.scale = Vector2(1.45, 1.45)
 	var tw: Tween = lbl.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(lbl, "position:y", lbl.position.y - (68.0 if is_crit else 46.0), 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(lbl, "modulate:a", 0.0, 0.65).set_delay(0.16)
+	if is_crit:
+		tw.tween_property(lbl, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "position:y", lbl.position.y - (74.0 if is_crit else 48.0), 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.65).set_delay(0.18)
 	tw.chain().tween_callback(lbl.queue_free)
+
+
+static func spawn_wall_impact(parent: Node2D, world_pos: Vector2, is_heavy: bool = false) -> void:
+	if parent == null:
+		return
+	var debris := _make_glow_particles(
+		world_pos,
+		Color(0.72, 0.66, 0.56, 0.95),
+		14 if is_heavy else 7,
+		0.42,
+		85.0,
+		240.0 if is_heavy else 160.0,
+		Vector2(0.0, 420.0),
+		0.40,
+		0.95 if is_heavy else 0.65
+	)
+	debris.direction = Vector2(1.0, -0.45)
+	debris.spread = 58.0
+	debris.z_index = 28
+	parent.add_child(debris)
+	var tw: Tween = debris.create_tween()
+	tw.tween_interval(0.52)
+	tw.tween_callback(debris.queue_free)
+
+
+static func spawn_death_burst(parent: Node2D, world_pos: Vector2, is_boss: bool = false) -> void:
+	if parent == null:
+		return
+	var puff := _make_glow_particles(
+		world_pos + Vector2(0.0, -28.0),
+		Color(1.0, 0.72, 0.28, 0.95) if is_boss else Color(0.84, 0.78, 0.66, 0.72),
+		28 if is_boss else 10,
+		0.55 if is_boss else 0.34,
+		70.0,
+		290.0 if is_boss else 145.0,
+		Vector2(0.0, -40.0),
+		0.65 if is_boss else 0.40,
+		1.45 if is_boss else 0.85
+	)
+	puff.z_index = 29
+	parent.add_child(puff)
+	if is_boss:
+		_spawn_ring(parent, world_pos + Vector2(0.0, -20.0), 220.0, Color(1.0, 0.68, 0.18, 0.25), Color(1.0, 0.90, 0.45, 0.95), 0.55)
+	var tw: Tween = puff.create_tween()
+	tw.tween_interval(0.65)
+	tw.tween_callback(puff.queue_free)
 
 
 static func spawn_hit_sparks(parent: Node2D, world_pos: Vector2, tint: Color = Color(1.0, 0.88, 0.42, 1.0), amount: int = 8) -> void:

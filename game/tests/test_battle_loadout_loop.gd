@@ -69,7 +69,7 @@ func _test_battle_loadout_wiring() -> void:
 	_check(battle.archer.weapon_element == "wind", "archer uses storm_bow element wind")
 	_check(battle.archer.weapon_special == "chain_spark", "archer uses chain_spark special")
 	_check(battle._skill_controller.get_equipped_skill_id(0) == "wind_blade", "skill slot 0 is wind_blade")
-	_check(battle.lightning_btn.text.begins_with("Rüzgâr Kasırgası"), "HUD button 0 shows Rüzgâr Kasırgası")
+	_check(battle.lightning_btn.tooltip_text.begins_with("Rüzgâr Kasırgası") or battle.lightning_btn.text.begins_with("Rüzgâr Kasırgası"), "HUD button 0 shows Rüzgâr Kasırgası")
 	_check(battle._turrets.size() == 2, "2 turrets spawned")
 	_check(battle._turrets[0].turret_id == "arcane_turret", "turret 0 is arcane_turret")
 	_check(battle._turrets[1].turret_id == "arrow_turret", "turret 1 is arrow_turret")

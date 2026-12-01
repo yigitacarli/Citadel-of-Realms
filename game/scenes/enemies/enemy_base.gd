@@ -177,7 +177,7 @@ func _physics_process(delta: float) -> void:
 	elif _chill_timer > 0.0 or _moat_slow_ratio > 0.0:
 		_sprite.modulate = Color(0.72, 0.90, 1.25, 1.0)
 	else:
-		_sprite.modulate = Color(0.84, 0.86, 0.82, 1.0) if _active_animation() != null else Color.WHITE
+		_sprite.modulate = Color.WHITE
 
 	if _hp_bar_timer > 0.0:
 		_hp_bar_timer = maxf(0.0, _hp_bar_timer - delta)
@@ -207,17 +207,27 @@ func _physics_process(delta: float) -> void:
 				var squash: float = sin(_walk_time * 15.0) * 0.035
 				_visual.scale = Vector2(1.0 - squash, 1.0 + squash)
 			else:
-				_visual.position = Vector2.ZERO
-				_visual.rotation = 0.0
-				_visual.scale = Vector2.ONE
+				var hit_recoil: float = (_flash_timer / 0.10) * 6.0 if _flash_timer > 0.0 else 0.0
+				var subtle_bob: float = absf(sin(_walk_time * 9.0)) * (5.0 if flying else 2.6)
+				var hit_squash: float = (_flash_timer / 0.10) * 0.08 if _flash_timer > 0.0 else sin(_walk_time * 18.0) * 0.02
+				_visual.position = Vector2(hit_recoil, -subtle_bob)
+				_visual.rotation = (_flash_timer / 0.10) * 0.06 if _flash_timer > 0.0 else 0.0
+				_visual.scale = Vector2(1.0 - hit_squash, 1.0 + hit_squash)
 			if position.x <= wall_stop_x:
 				position.x = wall_stop_x
 				state = State.ATTACK
 				_attack_timer = attack_interval * 0.35
 		State.ATTACK:
-			_visual.position = Vector2(_lunge_x, 0.0) if _active_animation() == null else Vector2.ZERO
-			_visual.rotation = _lunge_x * 0.008 if _active_animation() == null else 0.0
-			_visual.scale = Vector2.ONE
+			if _active_animation() == null:
+				_visual.position = Vector2(_lunge_x, 0.0)
+				_visual.rotation = _lunge_x * 0.008
+				_visual.scale = Vector2.ONE
+			else:
+				var hit_recoil_a: float = (_flash_timer / 0.10) * 5.0 if _flash_timer > 0.0 else 0.0
+				var hit_sq_a: float = (_flash_timer / 0.10) * 0.07 if _flash_timer > 0.0 else 0.0
+				_visual.position = Vector2(_lunge_x * 0.55 + hit_recoil_a, 0.0)
+				_visual.rotation = _lunge_x * 0.003
+				_visual.scale = Vector2(1.0 - hit_sq_a, 1.0 + hit_sq_a)
 			if position.x > wall_stop_x + 8.0:
 				state = State.WALK
 				return
@@ -347,7 +357,8 @@ func _sync_grunt_animation() -> void:
 	if state == State.DEAD:
 		active.set_pose("death", mini(3, int(_death_timer / 0.2)))
 	elif state == State.WALK:
-		active.set_pose("walk", int(_walk_time * 8.5) % 8)
+		var walk_fps: float = clampf(move_speed / 12.0, 7.0, 13.5)
+		active.set_pose("walk", int(_walk_time * walk_fps) % 8)
 	else:
 		var pose: int = 0
 		if _lunge_x < 0.0:

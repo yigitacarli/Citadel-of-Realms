@@ -16,8 +16,15 @@ var current_shield: int = 0
 var battle_frozen: bool = false
 
 var _flash_timer: float = 0.0
+var _base_tint: Color = Color.WHITE
 
 @onready var _wall_sprite: Sprite2D = $WallSprite
+
+
+func set_realm_tint(realm_color: Color) -> void:
+	_base_tint = Color.WHITE.lerp(realm_color, 0.14)
+	if _wall_sprite != null and _flash_timer <= 0.0:
+		_wall_sprite.modulate = _base_tint
 
 
 func _ready() -> void:
@@ -79,7 +86,7 @@ func _process(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		var t: float = _flash_timer / 0.18
-		_wall_sprite.modulate = Color(1.0 + 0.35 * t, 1.0 - 0.45 * t, 1.0 - 0.45 * t, 1.0)
+		_wall_sprite.modulate = _base_tint.lerp(Color(1.35, 0.55, 0.55, 1.0), t)
 
 
 func reset_hp() -> void:
@@ -87,7 +94,7 @@ func reset_hp() -> void:
 	current_shield = int(round(float(max_hp) * wave_shield_ratio))
 	_flash_timer = 0.0
 	if _wall_sprite != null:
-		_wall_sprite.modulate = Color.WHITE
+		_wall_sprite.modulate = _base_tint
 
 
 func refresh_wave_shield() -> void:

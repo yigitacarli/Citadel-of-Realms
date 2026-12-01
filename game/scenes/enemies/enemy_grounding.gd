@@ -23,10 +23,9 @@ static func apply_grounding_material(target: CanvasItem, realm_tint: Color) -> v
 		mat = ShaderMaterial.new()
 		mat.shader = SHADER
 		mat.set_shader_parameter("realm_tint", realm_tint)
-		mat.set_shader_parameter("realm_blend", 0.18)
-		mat.set_shader_parameter("saturation", 0.88)
-		mat.set_shader_parameter("highlight_compress", 0.15)
-		mat.set_shader_parameter("outline_px", 1.1)
+		mat.set_shader_parameter("realm_blend", 0.10)
+		mat.set_shader_parameter("saturation", 1.05)
+		mat.set_shader_parameter("brightness", 1.06)
 		_material_cache[key] = mat
 	target.material = mat
 

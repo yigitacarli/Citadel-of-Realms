@@ -7,9 +7,11 @@ All visual and audio assets in `game/assets/` are original creations for this pr
 - Source: Original AI-generated illustrations created for Defender IV (see `game/assets/_prompts.md`).
 
 ## Audio (`game/assets/audio/`)
-- `bow_shot.wav`, `hit.wav`, `wall_hit.wav`, `lightning.wav`, `fire_rain.wav`, `victory.wav`, `defeat.wav`, `ui_click.wav`
-- Source: Procedurally synthesized original WAV files created for Defender IV.
-- License: CC0 1.0 (Public Domain / Project Original).
+- `music_battle.mp3` — "Battle Theme A" by cynicmusic (`opengameart.org/content/battle-theme-a`), License: **CC0 1.0 Public Domain**.
+- `music_menu.mp3` — "The Field of Dreams" by Paul Wortmann (`opengameart.org/content/the-field-of-dreams`), License: **CC0 1.0 Public Domain**.
+- `bow_shot.wav`, `turret_shot.wav`, `hit.wav`, `crit_hit.wav`, `wind_blade.wav`, `boss_interrupt.wav` — "RPG Sound Pack" by artisticdude (`opengameart.org/content/rpg-sound-pack`), License: **CC0 1.0 Public Domain**.
+- `fire_rain.ogg`, `earth_quake.ogg`, `meteor_storm.ogg` — "25 CC0 Bang / Firework SFX" (`opengameart.org/content/25-cc0-bang-firework-sfx`), License: **CC0 1.0 Public Domain**.
+- `wall_hit.wav`, `lightning.wav`, `frost_nova.wav`, `chain_tempest.wav`, `void_rift.wav`, `boss_warn.wav`, `victory.wav`, `defeat.wav`, `ui_click.wav` — "Fantasy Sound Effects Library" by Little Robot Sound Factory (`opengameart.org/content/fantasy-sound-effects-library`), License: **CC-BY 3.0** (attribution: Little Robot Sound Factory, www.littlerobotsoundfactory.com).
 
 ## Fortress UI and asset checklist illustrations
 - `ui/menu_bg.png`, `ui/hub_bg.png`, `ui/kit/`, `icons/`, and the `sprites/weapons/`, `sprites/turrets/`, `sprites/fortress/`, and `sprites/realms/` directories contain original AI-generated art produced for this project with the built-in image generation tool. The images were resized and, where needed, cropped for the target canvas; alpha is preserved. The frost crossbow is a generated edit of the wind crossbow. No APK artwork was used.
