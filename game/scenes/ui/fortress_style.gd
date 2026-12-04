@@ -224,8 +224,9 @@ static func preview_icon(kind: String, id: String, dimensions: Vector2 = Vector2
 			var base_tex: Texture2D = load(path) as Texture2D
 			var atlas := AtlasTexture.new()
 			atlas.atlas = base_tex
+			atlas.filter_clip = true
 			if kind == "wall":
-				atlas.region = Rect2(0, 320, base_tex.get_width(), 420)
+				atlas.region = ShopTierArt.wall_icon_region(id)
 			else:
 				atlas.region = Rect2(32, 420, 76, 110)
 			tr.texture = atlas

@@ -56,6 +56,7 @@ func render_item(kind: String, item_id: String, is_equipped: bool, slot_label: S
 
 	var icon_wrap := CenterContainer.new()
 	var frame := FortressStyle.card_frame(rarity, owned and is_equipped, Vector2(158, 158))
+	ShopTierArt.add_item_glow(frame, tier)
 	var c_in := CenterContainer.new()
 	c_in.add_child(FortressStyle.preview_icon(kind, item_id, Vector2(108, 108)))
 	frame.add_child(c_in)

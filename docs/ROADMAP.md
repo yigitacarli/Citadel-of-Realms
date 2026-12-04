@@ -68,7 +68,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 
 ### R3: Shop screen
 - [x] **R3.1** [Code] `shop_screen.tscn` per `UX_FLOW.md` §3.6: category bar, item grid, detail panel, castle slot strip, spell slot strip, hold-to-repeat upgrade. Reuse `fortress_style.gd`. Archive `fortress_hub*`, `fortress_relics_view.gd`, `upgrade_screen.*`, chest/merchant code. *Accept:* buy Sand crossbow → upgrade → equip → start battle → arrows pierce armor (visible).
-- [ ] **R3.2** [Art] Wall tier overlays (thorns / runes / energy shield) that sit on every realm wall (`wall_<realm>.png`); shop tier icons from existing 4 wall paintings; item level-tier glow frames (Lv 10/25/50). *Accept:* tiers visible in battle at Sur Lv 25/50/100 on 2 realms.
+- [x] **R3.2** [Art] Wall tier overlays (thorns / runes / energy shield) that sit on every realm wall (`wall_<realm>.png`); shop tier icons from existing 4 wall paintings; item level-tier glow frames (Lv 10/25/50). *Accept:* tiers visible in battle at Sur Lv 25/50/100 on 2 realms.
 
 ### R4: Stage engine (Sonsuz Sefer)
 - [x] **R4.1** [Code] Rewrite `stage_generator.gd` per `LEVEL_DESIGN.md` §2–§7 (address, rhythm, budget/stat split, seeded composition, fallbacks, elites). Remove the 500 cap. *Accept:* `test_stage_engine.tscn` (§11) passes for 1…2000.

@@ -33,7 +33,9 @@ All enemy and boss sprites across all 8 realms MUST balance serious dark-fantasy
 - **In-engine grounding:** Enemy sprites use `game/assets/shaders/enemy_sprite_grounding.gdshader`, radial soft ground shadows, footstep dust, and mipmap-enabled linear filtering.
 
 ## Fortress Wall Alignment Rule
-All 4 castle walls (`stone_wall.png`, `thorn_wall.png`, `runic_wall.png`, `cyber_wall.png`) share `360×1080` canvas dimensions and MUST align their visual **top turret pad, central crossbow bastion, and bottom turret pad** to the exact same pixel coordinates used by `castle.gd` so mounted crossbows and dual turrets sit seamlessly on every wall skin.
+The eight `wall_<realm>.png` battle paintings share a `360×1080` canvas. Keep the **top turret pad, central crossbow bastion and bottom turret pad** aligned with `castle.gd`. The four legacy wall paintings supply the shop tier portraits.
+
+The transparent tier art in `assets/sprites/fortress/tiers/` follows the shared parapet. Forged thorns appear at wall HP level 25, jade runes at level 50 and an ice-blue barrier at level 100. Leave the mounts visible and keep the barrier translucent so incoming enemies and arrows remain readable. Its opacity follows the wave shield charge. Item frames use amber, violet and cyan at levels 10, 25 and 50.
 
 ## Animation & Audio Quality Standards
 - **Grunt animation pilot:** Experiment with a left-facing 3/4 side view (approximately 60?); the arena remains top-down. The current generated strips require frame-boundary cleanup before visual acceptance.

@@ -21,6 +21,7 @@ var _base_tint: Color = Color.WHITE
 var _crack_overlay: Node2D = null
 
 @onready var _wall_sprite: Sprite2D = $WallSprite
+@onready var _tier_art: WallTierArt = $WallTierArt
 
 
 func set_realm_tint(realm_color: Color) -> void:
@@ -56,6 +57,8 @@ func configure_from_loadout(wall_cfg: Dictionary, realm_id: String = "") -> void
 			_wall_sprite.texture = load(wall_path) as Texture2D
 	var layout: Dictionary = get_mount_layout()
 	wall_front_x = float(layout["wall_front_x"])
+	var overlay: String = str(wall_cfg.get("overlay", "none")) if realm_wall_active else "none"
+	_tier_art.show_tier(overlay)
 	reset_hp()
 
 
@@ -114,7 +117,8 @@ func _process(delta: float) -> void:
 
 func reset_hp() -> void:
 	current_hp = max_hp
-	current_shield = int(round(float(max_hp) * wave_shield_ratio))
+	current_shield = _shield_capacity()
+	_tier_art.set_shield_charge(current_shield, _shield_capacity())
 	_flash_timer = 0.0
 	if _wall_sprite != null:
 		_wall_sprite.modulate = _base_tint
@@ -124,7 +128,12 @@ func reset_hp() -> void:
 
 func refresh_wave_shield() -> void:
 	if wave_shield_ratio > 0.0 and current_hp > 0:
-		current_shield = int(round(float(max_hp) * wave_shield_ratio))
+		current_shield = _shield_capacity()
+		_tier_art.set_shield_charge(current_shield, _shield_capacity())
+
+
+func _shield_capacity() -> int:
+	return int(round(float(max_hp) * wave_shield_ratio))
 
 
 func heal(amount: int) -> void:
@@ -145,6 +154,7 @@ func take_damage(amount: int, is_heavy: bool = false, attacker: EnemyBase = null
 	if current_shield > 0:
 		var absorbed: int = mini(current_shield, mitigated)
 		current_shield -= absorbed
+		_tier_art.set_shield_charge(current_shield, _shield_capacity())
 		mitigated -= absorbed
 		if mitigated <= 0:
 			_flash_timer = 0.10

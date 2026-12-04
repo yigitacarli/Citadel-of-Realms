@@ -152,6 +152,7 @@ func _build_item_card(kind: String, item: Dictionary, owned_lvl: int, locked: bo
 	var rarity: String = str(item.get("rarity", "common"))
 	var card := FortressStyle.card_frame(rarity, selected, Vector2(268, 224))
 	card.name = "ItemCard_%s" % id
+	ShopTierArt.add_item_glow(card, ShopService.get_visual_tier(item, owned_lvl))
 	if locked:
 		card.modulate = Color(0.62, 0.64, 0.70, 0.90)
 
@@ -208,7 +209,8 @@ func _render_wall_tiers(selected_id: String, gs: Node, db: Node) -> void:
 		var tid: String = str(tier["id"])
 		var req: int = int(tier.get("min_level", 0))
 		var reached: bool = wall_lvl >= req
-		var card := FortressStyle.card_frame("epic" if tid == active_id else "common", tid == selected_id, Vector2(360, 210))
+		var card := FortressStyle.card_frame("epic" if tid == active_id else "common", tid == selected_id, Vector2(360, 230))
+		card.name = "WallTierCard_%s" % tid
 		if not reached:
 			card.modulate = Color(0.65, 0.68, 0.74, 0.90)
 		var v := VBoxContainer.new()
@@ -216,7 +218,7 @@ func _render_wall_tiers(selected_id: String, gs: Node, db: Node) -> void:
 		v.add_theme_constant_override("separation", 6)
 		card.add_child(v)
 		var ic := CenterContainer.new()
-		ic.add_child(FortressStyle.preview_icon("wall", tid, Vector2(90, 74)))
+		ic.add_child(FortressStyle.preview_icon("wall", tid, Vector2(112, 96)))
 		v.add_child(ic)
 		var nm := FortressStyle.label(str(tier.get("name", tid)), 19, Color(0.98, 0.94, 0.82), false, true)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
