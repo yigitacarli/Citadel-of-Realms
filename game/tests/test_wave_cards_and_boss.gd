@@ -23,7 +23,9 @@ func _check(cond: bool, label: String) -> void:
 
 func _test_wave_card_intermission() -> void:
 	GameState.reset_all()
-	GameState.current_stage = 1
+	GameState.max_cleared_stage = 6
+	GameState.highest_unlocked_stage = 7
+	GameState.current_stage = 7
 	var battle: BattleScene = load("res://scenes/battle/battle.tscn").instantiate() as BattleScene
 	add_child(battle)
 	await get_tree().process_frame

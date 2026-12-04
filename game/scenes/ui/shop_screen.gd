@@ -28,10 +28,11 @@ var _hold_timer: float = 0.0
 
 func _ready() -> void:
 	_shown_gold = float(GameState.gold)
-	var init_cat: String = str(GameState.get_meta("shop_initial_category", "weapon"))
-	GameState.set_meta("shop_initial_category", "weapon")
-	if init_cat in ["weapon", "skill", "castle", "upgrade"]:
-		active_category = init_cat
+	var unlocked_cats: Array[String] = UnlockService.get_unlocked_categories(GameState, DataDB)
+	var init_cat: String = str(GameState.get_meta("shop_initial_category", unlocked_cats[0]))
+	GameState.set_meta("shop_initial_category", "")
+	active_category = init_cat if (init_cat in unlocked_cats) else unlocked_cats[0]
+	_mark_category_seen(active_category)
 	_build_shell()
 	_ensure_valid_selection()
 	_refresh()
@@ -75,12 +76,26 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func select_category(cat: String) -> void:
-	if cat in ["weapon", "skill", "castle", "upgrade"]:
+	var unlocked_cats: Array[String] = UnlockService.get_unlocked_categories(GameState, DataDB)
+	if cat in unlocked_cats:
 		_stop_hold()
 		active_category = cat
+		_mark_category_seen(cat)
 		_detail_panel.reset_confirm()
 		_ensure_valid_selection()
 		_refresh()
+
+
+func _mark_category_seen(cat: String) -> void:
+	var unlock_map: Dictionary = {
+		"weapon": "shop_weapons",
+		"skill": "shop_skills",
+		"castle": "turret_top",
+		"upgrade": "shop_upgrades",
+	}
+	var uid: String = str(unlock_map.get(cat, ""))
+	if not uid.is_empty() and UnlockService.is_newly_unlocked_unseen(GameState, DataDB, uid):
+		UnlockService.mark_unlock_seen(GameState, uid)
 
 
 func select_castle_slot(kind: String, idx: int) -> void:

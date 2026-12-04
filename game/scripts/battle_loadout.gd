@@ -51,8 +51,9 @@ static func build(gs: Node, db: Node) -> Dictionary:
 	var skills_cfg: Array[Dictionary] = []
 	var spell_power: float = gs.get_spell_power_mult()
 	var cd_reduce: float = clampf(float(b.get("cooldown_reduce_pct", 0.0)), 0.0, 0.45)
-	for raw_sid in gs.equipped_skills:
-		var sid: String = str(raw_sid)
+	var unlocked_spell_slots: int = UnlockService.get_unlocked_spell_slots(gs, db)
+	for slot_i in range(mini(unlocked_spell_slots, gs.equipped_skills.size())):
+		var sid: String = str(gs.equipped_skills[slot_i])
 		var sdef: Dictionary = db.get_skill(sid)
 		if sdef.is_empty():
 			continue

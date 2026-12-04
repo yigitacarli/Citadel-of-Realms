@@ -99,12 +99,18 @@ func _on_play_pressed() -> void:
 
 func _on_map_pressed() -> void:
 	AudioManager.play_sfx("ui_click", -3.0, 0.04)
+	if UnlockService.is_newly_unlocked_unseen(GameState, DataDB, "campaign_map"):
+		UnlockService.mark_unlock_seen(GameState, "campaign_map")
+		SaveManager.save_game()
 	GameState.is_endless_mode = false
 	get_tree().change_scene_to_file(MAP_SCENE)
 
 
 func _open_shop(initial_cat: String = "upgrade") -> void:
 	AudioManager.play_sfx("ui_click", -3.0, 0.04)
+	if UnlockService.is_newly_unlocked_unseen(GameState, DataDB, "shop_upgrades"):
+		UnlockService.mark_unlock_seen(GameState, "shop_upgrades")
+		SaveManager.save_game()
 	GameState.set_meta("shop_initial_category", initial_cat)
 	get_tree().change_scene_to_file(SHOP_SCENE)
 
@@ -153,20 +159,61 @@ func _refresh() -> void:
 
 	CampaignArt.set_backdrop(_bg_art, CampaignArt.vista(realm_id))
 
-	var claimable: int = AchievementSvc.get_claimable_count(GameState, DataDB)
-	if _ach_dot != null:
-		_ach_dot.visible = claimable > 0
+	# Progressive unlock visibility (UX_FLOW §3.1 & GDD §8)
+	var shop_open: bool = UnlockService.is_unlocked(GameState, DataDB, "shop_upgrades")
+	var map_open: bool = UnlockService.is_unlocked(GameState, DataDB, "campaign_map")
+	var ach_open: bool = UnlockService.get_max_cleared_stage(GameState) >= 1
+	_hub_btn.visible = shop_open
+	if _map_btn != null:
+		_map_btn.visible = map_open
+	if _secondary_row != null:
+		_secondary_row.visible = shop_open or map_open
+	if _achievements_btn != null:
+		_achievements_btn.visible = ach_open
+
+	# One-time glow highlight for newly unlocked systems (UX_FLOW §4)
+	_apply_new_unlock_glow(_hub_btn, shop_open and UnlockService.is_newly_unlocked_unseen(GameState, DataDB, "shop_upgrades"))
+	if _map_btn != null:
+		_apply_new_unlock_glow(_map_btn, map_open and UnlockService.is_newly_unlocked_unseen(GameState, DataDB, "campaign_map"))
+
+	# Red dots: actionable only, max 2 visible at once (UX_FLOW §4)
+	var dots_used: int = 0
+	var show_shop_dot: bool = shop_open and _has_affordable_shop_action() and dots_used < 2
+	if show_shop_dot:
+		dots_used += 1
 	if _shop_dot != null:
-		_shop_dot.visible = _has_affordable_shop_action()
+		_shop_dot.visible = show_shop_dot
+
+	var claimable: int = AchievementSvc.get_claimable_count(GameState, DataDB)
+	var show_ach_dot: bool = ach_open and claimable > 0 and dots_used < 2
+	if show_ach_dot:
+		dots_used += 1
+	if _ach_dot != null:
+		_ach_dot.visible = show_ach_dot
+
+
+func _apply_new_unlock_glow(btn: Button, active: bool) -> void:
+	if btn == null:
+		return
+	btn.set_meta("new_unlock_glow", active)
+	if active and not bool(btn.get_meta("glow_attached", false)):
+		btn.set_meta("glow_attached", true)
+		FortressStyle.attach_glow_pulse(btn, Color(0.98, 0.98, 0.98), Color(1.18, 1.10, 0.86), 1.4)
 
 
 func _has_affordable_shop_action() -> bool:
 	for u in DataDB.get_all_upgrades():
-		if ShopService.can_buy_stat_upgrade(GameState, DataDB, str(u["id"])):
+		var uid: String = str(u["id"])
+		if UnlockService.is_upgrade_unlocked(GameState, DataDB, uid) and ShopService.can_buy_stat_upgrade(GameState, DataDB, uid):
 			return true
-	for w in DataDB.get_all_weapons():
-		if ShopService.can_buy_item(GameState, DataDB, "weapon", str(w["id"])):
-			return true
+	if UnlockService.is_category_unlocked(GameState, DataDB, "weapon"):
+		for w in DataDB.get_all_weapons():
+			if ShopService.can_buy_item(GameState, DataDB, "weapon", str(w["id"])):
+				return true
+	if UnlockService.is_category_unlocked(GameState, DataDB, "skill"):
+		for s in DataDB.get_all_skills():
+			if ShopService.can_buy_item(GameState, DataDB, "skill", str(s["id"])):
+				return true
 	return false
 
 

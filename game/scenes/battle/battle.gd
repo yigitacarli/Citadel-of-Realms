@@ -5,6 +5,8 @@ const ENEMY_PROJ_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_pr
 const EndlessWaveGen = preload("res://scripts/endless_wave_generator.gd")
 const BattleHudScript = preload("res://scenes/battle/battle_hud.gd")
 const RealmAtmosphereScript = preload("res://scenes/battle/realm_atmosphere.gd")
+const BattleTipBannerScript = preload("res://scenes/battle/battle_tip_banner.gd")
+const BattlePauseOverlayScript = preload("res://scenes/battle/battle_pause_overlay.gd")
 
 var _loadout: Dictionary = {}
 var _bonuses: Dictionary = {}
@@ -17,6 +19,7 @@ var _shake_strength: float = 0.0
 var _shake_decay: float = 28.0
 var _is_battle_over: bool = false
 var _is_card_picking: bool = false
+var _is_paused: bool = false
 var enable_wave_cards: bool = true
 var _gold_committed: bool = false
 var _second_wind_used: bool = false
@@ -31,6 +34,8 @@ var _skill_controller: SkillController = null
 var _card_picker: WaveCardPicker = null
 var _battle_hud: Control = null
 var _atmosphere: Node2D = null
+var _tip_banner: CanvasLayer = null
+var _pause_overlay: CanvasLayer = null
 var _stage_def: Dictionary = {}
 var _active_boss: EnemyBase = null
 var _active_boss_behavior: BossBehavior = null
@@ -141,6 +146,14 @@ func _ready() -> void:
 	$HUD.add_child(_card_picker)
 	_card_picker.card_selected.connect(_on_wave_card_selected)
 
+	_tip_banner = BattleTipBannerScript.new() as CanvasLayer
+	add_child(_tip_banner)
+	_pause_overlay = BattlePauseOverlayScript.new() as CanvasLayer
+	_pause_overlay.resume_requested.connect(func() -> void: set_battle_paused(false))
+	_pause_overlay.restart_requested.connect(_on_restart_requested)
+	_pause_overlay.quit_requested.connect(_on_stage_select_requested)
+	add_child(_pause_overlay)
+
 	_display_hp = float(castle.max_hp)
 	hp_bar.max_value = float(castle.max_hp)
 	hp_bar.value = _display_hp
@@ -156,10 +169,67 @@ func _ready() -> void:
 		wave_spawner.start_endless()
 	else:
 		wave_spawner.start_stage(_stage_id)
+	_show_initial_battle_tip()
+
+
+func _exit_tree() -> void:
+	if _is_paused and get_tree() != null:
+		get_tree().paused = false
+		_is_paused = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if not _is_battle_over and not _is_paused:
+			set_battle_paused(true)
+
+
+func is_battle_paused() -> bool:
+	return _is_paused
+
+
+func set_battle_paused(paused: bool) -> void:
+	if paused and _is_battle_over:
+		return
+	_is_paused = paused
+	if paused:
+		if _skill_controller != null:
+			_skill_controller.cancel_aim()
+		if archer != null:
+			archer.set_firing_enabled(false)
+		if _pause_overlay != null:
+			_pause_overlay.call("open", _gold_earned)
+	else:
+		if _pause_overlay != null:
+			_pause_overlay.call("close")
+		if archer != null and not _is_battle_over and not _is_card_picking:
+			archer.set_firing_enabled(true)
+	if get_tree() != null:
+		get_tree().paused = paused
+
+
+func _show_initial_battle_tip() -> void:
+	if _tip_banner == null:
+		return
+	if not GameState.has_seen("tip_aim"):
+		_tip_banner.call("try_show_tip", "tip_aim", GameState)
+	elif (_loadout.get("skills", []) as Array).size() > 0 and not GameState.has_seen("tip_spell"):
+		_tip_banner.call("try_show_tip", "tip_spell", GameState)
 
 
 func _input(event: InputEvent) -> void:
+	if _is_paused:
+		return
+	if _tip_banner != null and str(_tip_banner.get("active_tip_id")) == "tip_aim":
+		var pressed_field: bool = (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed)
+		if pressed_field:
+			_tip_banner.call("dismiss")
+			if (_loadout.get("skills", []) as Array).size() > 0 and not GameState.has_seen("tip_spell"):
+				_tip_banner.call("try_show_tip", "tip_spell", GameState)
 	if _skill_controller != null and _skill_controller.handle_input(event):
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE and not _is_battle_over and not _is_card_picking:
+		set_battle_paused(true)
 		get_viewport().set_input_as_handled()
 
 
@@ -212,7 +282,7 @@ func _setup_modern_hud() -> void:
 	_battle_hud = BattleHudScript.new() as Control
 	$HUD.add_child(_battle_hud)
 	$HUD.move_child(_battle_hud, 0)
-	_battle_hud.connect("menu_requested", _on_stage_select_requested)
+	_battle_hud.connect("menu_requested", func() -> void: set_battle_paused(true))
 
 
 func _style_top_hud() -> void:
@@ -347,6 +417,8 @@ func _on_skill_mana_spent(amount: float) -> void:
 
 
 func _on_skill_aiming_changed(is_aiming: bool) -> void:
+	if is_aiming and _tip_banner != null and str(_tip_banner.get("active_tip_id")) == "tip_spell":
+		_tip_banner.call("dismiss")
 	if not _is_battle_over:
 		archer.set_firing_enabled(not is_aiming)
 
@@ -529,6 +601,8 @@ func _on_wave_cleared(completed_wave: int, total_waves: int) -> void:
 		_endless_waves_cleared = maxi(_endless_waves_cleared, completed_wave)
 		if completed_wave % 2 != 0:
 			return
+	elif not UnlockService.is_unlocked(GameState, DataDB, "wave_cards"):
+		return
 	if _is_battle_over or not enable_wave_cards or _card_picker == null:
 		return
 	var pool: Array[Dictionary] = DataDB.get_all_wave_cards()
@@ -544,9 +618,13 @@ func _on_wave_cleared(completed_wave: int, total_waves: int) -> void:
 			(child as Arrow).frozen = true
 		child.set_physics_process(false)
 	_card_picker.show_choices(completed_wave, total_waves, pool)
+	if _tip_banner != null:
+		_tip_banner.call("try_show_tip", "tip_cards", GameState)
 
 
 func _on_wave_card_selected(card: Dictionary) -> void:
+	if _tip_banner != null and str(_tip_banner.get("active_tip_id")) == "tip_cards":
+		_tip_banner.call("dismiss")
 	_apply_wave_card(card)
 	_is_card_picking = false
 	if not _is_battle_over:
@@ -652,6 +730,7 @@ func _on_all_waves_cleared() -> void:
 		GameState.grant_trophy(trophy_id)
 	var unlocked: Array[Dictionary] = UnlockService.newly_unlocked(prev_cleared, UnlockService.get_max_cleared_stage(GameState), DataDB)
 	UnlockService.apply_unlock_grants(GameState, DataDB, unlocked)
+	var primary_unlock: Dictionary = UnlockService.pick_primary_unlock_card(unlocked)
 	SaveManager.save_game()
 	_update_gold_text()
 	if wave_progress != null:
@@ -660,24 +739,29 @@ func _on_all_waves_cleared() -> void:
 		_battle_hud.call("set_wave_progress", 1.0)
 	AudioManager.play_sfx("victory", -2.0, 0.0)
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
-	result_screen.show_result(true, stars, _kills, saved_gold_delta, true, bonus_gems, {"trophy_id": trophy_id})
+	result_screen.show_result(true, stars, _kills, saved_gold_delta, true, bonus_gems, {"trophy_id": trophy_id, "unlock": primary_unlock})
 
 
 func _on_restart_requested() -> void:
+	set_battle_paused(false)
 	get_tree().reload_current_scene()
 
 
 func _on_next_stage_requested() -> void:
+	set_battle_paused(false)
 	GameState.current_stage = _stage_id + 1
 	SaveManager.save_game()
 	get_tree().reload_current_scene()
 
 
 func _on_stage_select_requested() -> void:
+	set_battle_paused(false)
 	GameState.is_endless_mode = false
-	get_tree().change_scene_to_file("res://scenes/ui/campaign_map.tscn")
+	var target: String = "res://scenes/ui/campaign_map.tscn" if UnlockService.is_unlocked(GameState, DataDB, "campaign_map") else "res://scenes/ui/main_menu.tscn"
+	get_tree().change_scene_to_file(target)
 
 
 func _on_fortress_hub_requested() -> void:
+	set_battle_paused(false)
 	GameState.is_endless_mode = false
 	get_tree().change_scene_to_file("res://scenes/ui/shop_screen.tscn")

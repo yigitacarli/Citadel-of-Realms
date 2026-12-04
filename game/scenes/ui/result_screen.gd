@@ -21,6 +21,8 @@ var _loot_box: PanelContainer = null
 var _loot_label: Label = null
 var last_shown_gold: int = 0
 var last_shown_gems: int = 0
+var last_card_title: String = ""
+var last_card_text: String = ""
 
 
 func _ready() -> void:
@@ -59,9 +61,10 @@ func _apply_fortress_style() -> void:
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	_loot_box = PanelContainer.new()
+	_loot_box.name = "NewUnlockCard"
 	_loot_box.visible = false
-	FortressStyle.iron_strip(_loot_box, 20.0, 12.0, Color(0.64, 0.50, 0.28, 0.88))
-	_loot_label = FortressStyle.label("", 20, Color(0.96, 0.90, 0.72), true, false)
+	FortressStyle.iron_strip(_loot_box, 20.0, 12.0, Color(0.76, 0.60, 0.28, 0.94))
+	_loot_label = FortressStyle.label("", 20, Color(1.0, 0.92, 0.68), true, true)
 	_loot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_loot_label.custom_minimum_size = Vector2(720, 0)
 	_loot_box.add_child(_loot_label)
@@ -117,18 +120,31 @@ func show_result(
 		lines.append("Kazanılan Elmas: +%s" % FortressStyle.format_int(gems))
 	_stats_label.text = "\n".join(lines)
 
-	var loot_parts: PackedStringArray = _format_loot_parts(loot)
-	if not loot_parts.is_empty():
-		_loot_label.text = "Ganimet: " + ", ".join(loot_parts)
+	var shop_open: bool = UnlockService.is_unlocked(GameState, DataDB, "shop_upgrades")
+	if _hub_btn != null:
+		_hub_btn.visible = shop_open
+	var map_open: bool = UnlockService.is_unlocked(GameState, DataDB, "campaign_map")
+	_menu_btn.text = "Harita" if map_open else "Ana Menü"
+
+	# Max 1 feature card (UX_FLOW §3.5): Trophy takes priority over "YENİ AÇILDI!"
+	last_card_title = ""
+	last_card_text = ""
+	var trophy_id: String = str(loot.get("trophy_id", ""))
+	var unlock_entry: Dictionary = loot.get("unlock", {}) as Dictionary if loot.get("unlock") is Dictionary else {}
+	if not trophy_id.is_empty():
+		var tdef: Dictionary = DataDB.get_trophy(trophy_id)
+		last_card_title = "YENİ KUPA"
+		last_card_text = "🏆 YENİ KUPA: %s — %s" % [str(tdef.get("name", trophy_id)), str(tdef.get("desc", ""))]
+		_loot_label.text = last_card_text
+		_loot_box.visible = true
+	elif not unlock_entry.is_empty():
+		last_card_title = "YENİ AÇILDI"
+		last_card_text = "✨ YENİ AÇILDI: %s" % str(unlock_entry.get("label", ""))
+		_loot_label.text = last_card_text
 		_loot_box.visible = true
 	else:
 		_loot_box.visible = false
 
 
-func _format_loot_parts(loot: Dictionary) -> PackedStringArray:
-	var parts: PackedStringArray = []
-	var trophy_id: String = str(loot.get("trophy_id", ""))
-	if not trophy_id.is_empty():
-		var tdef: Dictionary = DataDB.get_trophy(trophy_id)
-		parts.append("🏆 %s" % str(tdef.get("name", trophy_id)))
-	return parts
+func has_new_unlock_card() -> bool:
+	return _loot_box != null and _loot_box.visible and not last_card_title.is_empty()

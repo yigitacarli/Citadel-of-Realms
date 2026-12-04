@@ -92,7 +92,8 @@ func render(
 
 
 func _render_spell_slots(active_slot: int, gs: Node, db: Node) -> void:
-	for i in range(3):
+	var slot_count: int = maxi(1, UnlockService.get_unlocked_spell_slots(gs, db))
+	for i in range(slot_count):
 		var sid: String = str(gs.equipped_skills[i]) if i < gs.equipped_skills.size() else ""
 		var sdef: Dictionary = db.get_skill(sid)
 		var label_txt: String = "YUVA %d: %s" % [i + 1, str(sdef.get("name", "Boş"))]
@@ -112,12 +113,15 @@ func _render_castle_slots(active_kind: String, active_idx: int, gs: Node, db: No
 	var bot_t: Dictionary = db.get_turret(str(gs.equipped_turrets[1]))
 	var moat: Dictionary = db.get_moat(str(gs.equipped_moat))
 	var tier: Dictionary = db.get_wall_tier_for_level(gs.get_upgrade_level("wall_hp"))
+	var turret_slots: int = UnlockService.get_unlocked_turret_slots(gs, db)
 	var pads: Array[Dictionary] = [
 		{"kind": "turret", "idx": 0, "text": "Üst Kule\n%s" % str(top_t.get("name", "Kule"))},
-		{"kind": "turret", "idx": 1, "text": "Alt Kule\n%s" % str(bot_t.get("name", "Kule"))},
-		{"kind": "moat", "idx": 0, "text": "Hendek\n%s" % str(moat.get("name", "Hendek"))},
-		{"kind": "wall", "idx": 0, "text": "Sur (Sv %d)\n%s" % [gs.get_upgrade_level("wall_hp"), str(tier.get("name", "Sur"))]},
 	]
+	if turret_slots >= 2:
+		pads.append({"kind": "turret", "idx": 1, "text": "Alt Kule\n%s" % str(bot_t.get("name", "Kule"))})
+	if UnlockService.is_moat_unlocked(gs, db):
+		pads.append({"kind": "moat", "idx": 0, "text": "Hendek\n%s" % str(moat.get("name", "Hendek"))})
+	pads.append({"kind": "wall", "idx": 0, "text": "Sur (Sv %d)\n%s" % [gs.get_upgrade_level("wall_hp"), str(tier.get("name", "Sur"))]})
 	for p in pads:
 		var k: String = str(p["kind"])
 		var idx: int = int(p["idx"])
@@ -242,6 +246,8 @@ func _render_wall_tiers(selected_id: String, gs: Node, db: Node) -> void:
 func _render_stat_upgrades(gs: Node, db: Node) -> void:
 	for upg in db.get_all_upgrades():
 		var uid: String = str(upg["id"])
+		if not UnlockService.is_upgrade_unlocked(gs, db, uid):
+			continue
 		var lvl: int = gs.get_upgrade_level(uid)
 		var max_lvl: int = int(upg.get("max_level", 100))
 		var at_max: bool = lvl >= max_lvl
@@ -291,6 +297,22 @@ func _render_stat_upgrades(gs: Node, db: Node) -> void:
 		btn.mouse_exited.connect(func() -> void: stat_hold_stopped.emit())
 		v.add_child(btn)
 		_grid.add_child(card)
+
+	if not UnlockService.is_unlocked(gs, db, "upgrades_full"):
+		var teaser := FortressStyle.card_frame("common", false, Vector2(362, 266))
+		teaser.name = "StatTeaserLocked"
+		teaser.modulate = Color(0.70, 0.72, 0.78, 0.90)
+		var tv := VBoxContainer.new()
+		tv.alignment = BoxContainer.ALIGNMENT_CENTER
+		tv.add_theme_constant_override("separation", 10)
+		teaser.add_child(tv)
+		var tl := FortressStyle.label("🔒 Yeni Güçlendirmeler", 21, Color(0.92, 0.86, 0.68), false, true)
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tv.add_child(tl)
+		var td := FortressStyle.label("Bölüm 4'ü geçince Çoklu Ok, Kritik, Mana ve Altın güçlendirmeleri açılır.", 16, Color(0.84, 0.84, 0.88), true)
+		td.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tv.add_child(td)
+		_grid.add_child(teaser)
 
 
 static func _fmt_val(v: float) -> String:

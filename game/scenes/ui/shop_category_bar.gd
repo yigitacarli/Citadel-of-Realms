@@ -4,12 +4,13 @@ extends PanelContainer
 signal category_selected(category_id: String)
 
 const CATEGORIES: Array[Dictionary] = [
-	{"id": "weapon", "label": "ARBALET"},
-	{"id": "skill", "label": "BÜYÜ"},
-	{"id": "castle", "label": "KALE"},
-	{"id": "upgrade", "label": "GÜÇLENDİR"},
+	{"id": "weapon", "label": "ARBALET", "unlock_id": "shop_weapons"},
+	{"id": "skill", "label": "BÜYÜ", "unlock_id": "shop_skills"},
+	{"id": "castle", "label": "KALE", "unlock_id": "turret_top"},
+	{"id": "upgrade", "label": "GÜÇLENDİR", "unlock_id": "shop_upgrades"},
 ]
 
+var _holders: Dictionary = {}
 var _buttons: Dictionary = {}
 var _dots: Dictionary = {}
 var _active_cat: String = "weapon"
@@ -28,9 +29,11 @@ func _ready() -> void:
 	for entry in CATEGORIES:
 		var cid: String = str(entry["id"])
 		var holder := Control.new()
+		holder.name = "CatHolder_%s" % cid
 		holder.custom_minimum_size = Vector2(204, 98)
 		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vbox.add_child(holder)
+		_holders[cid] = holder
 
 		var btn := Button.new()
 		btn.name = "CatBtn_%s" % cid
@@ -56,16 +59,38 @@ func _ready() -> void:
 		_dots[cid] = dot
 
 
+func get_visible_dot_count() -> int:
+	var count: int = 0
+	for cid in _dots.keys():
+		var h: Control = _holders.get(cid) as Control
+		var d: ColorRect = _dots.get(cid) as ColorRect
+		if h != null and h.visible and d != null and d.visible:
+			count += 1
+	return count
+
+
 func refresh(active_cat: String, gs: Node, db: Node) -> void:
 	_active_cat = active_cat
+	var unlocked_cats: Array[String] = UnlockService.get_unlocked_categories(gs, db)
+	var dots_used: int = 0
 	for entry in CATEGORIES:
 		var cid: String = str(entry["id"])
+		var uid: String = str(entry["unlock_id"])
+		var is_vis: bool = cid in unlocked_cats
+		var holder: Control = _holders.get(cid) as Control
+		if holder != null:
+			holder.visible = is_vis
 		var btn: Button = _buttons.get(cid) as Button
 		if btn != null:
 			FortressStyle.button(btn, cid == _active_cat, Vector2(204, 98), 21)
+			var is_new: bool = is_vis and cid != _active_cat and UnlockService.is_newly_unlocked_unseen(gs, db, uid)
+			btn.set_meta("new_unlock_glow", is_new)
 		var dot: ColorRect = _dots.get(cid) as ColorRect
 		if dot != null:
-			dot.visible = _has_actionable(cid, gs, db)
+			var show_dot: bool = is_vis and dots_used < 2 and _has_actionable(cid, gs, db)
+			if show_dot:
+				dots_used += 1
+			dot.visible = show_dot
 
 
 func _has_actionable(cid: String, gs: Node, db: Node) -> bool:
@@ -85,12 +110,14 @@ func _has_actionable(cid: String, gs: Node, db: Node) -> bool:
 				var tid: String = str(t["id"])
 				if ShopService.can_buy_item(gs, db, "turret", tid) or ShopService.can_upgrade_item(gs, db, "turret", tid):
 					return true
-			for m in db.get_all_moats():
-				var mid: String = str(m["id"])
-				if ShopService.can_buy_item(gs, db, "moat", mid) or ShopService.can_upgrade_item(gs, db, "moat", mid):
-					return true
+			if UnlockService.is_moat_unlocked(gs, db):
+				for m in db.get_all_moats():
+					var mid: String = str(m["id"])
+					if ShopService.can_buy_item(gs, db, "moat", mid) or ShopService.can_upgrade_item(gs, db, "moat", mid):
+						return true
 		"upgrade":
 			for u in db.get_all_upgrades():
-				if ShopService.can_buy_stat_upgrade(gs, db, str(u["id"])):
+				var upg_id: String = str(u["id"])
+				if UnlockService.is_upgrade_unlocked(gs, db, upg_id) and ShopService.can_buy_stat_upgrade(gs, db, upg_id):
 					return true
 	return false
