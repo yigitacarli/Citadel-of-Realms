@@ -9,8 +9,9 @@ signal fortress_hub_requested
 @onready var _panel: PanelContainer = $CenterBox/Panel
 @onready var _vbox: VBoxContainer = $CenterBox/Panel/VBox
 @onready var _title_label: Label = $CenterBox/Panel/VBox/TitleLabel
-@onready var _stars_label: Label = $CenterBox/Panel/VBox/StarsLabel
-@onready var _stats_label: Label = $CenterBox/Panel/VBox/StatsLabel
+@onready var _stars_banner: CenterContainer = $CenterBox/Panel/VBox/StarsBanner
+@onready var _rewards: PanelContainer = $CenterBox/Panel/VBox/Rewards
+@onready var _stats_label: Label = $CenterBox/Panel/VBox/Rewards/StatsLabel
 @onready var _next_btn: Button = $CenterBox/Panel/VBox/Buttons/NextButton
 @onready var _restart_btn: Button = $CenterBox/Panel/VBox/Buttons/RestartButton
 @onready var _menu_btn: Button = $CenterBox/Panel/VBox/Buttons/MenuButton
@@ -40,23 +41,18 @@ func _apply_fortress_style() -> void:
 	if dimmer != null:
 		dimmer.color = Color(0.02, 0.03, 0.05, 0.76)
 
-	_panel.custom_minimum_size = Vector2(920, 500)
+	_panel.custom_minimum_size = Vector2(1120, 620)
 	FortressStyle.sub_panel(_panel, 48.0, 40.0)
 	_vbox.add_theme_constant_override("separation", 16)
 
 	_title_label.add_theme_font_override("font", FortressStyle.title_font())
-	_title_label.add_theme_font_size_override("font_size", 52)
+	_title_label.add_theme_font_size_override("font_size", 64)
 	_title_label.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.01, 0.96))
 	_title_label.add_theme_constant_override("outline_size", 6)
 
-	_stars_label.add_theme_font_override("font", FortressStyle.title_font())
-	_stars_label.add_theme_font_size_override("font_size", 46)
-	_stars_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.28, 1.0))
-	_stars_label.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.01, 0.96))
-	_stars_label.add_theme_constant_override("outline_size", 5)
-
+	FortressStyle.iron_strip(_rewards, 28.0, 22.0)
 	_stats_label.add_theme_font_override("font", FortressStyle.body_font())
-	_stats_label.add_theme_font_size_override("font_size", 24)
+	_stats_label.add_theme_font_size_override("font_size", 32)
 	_stats_label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88, 1.0))
 	_stats_label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.01, 0.92))
 	_stats_label.add_theme_constant_override("outline_size", 3)
@@ -66,7 +62,7 @@ func _apply_fortress_style() -> void:
 	_loot_box.name = "NewUnlockCard"
 	_loot_box.visible = false
 	FortressStyle.iron_strip(_loot_box, 20.0, 12.0, Color(0.76, 0.60, 0.28, 0.94))
-	_loot_label = FortressStyle.label("", 20, Color(1.0, 0.92, 0.68), true, true)
+	_loot_label = FortressStyle.label("", 27, Color(1.0, 0.92, 0.68), true)
 	_loot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_loot_label.custom_minimum_size = Vector2(740, 0)
 	_loot_box.add_child(_loot_label)
@@ -74,7 +70,7 @@ func _apply_fortress_style() -> void:
 	_vbox.add_child(_loot_box)
 	_vbox.move_child(_loot_box, btn_idx)
 
-	_hint_label = FortressStyle.label("", 20, Color(1.0, 0.84, 0.56), true, false)
+	_hint_label = FortressStyle.label("", 29, Color(1.0, 0.84, 0.56), true)
 	_hint_label.name = "DefeatHintLabel"
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint_label.custom_minimum_size = Vector2(760, 0)
@@ -105,20 +101,18 @@ func show_result(
 	last_shown_gold = gold
 	last_shown_gems = gems
 	_next_btn.visible = won and has_next_stage
+	_stars_banner.visible = won
+	for child in _stars_banner.get_children():
+		_stars_banner.remove_child(child)
+		child.queue_free()
 
 	if won:
 		_title_label.text = "ZAFER!"
 		_title_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.34, 1.0))
-		var filled: int = clampi(stars, 1, 3)
-		var star_text: String = ""
-		for i in range(3):
-			star_text += "★ " if i < filled else "☆ "
-		_stars_label.text = star_text.strip_edges()
-		_stars_label.visible = true
+		_stars_banner.add_child(CampaignArt.stars(clampi(stars, 1, 3), 62.0))
 	else:
 		_title_label.text = "YENİLGİ"
 		_title_label.add_theme_color_override("font_color", Color(0.96, 0.36, 0.32, 1.0))
-		_stars_label.visible = false
 
 	_stats_label.text = _build_reward_lines(kills, gold, gems, loot)
 	_apply_button_hierarchy(won, has_next_stage)
@@ -159,19 +153,19 @@ func _apply_button_hierarchy(won: bool, has_next_stage: bool) -> void:
 	if won and has_next_stage:
 		_restart_btn.text = "Tekrar"
 		_next_btn.text = "SONRAKİ ▶"
-		FortressStyle.button(_restart_btn, false, Vector2(156, 62), 17)
-		FortressStyle.button(_hub_btn, false, Vector2(168, 62), 17)
-		FortressStyle.button(_menu_btn, false, Vector2(156, 62), 17)
-		FortressStyle.button(_next_btn, true, Vector2(246, 76), 21)
+		FortressStyle.touch_button(_restart_btn, false, 200.0, 27)
+		FortressStyle.touch_button(_hub_btn, false, 200.0, 27)
+		FortressStyle.touch_button(_menu_btn, false, 200.0, 27)
+		FortressStyle.touch_button(_next_btn, true, 284.0, 31)
 		_buttons_box.move_child(_restart_btn, 0)
 		_buttons_box.move_child(_hub_btn, 1)
 		_buttons_box.move_child(_menu_btn, 2)
 		_buttons_box.move_child(_next_btn, 3)
 	else:
 		_restart_btn.text = "TEKRAR ↻"
-		FortressStyle.button(_hub_btn, false, Vector2(172, 62), 17)
-		FortressStyle.button(_menu_btn, false, Vector2(164, 62), 17)
-		FortressStyle.button(_restart_btn, true, Vector2(246, 76), 21)
+		FortressStyle.touch_button(_hub_btn, false, 200.0, 27)
+		FortressStyle.touch_button(_menu_btn, false, 200.0, 27)
+		FortressStyle.touch_button(_restart_btn, true, 284.0, 31)
 		_buttons_box.move_child(_hub_btn, 0)
 		_buttons_box.move_child(_menu_btn, 1)
 		_buttons_box.move_child(_restart_btn, 2)

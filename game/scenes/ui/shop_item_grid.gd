@@ -96,11 +96,11 @@ func _render_spell_slots(active_slot: int, gs: Node, db: Node) -> void:
 	for i in range(slot_count):
 		var sid: String = str(gs.equipped_skills[i]) if i < gs.equipped_skills.size() else ""
 		var sdef: Dictionary = db.get_skill(sid)
-		var label_txt: String = "YUVA %d: %s" % [i + 1, str(sdef.get("name", "Boş"))]
+		var label_txt: String = "YUVA %d\n%s" % [i + 1, str(sdef.get("name", "Boş"))]
 		var btn := Button.new()
 		btn.name = "SpellSlotBtn_%d" % i
 		btn.text = label_txt
-		FortressStyle.button(btn, i == active_slot, Vector2(268, 58), 16)
+		FortressStyle.touch_button(btn, i == active_slot, 276.0, 22)
 		btn.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_click", -5.0, 0.04)
 			spell_slot_selected.emit(i)
@@ -129,7 +129,7 @@ func _render_castle_slots(active_kind: String, active_idx: int, gs: Node, db: No
 		var btn := Button.new()
 		btn.name = "CastlePad_%s_%d" % [k, idx]
 		btn.text = str(p["text"])
-		FortressStyle.button(btn, is_sel, Vector2(215, 72), 15)
+		FortressStyle.touch_button(btn, is_sel, 218.0, 20)
 		btn.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_click", -5.0, 0.04)
 			castle_slot_selected.emit(k, idx)
@@ -154,7 +154,7 @@ func _render_items(kind: String, all_items: Array[Dictionary], selected_id: Stri
 func _build_item_card(kind: String, item: Dictionary, owned_lvl: int, locked: bool, equipped: bool, selected: bool, db: Node) -> PanelContainer:
 	var id: String = str(item["id"])
 	var rarity: String = str(item.get("rarity", "common"))
-	var card := FortressStyle.card_frame(rarity, selected, Vector2(268, 224))
+	var card := FortressStyle.card_frame(rarity, selected, Vector2(292, 258))
 	card.name = "ItemCard_%s" % id
 	ShopTierArt.add_item_glow(card, ShopService.get_visual_tier(item, owned_lvl))
 	if locked:
@@ -166,10 +166,10 @@ func _build_item_card(kind: String, item: Dictionary, owned_lvl: int, locked: bo
 	card.add_child(v)
 
 	var icon_box := CenterContainer.new()
-	icon_box.add_child(FortressStyle.preview_icon(kind, id, Vector2(86, 86)))
+	icon_box.add_child(FortressStyle.preview_icon(kind, id, Vector2(116, 116)))
 	v.add_child(icon_box)
 
-	var name_lbl := FortressStyle.label(str(item.get("name", id)), 18, Color(0.98, 0.94, 0.84), true, true)
+	var name_lbl := FortressStyle.label(str(item.get("name", id)), 25, Color(0.98, 0.94, 0.84), true)
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(name_lbl)
 
@@ -187,7 +187,7 @@ func _build_item_card(kind: String, item: Dictionary, owned_lvl: int, locked: bo
 		status_txt = "%s %s" % [sym, FortressStyle.format_int(int(price["amount"]))]
 		status_col = Color(0.56, 0.90, 1.0) if str(price["currency"]) == "gems" else Color(1.0, 0.88, 0.42)
 
-	var st_lbl := FortressStyle.label(status_txt, 16, status_col, false, true)
+	var st_lbl := FortressStyle.label(status_txt, 22, status_col)
 	st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(st_lbl)
 
@@ -224,11 +224,11 @@ func _render_wall_tiers(selected_id: String, gs: Node, db: Node) -> void:
 		var ic := CenterContainer.new()
 		ic.add_child(FortressStyle.preview_icon("wall", tid, Vector2(112, 96)))
 		v.add_child(ic)
-		var nm := FortressStyle.label(str(tier.get("name", tid)), 19, Color(0.98, 0.94, 0.82), false, true)
+		var nm := FortressStyle.label(str(tier.get("name", tid)), 26, Color(0.98, 0.94, 0.82), true)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(nm)
 		var st_txt: String = "✓ AKTİF KADEME" if tid == active_id else ("Açık (Sur Sv %d)" % req if reached else "🔒 Sur Canı Sv %d" % req)
-		var st := FortressStyle.label(st_txt, 15, Color(0.50, 0.96, 0.64) if tid == active_id else Color(0.86, 0.84, 0.78), false, true)
+		var st := FortressStyle.label(st_txt, 21, Color(0.50, 0.96, 0.64) if tid == active_id else Color(0.86, 0.84, 0.78))
 		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(st)
 		var hit := Button.new()
@@ -259,26 +259,26 @@ func _render_stat_upgrades(gs: Node, db: Node) -> void:
 		var nxt_v: float = base_v + growth_v * float(lvl + 1)
 		var unit: String = str(upg.get("unit", ""))
 
-		var card := FortressStyle.card_frame("rare" if can_buy else "common", false, Vector2(362, 266))
+		var card := FortressStyle.card_frame("rare" if can_buy else "common", false, Vector2(362, 356))
 		card.name = "StatCard_%s" % uid
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 8)
 		card.add_child(v)
 
-		var nm := FortressStyle.label(str(upg.get("name", uid)), 21, Color(1.0, 0.92, 0.64), false, true)
+		var nm := FortressStyle.label(str(upg.get("name", uid)), 24, Color(1.0, 0.92, 0.64), true, true)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(nm)
 
-		var lv_lbl := FortressStyle.label("Seviye %d / %d" % [lvl, max_lvl], 17, Color(0.84, 0.88, 0.94))
+		var lv_lbl := FortressStyle.label("Seviye %d / %d" % [lvl, max_lvl], 22, Color(0.84, 0.88, 0.94))
 		lv_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(lv_lbl)
 
 		var val_str: String = _fmt_val(cur_v) if at_max else ("%s → %s %s" % [_fmt_val(cur_v), _fmt_val(nxt_v), unit])
-		var val_lbl := FortressStyle.label(val_str, 19, Color(0.58, 0.96, 0.70), false, true)
+		var val_lbl := FortressStyle.label(val_str, 24, Color(0.58, 0.96, 0.70))
 		val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(val_lbl)
 
-		var desc := FortressStyle.label(str(upg.get("desc", "")), 16, Color(0.86, 0.84, 0.80), true)
+		var desc := FortressStyle.label(str(upg.get("desc", "")), 22, Color(0.90, 0.88, 0.84), true)
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		v.add_child(desc)
@@ -287,7 +287,7 @@ func _render_stat_upgrades(gs: Node, db: Node) -> void:
 		btn.name = "UpgradeStatBtn_%s" % uid
 		btn.text = "MAKSİMUM ✓" if at_max else ("YÜKSELT  🪙 %s" % FortressStyle.format_int(cost))
 		btn.disabled = at_max or not can_buy
-		FortressStyle.button(btn, can_buy and not at_max, Vector2(280, 60), 17)
+		FortressStyle.touch_button(btn, false, 280.0, 24)
 		btn.button_down.connect(func() -> void:
 			if not btn.disabled:
 				stat_upgrade_pressed.emit(uid)
@@ -309,7 +309,7 @@ func _render_stat_upgrades(gs: Node, db: Node) -> void:
 		var tl := FortressStyle.label("🔒 Yeni Güçlendirmeler", 21, Color(0.92, 0.86, 0.68), false, true)
 		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tv.add_child(tl)
-		var td := FortressStyle.label("Bölüm 4'ü geçince Çoklu Ok, Kritik, Mana ve Altın güçlendirmeleri açılır.", 16, Color(0.84, 0.84, 0.88), true)
+		var td := FortressStyle.label("Bölüm 4'ü geçince Çoklu Ok, Kritik, Mana ve Altın güçlendirmeleri açılır.", 22, Color(0.84, 0.84, 0.88), true)
 		td.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tv.add_child(td)
 		_grid.add_child(teaser)

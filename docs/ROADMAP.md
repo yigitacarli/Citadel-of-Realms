@@ -90,7 +90,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 - [x] **C1** [Design + Code + Art] Forest + Desert: 10 encounters each (2 signature), 2 bosses with telegraph/weak window, elite affixes, 2 trophies. *Accept:* stages 1–20 playable by hand; each slot role is recognisable; engine test passes.
 
 ### R8: Visual polish
-- [ ] **R8.1** [Art] Shop, map, result and pause screens in the dark-fantasy UI kit; missing boss sprites for realms 3–8 queued per pack. *Accept:* 1280×720 and 1920×1080 screenshots: all text readable, no clipping, touch targets ≥ 96 px.
+- [x] **R8.1** [Art] Shop, map, result and pause screens in the dark-fantasy UI kit; missing boss sprites for realms 3–8 queued per pack. *Accept:* 1280×720 and 1920×1080 screenshots: all text readable, no clipping, touch targets ≥ 96 px.
 
 ### R9: Balance & owner playtest
 - [x] **R9.1** [Code] `sim_balance_curve.gd` simulates a "reasonable upgrader" on stages 1–1000 (sampled); tune `stage_curve.json` + upgrade costs to: 60–120 s per stage, ~1 meaningful upgrade per win, 1–2 replays per realm. *Accept:* sim report committed in `docs/BALANCE_REPORT.md`.

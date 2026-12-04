@@ -3,6 +3,15 @@ extends RefCounted
 
 const ART_DIR := "res://assets/ui/campaign/"
 const FOREST_VISTA := preload("res://assets/ui/menu_bg.png")
+const RULE_LABELS := {
+	"elites_in_pool": "Elit düşmanlar",
+	"cross_realm_mix": "Diğer diyarlardan düşmanlar",
+	"boss_phase2_all": "Bosslar ikinci aşamaya geçer",
+	"shielded_variants": "Kalkanlı düşmanlar",
+	"fog": "Sınırlı görüş",
+	"haste": "Hızlı düşmanlar",
+	"regen_aura": "Can yenileyen düşmanlar",
+}
 
 
 static func vista(realm_id: String) -> Texture2D:
@@ -49,6 +58,29 @@ static func decorate_stage_button(button: Button, stage_id: int, unlocked: bool,
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(number)
+
+
+static func style_cycle_picker(picker: OptionButton) -> void:
+	FortressStyle.touch_button(picker, false, 310.0, 26)
+	var choices: PopupMenu = picker.get_popup()
+	choices.add_theme_stylebox_override("panel", FortressStyle.exact_box("panel_sub", 22.0, 16.0))
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(0.23, 0.17, 0.10)
+	hover.border_color = Color(0.70, 0.51, 0.27)
+	hover.set_border_width_all(2)
+	hover.set_corner_radius_all(6)
+	choices.add_theme_stylebox_override("hover", hover)
+	choices.add_theme_constant_override("v_separation", 120)
+	choices.add_theme_font_override("font", FortressStyle.body_font())
+	choices.add_theme_font_size_override("font_size", 29)
+
+
+static func cycle_rule_text(rules: Array) -> String:
+	var names: PackedStringArray = []
+	for rule in rules:
+		if RULE_LABELS.has(rule):
+			names.append(RULE_LABELS[rule])
+	return "Her diyarın son bölümünde bir boss var." if names.is_empty() else "  •  ".join(names)
 
 
 static func stage_icon(stage_id: int, unlocked: bool, size: float) -> TextureRect:

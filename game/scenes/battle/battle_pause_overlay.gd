@@ -80,7 +80,7 @@ func _build_ui() -> void:
 
 	var panel := PanelContainer.new()
 	panel.name = "PausePanel"
-	panel.custom_minimum_size = Vector2(820, 480)
+	panel.custom_minimum_size = Vector2(966, 588)
 	FortressStyle.sub_panel(panel, 38.0, 32.0)
 	center.add_child(panel)
 
@@ -99,11 +99,14 @@ func _build_ui() -> void:
 	_main_box.add_theme_constant_override("separation", 16)
 	outer.add_child(_main_box)
 
-	_info_lbl = FortressStyle.label("", 29, Color(0.88, 0.90, 0.96), true)
+	var info := PanelContainer.new()
+	FortressStyle.iron_strip(info, 24.0, 18.0)
+	_main_box.add_child(info)
+	_info_lbl = FortressStyle.label("", 31, Color(0.88, 0.90, 0.96), true)
 	_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_main_box.add_child(_info_lbl)
+	info.add_child(_info_lbl)
 
-	var resume_btn := _make_btn("ResumeButton", "▶ DEVAM ET", true, Vector2(560, 114), 34, func() -> void: resume_requested.emit())
+	var resume_btn := _make_btn("ResumeButton", "▶ DEVAM ET", true, 660.0, 38, func() -> void: resume_requested.emit())
 	resume_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_main_box.add_child(resume_btn)
 
@@ -111,9 +114,9 @@ func _build_ui() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
 	_main_box.add_child(row)
-	row.add_child(_make_btn("PauseRestartButton", "Yeniden Başla", false, Vector2(250, 96), 27, func() -> void: restart_requested.emit()))
-	row.add_child(_make_btn("PauseSettingsButton", "⚙ Ayarlar", false, Vector2(216, 96), 27, func() -> void: settings_requested.emit()))
-	row.add_child(_make_btn("PauseQuitButton", "Çık", false, Vector2(164, 96), 27, _show_quit_confirm))
+	row.add_child(_make_btn("PauseRestartButton", "Yeniden Başla", false, 272.0, 28, func() -> void: restart_requested.emit()))
+	row.add_child(_make_btn("PauseSettingsButton", "⚙ Ayarlar", false, 228.0, 28, func() -> void: settings_requested.emit()))
+	row.add_child(_make_btn("PauseQuitButton", "Çık", false, 190.0, 28, _show_quit_confirm))
 
 	_confirm_box = VBoxContainer.new()
 	_confirm_box.name = "PauseQuitConfirmBox"
@@ -130,15 +133,15 @@ func _build_ui() -> void:
 	crow.alignment = BoxContainer.ALIGNMENT_CENTER
 	crow.add_theme_constant_override("separation", 18)
 	_confirm_box.add_child(crow)
-	crow.add_child(_make_btn("PauseQuitConfirmButton", "Evet, Çık", true, Vector2(240, 96), 27, func() -> void: quit_confirmed.emit()))
-	crow.add_child(_make_btn("PauseQuitCancelButton", "Vazgeç", false, Vector2(240, 96), 27, _show_main_view))
+	crow.add_child(_make_btn("PauseQuitConfirmButton", "Evet, Çık", true, 262.0, 29, func() -> void: quit_confirmed.emit()))
+	crow.add_child(_make_btn("PauseQuitCancelButton", "Vazgeç", false, 262.0, 29, _show_main_view))
 
 
-func _make_btn(node_name: String, label: String, primary: bool, sz: Vector2, font_sz: int, cb: Callable) -> Button:
+func _make_btn(node_name: String, label: String, primary: bool, width: float, font_sz: int, cb: Callable) -> Button:
 	var btn := Button.new()
 	btn.name = node_name
 	btn.text = label
-	FortressStyle.button(btn, primary, sz, font_sz)
+	FortressStyle.touch_button(btn, primary, width, font_sz)
 	btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
 		cb.call()

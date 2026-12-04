@@ -78,7 +78,7 @@ func _build_ui() -> void:
 
 	var panel := PanelContainer.new()
 	panel.name = "StageCardPanel"
-	panel.custom_minimum_size = Vector2(760, 0)
+	panel.custom_minimum_size = Vector2(990, 0)
 	FortressStyle.sub_panel(panel, 40.0, 34.0)
 	center.add_child(panel)
 
@@ -86,11 +86,11 @@ func _build_ui() -> void:
 	vbox.add_theme_constant_override("separation", 16)
 	panel.add_child(vbox)
 
-	_title_lbl = FortressStyle.label("BÖLÜM 1", 30, Color(1.0, 0.90, 0.56), true, true)
+	_title_lbl = FortressStyle.label("BÖLÜM 1", 43, Color(1.0, 0.90, 0.56), true, true)
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(_title_lbl)
 
-	_badges_lbl = FortressStyle.label("", 18, Color(0.76, 0.88, 1.0), false, true)
+	_badges_lbl = FortressStyle.label("", 25, Color(0.76, 0.88, 1.0), true)
 	_badges_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(_badges_lbl)
 
@@ -103,7 +103,7 @@ func _build_ui() -> void:
 	var ev := VBoxContainer.new()
 	ev.add_theme_constant_override("separation", 10)
 	enemy_box.add_child(ev)
-	var eh := FortressStyle.label("TEHDİT ÖNİZLEMESİ", 15, Color(0.92, 0.84, 0.64), false, true)
+	var eh := FortressStyle.label("TEHDİTLER", 23, Color(0.92, 0.84, 0.64), false, true)
 	eh.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ev.add_child(eh)
 	_enemies_row = HBoxContainer.new()
@@ -112,7 +112,7 @@ func _build_ui() -> void:
 	ev.add_child(_enemies_row)
 	vbox.add_child(enemy_box)
 
-	_reward_lbl = FortressStyle.label("", 20, Color(0.96, 0.92, 0.78), true)
+	_reward_lbl = FortressStyle.label("", 27, Color(0.96, 0.92, 0.78), true)
 	_reward_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(_reward_lbl)
 
@@ -124,7 +124,7 @@ func _build_ui() -> void:
 	var close_btn := Button.new()
 	close_btn.name = "ClosePopupButton"
 	close_btn.text = "← Geri"
-	FortressStyle.button(close_btn, false, Vector2(150, 66), 18)
+	FortressStyle.touch_button(close_btn, false, 192.0, 27)
 	close_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -4.0, 0.04)
 		close()
@@ -134,7 +134,7 @@ func _build_ui() -> void:
 	var shop_btn := Button.new()
 	shop_btn.name = "GoShopButton"
 	shop_btn.text = "Mağaza"
-	FortressStyle.button(shop_btn, false, Vector2(170, 66), 18)
+	FortressStyle.touch_button(shop_btn, false, 218.0, 27)
 	shop_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
 		close()
@@ -145,7 +145,7 @@ func _build_ui() -> void:
 	_start_btn = Button.new()
 	_start_btn.name = "StartBattleButton"
 	_start_btn.text = "SAVAŞ! ▶"
-	FortressStyle.button(_start_btn, true, Vector2(260, 70), 22)
+	FortressStyle.touch_button(_start_btn, true, 294.0, 31)
 	_start_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
 		var sid: int = active_stage_id
@@ -179,7 +179,7 @@ func _populate_enemy_preview(st: Dictionary) -> void:
 		var chip := PanelContainer.new()
 		var is_b: bool = eid.begins_with("boss_")
 		FortressStyle.iron_strip(chip, 14.0, 8.0, Color(0.95, 0.36, 0.28, 0.95) if is_b else Color(0.56, 0.48, 0.32, 0.85))
-		var lbl := FortressStyle.label(("☠ " if is_b else "• ") + str(edef.get("name", eid)), 17, Color(1.0, 0.72, 0.52) if is_b else Color(0.94, 0.92, 0.86), false, is_b)
+		var lbl := FortressStyle.label(("☠ " if is_b else "• ") + str(edef.get("name", eid)), 22, Color(1.0, 0.72, 0.52) if is_b else Color(0.94, 0.92, 0.86))
 		chip.add_child(lbl)
 		_enemies_row.add_child(chip)
 

@@ -124,7 +124,7 @@ func _build_shell() -> void:
 	var bg := TextureRect.new()
 	bg.texture = load("res://assets/ui/hub_bg.png") as Texture2D
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -179,13 +179,13 @@ func _build_shell() -> void:
 
 func _build_header() -> Control:
 	var header := Control.new()
-	header.custom_minimum_size = Vector2(0, 92)
+	header.custom_minimum_size.y = FortressStyle.TOUCH_TARGET_SIZE
 	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(FortressStyle.ribbon_banner("MAĞAZA", 420.0, 26))
+	center.add_child(FortressStyle.ribbon_banner("MAĞAZA", 526.0, 39))
 	header.add_child(center)
 
 	var sides := HBoxContainer.new()
@@ -196,7 +196,7 @@ func _build_header() -> Control:
 	var back := Button.new()
 	back.name = "BackButton"
 	back.text = "← Menü"
-	FortressStyle.button(back, false, Vector2(160, 56), 18)
+	FortressStyle.touch_button(back, false, 182.0, 27)
 	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(_go_back)
 	sides.add_child(back)
@@ -216,10 +216,10 @@ func _build_header() -> Control:
 	var cur_row := HBoxContainer.new()
 	cur_row.add_theme_constant_override("separation", 20)
 	cur_panel.add_child(cur_row)
-	var g_chip := FortressStyle.currency_chip("currency_gold", FortressStyle.format_int(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Yükseltmelerde kullanılır.")
+	var g_chip := FortressStyle.currency_chip("currency_gold", FortressStyle.format_int(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Yükseltmelerde kullanılır.", 30)
 	_gold_lbl = g_chip.get_child(1) as Label
 	cur_row.add_child(g_chip)
-	var d_chip := FortressStyle.currency_chip("currency_gems", FortressStyle.format_int(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Yeni eşya açmada kullanılır.")
+	var d_chip := FortressStyle.currency_chip("currency_gems", FortressStyle.format_int(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Yeni eşya açmada kullanılır.", 30)
 	_gems_lbl = d_chip.get_child(1) as Label
 	cur_row.add_child(d_chip)
 	right.add_child(cur_panel)
@@ -227,7 +227,7 @@ func _build_header() -> Control:
 	var battle_btn := Button.new()
 	battle_btn.name = "BattleButton"
 	battle_btn.text = "Savaş ▶"
-	FortressStyle.button(battle_btn, true, Vector2(168, 56), 19)
+	FortressStyle.touch_button(battle_btn, true, 190.0, 28)
 	battle_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
 		GameState.is_endless_mode = false

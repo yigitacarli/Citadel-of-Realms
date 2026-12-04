@@ -5,6 +5,7 @@ const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const SHOP_SCENE := "res://scenes/ui/shop_screen.tscn"
 const StageCardPopupScript = preload("res://scenes/ui/stage_card_popup.gd")
+const FOOTER_HEIGHT := FortressStyle.TOUCH_TARGET_SIZE + 16.0
 
 const NODE_OFFSETS: Array[Vector2] = [
 	Vector2(0.08, 0.68), Vector2(0.17, 0.55), Vector2(0.26, 0.70), Vector2(0.35, 0.55), Vector2(0.45, 0.68),
@@ -104,13 +105,11 @@ func _build_ui() -> void:
 func _build_header() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	row.add_child(_make_btn("BackButton", "← Menü", false, Vector2(172, 96), 25, _go_back))
+	row.add_child(_make_btn("BackButton", "← Menü", false, 172.0, 25, _go_back))
 
 	_cycle_picker = OptionButton.new()
 	_cycle_picker.name = "CyclePicker"
-	_cycle_picker.custom_minimum_size = Vector2(265, 96)
-	_cycle_picker.add_theme_font_override("font", FortressStyle.title_font())
-	_cycle_picker.add_theme_font_size_override("font_size", 25)
+	CampaignArt.style_cycle_picker(_cycle_picker)
 	_cycle_picker.item_selected.connect(func(idx: int) -> void:
 		AudioManager.play_sfx("ui_click", -4.0, 0.04)
 		select_cycle(idx + 1)
@@ -128,10 +127,10 @@ func _build_header() -> HBoxContainer:
 	cur_panel.add_child(_currency_row)
 	row.add_child(cur_panel)
 
-	row.add_child(_make_btn("GoToLastButton", "Son Bölüme Git", false, Vector2(238, 96), 23, func() -> void:
+	row.add_child(_make_btn("GoToLastButton", "Son Bölüme Git", false, 238.0, 24, func() -> void:
 		jump_to_stage_page(GameState.highest_unlocked_stage)
 	))
-	row.add_child(_make_btn("ShopShortcutButton", "Mağaza →", true, Vector2(204, 96), 24, func() -> void:
+	row.add_child(_make_btn("ShopShortcutButton", "Mağaza →", true, 204.0, 25, func() -> void:
 		get_tree().change_scene_to_file(SHOP_SCENE)
 	))
 	return row
@@ -146,14 +145,14 @@ func _build_nav_strip() -> PanelContainer:
 	row.add_theme_constant_override("separation", 20)
 	strip.add_child(row)
 
-	_prev_btn = _make_btn("PrevRealmButton", "◀ Önceki Diyar", false, Vector2(245, 84), 25, func() -> void: select_realm_page(current_realm_idx - 1))
+	_prev_btn = _make_btn("PrevRealmButton", "◀ Önceki Diyar", false, 245.0, 25, func() -> void: select_realm_page(current_realm_idx - 1))
 	row.add_child(_prev_btn)
 	_realm_title = FortressStyle.label("KARANLIK ORMAN (1/8)", 32, Color(1.0, 0.90, 0.56), false, true)
 	_realm_title.custom_minimum_size = Vector2(560, 0)
 	_realm_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_realm_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_realm_title)
-	_next_btn = _make_btn("NextRealmButton", "Sonraki Diyar ▶", false, Vector2(245, 84), 25, func() -> void: select_realm_page(current_realm_idx + 1))
+	_next_btn = _make_btn("NextRealmButton", "Sonraki Diyar ▶", false, 245.0, 25, func() -> void: select_realm_page(current_realm_idx + 1))
 	row.add_child(_next_btn)
 	return strip
 
@@ -191,7 +190,7 @@ func _build_map_panel() -> PanelContainer:
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.offset_left = 18.0
 	footer.offset_right = -18.0
-	footer.offset_top = -110.0
+	footer.offset_top = -FOOTER_HEIGHT
 	footer.offset_bottom = -14.0
 	canvas.add_child(footer)
 	return panel
@@ -208,7 +207,7 @@ func _build_bottom_strip() -> HBoxContainer:
 	info_box.add_child(_rule_lbl)
 	row.add_child(info_box)
 
-	_endless_btn = _make_btn("EndlessGateButton", "♾ Sonsuz Mod", false, Vector2(340, 96), 26, func() -> void:
+	_endless_btn = _make_btn("EndlessGateButton", "♾ Sonsuz Mod", false, 340.0, 27, func() -> void:
 		GameState.is_endless_mode = true
 		get_tree().change_scene_to_file(BATTLE_SCENE)
 	)
@@ -216,11 +215,11 @@ func _build_bottom_strip() -> HBoxContainer:
 	return row
 
 
-func _make_btn(node_name: String, label: String, primary: bool, sz: Vector2, font_sz: int, cb: Callable) -> Button:
+func _make_btn(node_name: String, label: String, primary: bool, width: float, font_sz: int, cb: Callable) -> Button:
 	var b := Button.new()
 	b.name = node_name
 	b.text = label
-	FortressStyle.button(b, primary, sz, font_sz)
+	FortressStyle.touch_button(b, primary, width, font_sz)
 	b.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
 		cb.call()
@@ -252,8 +251,7 @@ func _refresh() -> void:
 	CampaignArt.set_backdrop(_panel_art, CampaignArt.realm_panel(realm_id))
 
 	var cdef: Dictionary = DataDB.get_cycle(current_cycle)
-	var rules: Array = cdef.get("rules", []) as Array
-	_rule_lbl.text = "Döngü 1 — Ana Sefer: 10'luk ritimle ilerle, 10. bölümde Boss'u yen." if rules.is_empty() else ("Döngü %d (%s) — Aktif Kurallar: %s" % [current_cycle, str(cdef.get("name", "")), ", ".join(rules)])
+	_rule_lbl.text = CampaignArt.cycle_rule_text(cdef.get("rules", []) as Array)
 	_endless_btn.visible = UnlockService.is_unlocked(GameState, DataDB, "endless_mode") or GameState.highest_unlocked_stage > 10
 	_endless_btn.text = ("♾ Sonsuz Mod (Rekor: %d)" % GameState.endless_best_wave) if GameState.endless_best_wave > 0 else "♾ Sonsuz Mod"
 
@@ -265,13 +263,13 @@ func _rebuild_stage_nodes(start_stage: int) -> void:
 	for c in _nodes_layer.get_children():
 		_nodes_layer.remove_child(c)
 		c.queue_free()
-	var area: Vector2 = _nodes_layer.size if _nodes_layer.size.x > 100.0 else Vector2(1800.0, 620.0)
+	var area: Vector2 = _route_area(_nodes_layer)
 	for i in range(10):
 		var sid: int = start_stage + i
 		var unlocked: bool = sid <= GameState.highest_unlocked_stage
 		var is_next: bool = sid == GameState.highest_unlocked_stage
 		var is_boss: bool = bool(StageGenerator.get_stage_address(sid).get("is_boss", false))
-		var sz: Vector2 = Vector2(140, 140) if is_boss else Vector2(116, 122)
+		var sz: Vector2 = Vector2.ONE * (156.0 if is_boss else FortressStyle.TOUCH_TARGET_SIZE)
 
 		var holder := VBoxContainer.new()
 		holder.name = "StageNode_%d" % sid
@@ -295,7 +293,7 @@ func _rebuild_stage_nodes(start_stage: int) -> void:
 
 
 func _draw_expedition_path() -> void:
-	var area: Vector2 = _path_canvas.size if _path_canvas.size.x > 100.0 else Vector2(1800.0, 620.0)
+	var area: Vector2 = _route_area(_path_canvas)
 	var start_st: int = (current_cycle - 1) * StageGenerator.STAGES_PER_CYCLE + current_realm_idx * 10 + 1
 	for i in range(9):
 		var a: Vector2 = Vector2(area.x * NODE_OFFSETS[i].x, area.y * NODE_OFFSETS[i].y)
@@ -303,6 +301,10 @@ func _draw_expedition_path() -> void:
 		var seg_open: bool = (start_st + i + 1) <= GameState.highest_unlocked_stage
 		_path_canvas.draw_line(a, b, Color(0.06, 0.04, 0.03, 0.72), 7.0, true)
 		_path_canvas.draw_line(a, b, Color(0.95, 0.78, 0.34, 0.80) if seg_open else Color(0.45, 0.48, 0.54, 0.62), 3.0, true)
+
+
+func _route_area(canvas: Control) -> Vector2:
+	return Vector2(canvas.size.x, maxf(1.0, canvas.size.y - FOOTER_HEIGHT))
 
 
 func _start_campaign_stage(stage_id: int) -> void:

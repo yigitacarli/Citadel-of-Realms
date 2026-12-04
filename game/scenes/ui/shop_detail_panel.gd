@@ -13,7 +13,7 @@ var _gem_confirm_key: String = ""
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(436, 0)
+	custom_minimum_size = Vector2(500, 0)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	FortressStyle.sub_panel(self, 30.0, 26.0)
 
@@ -44,27 +44,27 @@ func render_item(kind: String, item_id: String, is_equipped: bool, slot_label: S
 	var max_lvl: int = int(item.get("max_level", 100))
 	var rarity: String = str(item.get("rarity", "common"))
 
-	var title := FortressStyle.label(str(item.get("name", item_id)), 26, FortressStyle.rarity_color(rarity), true, true)
+	var title := FortressStyle.label(str(item.get("name", item_id)), 32, FortressStyle.rarity_color(rarity), true, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_vbox.add_child(title)
 
 	var tier: int = ShopService.get_visual_tier(item, maxi(1, lvl))
 	var sub_txt: String = ("Seviye %d / %d  •  Kademe %d" % [lvl, max_lvl, tier]) if owned else ("Kilitli • Bölüm %d" % int(item.get("unlock_stage", 1)) if gs.highest_unlocked_stage < int(item.get("unlock_stage", 1)) else "Satın Alınabilir")
-	var sub := FortressStyle.label(sub_txt, 17, Color(0.86, 0.88, 0.94))
+	var sub := FortressStyle.label(sub_txt, 23, Color(0.86, 0.88, 0.94))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_vbox.add_child(sub)
 
 	var icon_wrap := CenterContainer.new()
-	var frame := FortressStyle.card_frame(rarity, owned and is_equipped, Vector2(158, 158))
+	var frame := FortressStyle.card_frame(rarity, owned and is_equipped, Vector2(176, 176))
 	ShopTierArt.add_item_glow(frame, tier)
 	var c_in := CenterContainer.new()
-	c_in.add_child(FortressStyle.preview_icon(kind, item_id, Vector2(108, 108)))
+	c_in.add_child(FortressStyle.preview_icon(kind, item_id, Vector2(124, 124)))
 	frame.add_child(c_in)
 	icon_wrap.add_child(frame)
 	_vbox.add_child(icon_wrap)
 
 	var desc_txt: String = str(item.get("special_desc", item.get("desc", "")))
-	var desc := FortressStyle.label(desc_txt, 19, Color(0.95, 0.93, 0.88), true)
+	var desc := FortressStyle.label(desc_txt, 25, Color(0.95, 0.93, 0.88), true)
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_vbox.add_child(desc)
 
@@ -84,12 +84,12 @@ func render_wall_tier(tier_id: String, gs: Node, db: Node) -> void:
 	if tier.is_empty():
 		return
 
-	var title := FortressStyle.label(str(tier.get("name", "Sur")), 26, Color(1.0, 0.90, 0.56), true, true)
+	var title := FortressStyle.label(str(tier.get("name", "Sur")), 32, Color(1.0, 0.90, 0.56), true, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_vbox.add_child(title)
 
 	var req: int = int(tier.get("min_level", 0))
-	var sub := FortressStyle.label("Sur Canı Seviye %d  •  Gereken: Sv %d" % [wall_lvl, req], 17, Color(0.84, 0.90, 0.96))
+	var sub := FortressStyle.label("Sur Canı %d  •  Gereken seviye %d" % [wall_lvl, req], 23, Color(0.84, 0.90, 0.96), true)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_vbox.add_child(sub)
 
@@ -101,7 +101,7 @@ func render_wall_tier(tier_id: String, gs: Node, db: Node) -> void:
 	ic.add_child(frame)
 	_vbox.add_child(ic)
 
-	var desc := FortressStyle.label(str(tier.get("desc", "")), 19, Color(0.95, 0.93, 0.88), true)
+	var desc := FortressStyle.label(str(tier.get("desc", "")), 25, Color(0.95, 0.93, 0.88), true)
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_vbox.add_child(desc)
 
@@ -110,9 +110,9 @@ func render_wall_tier(tier_id: String, gs: Node, db: Node) -> void:
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", 6)
 	strip.add_child(sv)
-	sv.add_child(FortressStyle.label("Can Çarpanı: ×%.2f" % float(tier.get("hp_mult", 1.0)), 18, Color(0.62, 0.96, 0.72)))
-	sv.add_child(FortressStyle.label("Zırh: +%d   •   Yansıtma: %%%d" % [int(tier.get("armor_flat", 0)), int(round(float(tier.get("reflect", 0.0)) * 100.0))], 18, Color(0.92, 0.88, 0.76)))
-	sv.add_child(FortressStyle.label("Mana: +%.1f/sn   •   Kalkan: %%%d" % [float(tier.get("mana_regen", 0.0)), int(round(float(tier.get("wave_shield", 0.0)) * 100.0))], 18, Color(0.62, 0.88, 1.0)))
+	sv.add_child(FortressStyle.label("Can Çarpanı: ×%.2f" % float(tier.get("hp_mult", 1.0)), 22, Color(0.62, 0.96, 0.72), true))
+	sv.add_child(FortressStyle.label("Zırh: +%d   •   Yansıtma: %%%d" % [int(tier.get("armor_flat", 0)), int(round(float(tier.get("reflect", 0.0)) * 100.0))], 22, Color(0.92, 0.88, 0.76), true))
+	sv.add_child(FortressStyle.label("Mana: +%.1f/sn   •   Kalkan: %%%d" % [float(tier.get("mana_regen", 0.0)), int(round(float(tier.get("wave_shield", 0.0)) * 100.0))], 22, Color(0.62, 0.88, 1.0), true))
 	_vbox.add_child(strip)
 
 	var sp := Control.new()
@@ -123,9 +123,9 @@ func render_wall_tier(tier_id: String, gs: Node, db: Node) -> void:
 	var can_upg: bool = ShopService.can_buy_stat_upgrade(gs, db, "wall_hp")
 	var btn := Button.new()
 	btn.name = "WallUpgradeShortcutButton"
-	btn.text = "SUR CANI YÜKSELT  🪙 %s" % FortressStyle.format_int(cost)
+	btn.text = "SUR CANI YÜKSELT\n🪙 %s" % FortressStyle.format_int(cost)
 	btn.disabled = not can_upg
-	FortressStyle.button(btn, can_upg, Vector2(0, 68), 18)
+	FortressStyle.touch_button(btn, can_upg, 0.0, 25)
 	btn.pressed.connect(func() -> void: wall_upgrade_requested.emit())
 	_vbox.add_child(btn)
 
@@ -180,14 +180,14 @@ func _add_action_buttons(kind: String, item: Dictionary, owned: bool, lvl: int, 
 		if gs.highest_unlocked_stage < req_st:
 			buy_btn.text = "🔒 Bölüm %d'te Açılır" % req_st
 			buy_btn.disabled = true
-			FortressStyle.button(buy_btn, false, Vector2(0, 68), 18)
+			FortressStyle.touch_button(buy_btn, false, 0.0, 25)
 		else:
 			var key: String = "%s:%s" % [kind, id]
 			var sym: String = "💎" if cur == "gems" else "🪙"
 			var can_buy: bool = ShopService.can_buy_item(gs, db, kind, id)
 			buy_btn.text = ("EMİN MİSİN?  %s %s" % [sym, FortressStyle.format_int(amt)]) if (_gem_confirm_key == key) else ("SATIN AL  %s %s" % [sym, FortressStyle.format_int(amt)])
 			buy_btn.disabled = not can_buy
-			FortressStyle.button(buy_btn, can_buy, Vector2(0, 68), 19)
+			FortressStyle.touch_button(buy_btn, can_buy, 0.0, 25)
 			buy_btn.pressed.connect(func() -> void:
 				if cur == "gems" and _gem_confirm_key != key:
 					_gem_confirm_key = key
@@ -203,11 +203,15 @@ func _add_action_buttons(kind: String, item: Dictionary, owned: bool, lvl: int, 
 	var at_max: bool = lvl >= max_lvl
 	var upg_cost: int = ShopService.get_item_upgrade_cost(db, kind, id, lvl)
 	var can_upg: bool = ShopService.can_upgrade_item(gs, db, kind, id)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	_vbox.add_child(actions)
 	var upg_btn := Button.new()
 	upg_btn.name = "DetailUpgradeButton"
-	upg_btn.text = "MAKSİMUM SEVİYE ✓" if at_max else ("YÜKSELT  🪙 %s" % FortressStyle.format_int(upg_cost))
+	upg_btn.text = "MAKSİMUM\nSEVİYE ✓" if at_max else ("YÜKSELT\n🪙 %s" % FortressStyle.format_int(upg_cost))
 	upg_btn.disabled = at_max or not can_upg
-	FortressStyle.button(upg_btn, can_upg and not at_max, Vector2(0, 66), 19)
+	upg_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	FortressStyle.touch_button(upg_btn, can_upg and not at_max, 0.0, 23)
 	upg_btn.button_down.connect(func() -> void:
 		if not upg_btn.disabled:
 			upgrade_requested.emit(kind, id)
@@ -215,15 +219,16 @@ func _add_action_buttons(kind: String, item: Dictionary, owned: bool, lvl: int, 
 	)
 	upg_btn.button_up.connect(func() -> void: upgrade_hold_stopped.emit())
 	upg_btn.mouse_exited.connect(func() -> void: upgrade_hold_stopped.emit())
-	_vbox.add_child(upg_btn)
+	actions.add_child(upg_btn)
 
 	var eq_btn := Button.new()
 	eq_btn.name = "DetailEquipButton"
-	eq_btn.text = "✓ KUŞANILDI" if is_equipped else ("KUŞAN (%s)" % slot_label if not slot_label.is_empty() else "KUŞAN")
+	eq_btn.text = "✓ KUŞANILDI" if is_equipped else ("KUŞAN\n%s" % slot_label if not slot_label.is_empty() else "KUŞAN")
 	eq_btn.disabled = is_equipped
-	FortressStyle.button(eq_btn, not is_equipped, Vector2(0, 62), 18)
+	eq_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	FortressStyle.touch_button(eq_btn, not is_equipped, 0.0, 23)
 	eq_btn.pressed.connect(func() -> void: equip_requested.emit(kind, id))
-	_vbox.add_child(eq_btn)
+	actions.add_child(eq_btn)
 
 
 func _clear() -> void:

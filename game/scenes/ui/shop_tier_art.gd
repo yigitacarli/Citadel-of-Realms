@@ -24,11 +24,8 @@ static func add_item_glow(card: PanelContainer, tier: int) -> void:
 	style.set_corner_radius_all(8)
 	style.shadow_color = Color(color, 0.46)
 	style.shadow_size = mini(tier * 2, 8)
-	# Set the inset in the style because the container controls the panel's size.
-	style.expand_margin_left = -12.0
-	style.expand_margin_right = -12.0
-	style.expand_margin_top = -12.0
-	style.expand_margin_bottom = -12.0
+	# Expand beyond the content padding so the rim stays clear of the labels.
+	style.set_expand_margin_all(5.0)
 	glow.add_theme_stylebox_override("panel", style)
 	card.add_child(glow)
 

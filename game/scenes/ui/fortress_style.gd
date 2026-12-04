@@ -3,6 +3,7 @@ class_name FortressStyle
 
 const KIT := "res://assets/ui/kit/"
 const MAT_DIR := "res://assets/icons/materials/"
+const TOUCH_TARGET_SIZE := 144.0
 
 static var _title_font: FontVariation = null
 static var _body_font: FontVariation = null
@@ -111,10 +112,7 @@ static func card_frame(rarity: String, selected: bool = false, size: Vector2 = V
 		ssb.border_color = Color(1.0, 0.86, 0.34, 0.96)
 		ssb.set_border_width_all(3)
 		ssb.set_corner_radius_all(8)
-		ssb.expand_margin_left = -8.0
-		ssb.expand_margin_right = -8.0
-		ssb.expand_margin_top = -10.0
-		ssb.expand_margin_bottom = -10.0
+		ssb.set_expand_margin_all(10.0)
 		sel.add_theme_stylebox_override("panel", ssb)
 		p.add_child(sel)
 	return p
@@ -136,6 +134,11 @@ static func button(node: Button, gold: bool = false, min_size: Vector2 = Vector2
 	node.add_theme_color_override("font_disabled_color", Color(0.76, 0.74, 0.70))
 	node.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.01, 0.98))
 	node.add_theme_constant_override("outline_size", 6 if gold else 5)
+
+
+static func touch_button(node: Button, gold: bool, width: float, font_size: int) -> void:
+	# 144 design pixels become 96 screen pixels in the 1280 × 720 window.
+	button(node, gold, Vector2(maxf(TOUCH_TARGET_SIZE, width), TOUCH_TARGET_SIZE), font_size)
 
 
 static func tab_button(node: Button, active: bool) -> void:

@@ -30,7 +30,7 @@ func _ready() -> void:
 		var cid: String = str(entry["id"])
 		var holder := Control.new()
 		holder.name = "CatHolder_%s" % cid
-		holder.custom_minimum_size = Vector2(204, 98)
+		holder.custom_minimum_size = Vector2(204, FortressStyle.TOUCH_TARGET_SIZE)
 		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vbox.add_child(holder)
 		_holders[cid] = holder
@@ -39,7 +39,7 @@ func _ready() -> void:
 		btn.name = "CatBtn_%s" % cid
 		btn.text = str(entry["label"])
 		btn.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		FortressStyle.button(btn, false, Vector2(204, 98), 21)
+		FortressStyle.touch_button(btn, false, 204.0, 24)
 		btn.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_click", -4.0, 0.04)
 			category_selected.emit(cid)
@@ -82,7 +82,7 @@ func refresh(active_cat: String, gs: Node, db: Node) -> void:
 			holder.visible = is_vis
 		var btn: Button = _buttons.get(cid) as Button
 		if btn != null:
-			FortressStyle.button(btn, cid == _active_cat, Vector2(204, 98), 21)
+			FortressStyle.touch_button(btn, cid == _active_cat, 204.0, 24)
 			var is_new: bool = is_vis and cid != _active_cat and UnlockService.is_newly_unlocked_unseen(gs, db, uid)
 			btn.set_meta("new_unlock_glow", is_new)
 		var dot: ColorRect = _dots.get(cid) as ColorRect

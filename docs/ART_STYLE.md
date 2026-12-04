@@ -43,6 +43,11 @@ The transparent tier art in `assets/sprites/fortress/tiers/` follows the shared 
 - Campaign medallions use a bronze diamond for regular stages, a skull for bosses, a crowned skull for major bosses and a tower for sieges. Locked stages carry an iron padlock. Earned stars stay gold while the remaining stars are dimmed. Keep the stage number and touch target readable at 1280×720.
 - Review menu, map and battle HUD at phone dimensions as well as desktop size. Give interactive targets more room than their visible artwork and use larger, plain numerals for battle values. Keep the boss bar, tutorial and spell controls readable together.
 
+## Interface Review
+
+- Use the stone panels, dark inset strips and iron buttons from the fortress kit on Shop, Campaign Map, Results and Pause. Reserve gold buttons for the main action in each area. Keep reward stars consistent with the campaign map and keep selection rims clear of text.
+- `tests/test_r81_visuals.tscn` checks these screens at 1280×720 and 1920×1080. The minimum target is 96 physical pixels in the smaller window, which requires 144 design pixels on the 1920×1080 canvas. Measure each interactive rectangle and review the rendered text and scroll layouts.
+
 ## Animation & Audio Quality Standards
 - **Grunt animation pilot:** Experiment with a left-facing 3/4 side view (approximately 60?); the arena remains top-down. The current generated strips require frame-boundary cleanup before visual acceptance.
 - **Animations:** Replace static bobbing with **articulated multi-part 2D rigs** (separate torso, head, weapon arm, legs/wings animated via `AnimationPlayer`) or **clean multi-frame sprite sheets** for walk, attack wind-up/strike, and death.
