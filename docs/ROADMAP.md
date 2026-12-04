@@ -83,7 +83,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 
 ### R6: Battle flow completion
 - [x] **R6.1** [Code] Pause menu (Devam / Yeniden / Ayarlar / Çık with confirm). Spell slot radial cooldown; wave bar progresses within a wave. *Accept:* manual check per `UX_FLOW.md` §3.2–3.3.
-- [ ] **R6.2** [Code] Every equipped item works in battle: 2 different turrets, moat type, 3 spell slots with level, arrow element, wall tiers, trophies. Split `battle.gd` (< 300 lines each: `battle_flow.gd`, `battle_rewards.gd`). *Accept:* one scenario test per item type in `test_battle_loadout_loop`.
+- [x] **R6.2** [Code] Every equipped item works in battle: 2 different turrets, moat type, 3 spell slots with level, arrow element, wall tiers, trophies. Split `battle.gd` (< 300 lines each: `battle_flow.gd`, `battle_rewards.gd`). *Accept:* one scenario test per item type in `test_battle_loadout_loop`.
 - [ ] **R6.3** [Code] Result screen per `UX_FLOW.md` §3.5: first-clear vs replay rewards, gem rules (GDD §5), max 1 new card, defeat hint by cause. *Accept:* gems for a 3★ stage are granted once only.
 
 ### R7: Content Pack 1 (see `LEVEL_DESIGN.md` §14)
