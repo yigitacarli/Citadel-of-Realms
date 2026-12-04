@@ -15,7 +15,7 @@ var _gem_confirm_key: String = ""
 func _ready() -> void:
 	custom_minimum_size = Vector2(500, 0)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	FortressStyle.sub_panel(self, 30.0, 26.0)
+	FortressStyle.iron_strip(self, 30.0, 26.0, Color("524538"))
 
 	_vbox = VBoxContainer.new()
 	_vbox.add_theme_constant_override("separation", 14)
@@ -55,7 +55,7 @@ func render_item(kind: String, item_id: String, is_equipped: bool, slot_label: S
 	_vbox.add_child(sub)
 
 	var icon_wrap := CenterContainer.new()
-	var frame := FortressStyle.card_frame(rarity, owned and is_equipped, Vector2(176, 176))
+	var frame := ShopTierArt.item_card(rarity, owned and is_equipped, Vector2(176, 176))
 	ShopTierArt.add_item_glow(frame, tier)
 	var c_in := CenterContainer.new()
 	c_in.add_child(FortressStyle.preview_icon(kind, item_id, Vector2(124, 124)))
@@ -94,7 +94,7 @@ func render_wall_tier(tier_id: String, gs: Node, db: Node) -> void:
 	_vbox.add_child(sub)
 
 	var ic := CenterContainer.new()
-	var frame := FortressStyle.card_frame("epic" if wall_lvl >= req else "common", wall_lvl >= req, Vector2(160, 152))
+	var frame := ShopTierArt.item_card("epic" if wall_lvl >= req else "common", wall_lvl >= req, Vector2(160, 152))
 	var c_in := CenterContainer.new()
 	c_in.add_child(FortressStyle.preview_icon("wall", tier_id, Vector2(114, 96)))
 	frame.add_child(c_in)

@@ -45,7 +45,7 @@ The transparent tier art in `assets/sprites/fortress/tiers/` follows the shared 
 
 ## Interface Review
 
-- Use the stone panels, dark inset strips and iron buttons from the fortress kit on Shop, Campaign Map, Results and Pause. Reserve gold buttons for the main action in each area. Keep reward stars consistent with the campaign map and keep selection rims clear of text.
+- Use dark surfaces and thin bronze borders on Shop, Campaign Map, Results and Pause. Reserve the brighter bronze fill for the main action. Use painted item icons and realm art as the visual focal points. Keep reward stars consistent with the campaign map and selection rims clear of text.
 - `tests/test_r81_visuals.tscn` checks these screens at 1280×720 and 1920×1080. The minimum target is 96 physical pixels in the smaller window, which requires 144 design pixels on the 1920×1080 canvas. Measure each interactive rectangle and review the rendered text and scroll layouts.
 
 ## Animation & Audio Quality Standards

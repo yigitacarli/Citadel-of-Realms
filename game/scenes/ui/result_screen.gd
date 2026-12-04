@@ -42,7 +42,7 @@ func _apply_fortress_style() -> void:
 		dimmer.color = Color(0.02, 0.03, 0.05, 0.76)
 
 	_panel.custom_minimum_size = Vector2(1120, 620)
-	FortressStyle.sub_panel(_panel, 48.0, 40.0)
+	FortressStyle.iron_strip(_panel, 48.0, 40.0, Color("78604a"))
 	_vbox.add_theme_constant_override("separation", 16)
 
 	_title_label.add_theme_font_override("font", FortressStyle.title_font())

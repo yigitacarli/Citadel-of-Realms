@@ -137,8 +137,38 @@ static func button(node: Button, gold: bool = false, min_size: Vector2 = Vector2
 
 
 static func touch_button(node: Button, gold: bool, width: float, font_size: int) -> void:
-	# 144 design pixels become 96 screen pixels in the 1280 × 720 window.
-	button(node, gold, Vector2(maxf(TOUCH_TARGET_SIZE, width), TOUCH_TARGET_SIZE), font_size)
+	node.custom_minimum_size = Vector2(maxf(TOUCH_TARGET_SIZE, width), TOUCH_TARGET_SIZE)
+	node.add_theme_font_override("font", body_font())
+	node.add_theme_font_size_override("font_size", font_size + 2)
+	var fill := Color("a97d48") if gold else Color("222326")
+	var rim := Color("c89b64") if gold else Color("51483f")
+	var normal := _action_surface(fill, rim)
+	var hover := _action_surface(fill.lightened(0.09), rim.lightened(0.14))
+	var pressed := _action_surface(fill.darkened(0.14), rim)
+	var disabled := _action_surface(Color("202024"), Color("3b3836"))
+	node.add_theme_stylebox_override("normal", normal)
+	node.add_theme_stylebox_override("hover", hover)
+	node.add_theme_stylebox_override("pressed", pressed)
+	node.add_theme_stylebox_override("disabled", disabled)
+	var fg := Color("1b130e") if gold else Color("f0e6d6")
+	node.add_theme_color_override("font_color", fg)
+	node.add_theme_color_override("font_hover_color", fg)
+	node.add_theme_color_override("font_pressed_color", fg)
+	node.add_theme_color_override("font_disabled_color", Color("a69d90"))
+	node.add_theme_constant_override("outline_size", 0)
+
+
+static func _action_surface(fill: Color, rim: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = rim
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	style.expand_margin_top = -12.0
+	style.expand_margin_bottom = -12.0
+	style.content_margin_left = 12.0
+	style.content_margin_right = 12.0
+	return style
 
 
 static func tab_button(node: Button, active: bool) -> void:

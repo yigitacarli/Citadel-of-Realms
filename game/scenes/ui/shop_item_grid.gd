@@ -17,7 +17,7 @@ var _grid: GridContainer
 func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	FortressStyle.sub_panel(self, 28.0, 24.0)
+	FortressStyle.iron_strip(self, 28.0, 24.0, Color("3d3935"))
 
 	_root = VBoxContainer.new()
 	_root.add_theme_constant_override("separation", 16)
@@ -154,7 +154,7 @@ func _render_items(kind: String, all_items: Array[Dictionary], selected_id: Stri
 func _build_item_card(kind: String, item: Dictionary, owned_lvl: int, locked: bool, equipped: bool, selected: bool, db: Node) -> PanelContainer:
 	var id: String = str(item["id"])
 	var rarity: String = str(item.get("rarity", "common"))
-	var card := FortressStyle.card_frame(rarity, selected, Vector2(292, 258))
+	var card := ShopTierArt.item_card(rarity, selected, Vector2(292, 258))
 	card.name = "ItemCard_%s" % id
 	ShopTierArt.add_item_glow(card, ShopService.get_visual_tier(item, owned_lvl))
 	if locked:
@@ -213,7 +213,7 @@ func _render_wall_tiers(selected_id: String, gs: Node, db: Node) -> void:
 		var tid: String = str(tier["id"])
 		var req: int = int(tier.get("min_level", 0))
 		var reached: bool = wall_lvl >= req
-		var card := FortressStyle.card_frame("epic" if tid == active_id else "common", tid == selected_id, Vector2(360, 230))
+		var card := ShopTierArt.item_card("epic" if tid == active_id else "common", tid == selected_id, Vector2(360, 230))
 		card.name = "WallTierCard_%s" % tid
 		if not reached:
 			card.modulate = Color(0.65, 0.68, 0.74, 0.90)
@@ -259,7 +259,7 @@ func _render_stat_upgrades(gs: Node, db: Node) -> void:
 		var nxt_v: float = base_v + growth_v * float(lvl + 1)
 		var unit: String = str(upg.get("unit", ""))
 
-		var card := FortressStyle.card_frame("rare" if can_buy else "common", false, Vector2(362, 356))
+		var card := ShopTierArt.item_card("common", false, Vector2(362, 356))
 		card.name = "StatCard_%s" % uid
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 8)

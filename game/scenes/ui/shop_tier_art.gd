@@ -20,14 +20,22 @@ static func add_item_glow(card: PanelContainer, tier: int) -> void:
 	var style := StyleBoxFlat.new()
 	style.draw_center = false
 	style.border_color = color
-	style.set_border_width_all(mini(tier, 4))
+	style.set_border_width_all(2)
 	style.set_corner_radius_all(8)
-	style.shadow_color = Color(color, 0.46)
-	style.shadow_size = mini(tier * 2, 8)
+	style.shadow_color = Color(color, 0.18)
+	style.shadow_size = 4
 	# Expand beyond the content padding so the rim stays clear of the labels.
 	style.set_expand_margin_all(5.0)
 	glow.add_theme_stylebox_override("panel", style)
 	card.add_child(glow)
+
+
+static func item_card(rarity: String, selected: bool, size: Vector2) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = size
+	var rim: Color = Color("c89b64") if selected else Color("41403f").lerp(FortressStyle.rarity_color(rarity), 0.18)
+	FortressStyle.iron_strip(card, 24.0, 26.0, rim)
+	return card
 
 
 static func wall_icon_region(id: String) -> Rect2:

@@ -185,7 +185,7 @@ func _build_header() -> Control:
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(FortressStyle.ribbon_banner("MAĞAZA", 526.0, 39))
+	center.add_child(FortressStyle.label("Mağaza", 48, Color("ebcc97"), false, true))
 	header.add_child(center)
 
 	var sides := HBoxContainer.new()

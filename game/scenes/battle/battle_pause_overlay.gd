@@ -81,7 +81,7 @@ func _build_ui() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "PausePanel"
 	panel.custom_minimum_size = Vector2(966, 588)
-	FortressStyle.sub_panel(panel, 38.0, 32.0)
+	FortressStyle.iron_strip(panel, 48.0, 42.0, Color("78604a"))
 	center.add_child(panel)
 
 	var outer := VBoxContainer.new()

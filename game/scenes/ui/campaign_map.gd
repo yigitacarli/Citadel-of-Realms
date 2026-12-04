@@ -161,7 +161,7 @@ func _build_map_panel() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	FortressStyle.sub_panel(panel, 28.0, 24.0)
+	FortressStyle.iron_strip(panel, 28.0, 24.0, Color("51483f"))
 
 	var canvas := Control.new()
 	canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL

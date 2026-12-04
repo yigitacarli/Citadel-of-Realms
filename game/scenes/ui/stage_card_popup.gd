@@ -79,7 +79,7 @@ func _build_ui() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "StageCardPanel"
 	panel.custom_minimum_size = Vector2(990, 0)
-	FortressStyle.sub_panel(panel, 40.0, 34.0)
+	FortressStyle.iron_strip(panel, 40.0, 34.0, Color("78604a"))
 	center.add_child(panel)
 
 	var vbox := VBoxContainer.new()
