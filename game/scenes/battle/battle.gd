@@ -58,7 +58,11 @@ func _ready() -> void:
 	_loadout = GameState.get_battle_loadout()
 	_bonuses = _loadout.get("bonuses", {}) as Dictionary
 
-	castle.configure_from_loadout(_loadout.get("wall", {}) as Dictionary)
+	var realm: Dictionary = DataDB.get_realm_for_stage(_stage_id)
+	var realm_id: String = str(realm.get("id", "forest"))
+	var realm_tint: Color = Color(str(realm.get("tint", "#ffffff")))
+
+	castle.configure_from_loadout(_loadout.get("wall", {}) as Dictionary, realm_id)
 	var mount_layout: Dictionary = castle.get_mount_layout()
 	archer.position = mount_layout["archer"] as Vector2
 	archer.configure_from_loadout(_loadout.get("bow", {}) as Dictionary)
@@ -66,9 +70,6 @@ func _ready() -> void:
 	archer.entities_container = entities
 	archer.crit_landed.connect(_on_archer_crit_landed)
 
-	var realm: Dictionary = DataDB.get_realm_for_stage(_stage_id)
-	var realm_id: String = str(realm.get("id", "forest"))
-	var realm_tint: Color = Color(str(realm.get("tint", "#ffffff")))
 	var bg_node: Sprite2D = $Background/ForestBg
 	var realm_bg_path: String = "res://assets/sprites/realms/bg_%s.png" % realm_id
 	if ResourceLoader.exists(realm_bg_path):

@@ -9,6 +9,7 @@ signal destroyed
 
 var current_hp: int = 200
 var wall_id: String = "stone_wall"
+var realm_wall_active: bool = false
 var wall_armor: float = 0.0
 var wall_reflect: float = 0.0
 var wave_shield_ratio: float = 0.0
@@ -17,36 +18,58 @@ var battle_frozen: bool = false
 
 var _flash_timer: float = 0.0
 var _base_tint: Color = Color.WHITE
+var _crack_overlay: Node2D = null
 
 @onready var _wall_sprite: Sprite2D = $WallSprite
 
 
 func set_realm_tint(realm_color: Color) -> void:
-	_base_tint = Color.WHITE.lerp(realm_color, 0.14)
+	_base_tint = Color.WHITE if realm_wall_active else Color.WHITE.lerp(realm_color, 0.14)
 	if _wall_sprite != null and _flash_timer <= 0.0:
 		_wall_sprite.modulate = _base_tint
 
 
 func _ready() -> void:
+	_crack_overlay = Node2D.new()
+	_crack_overlay.name = "DamageCracks"
+	_crack_overlay.z_index = 2
+	_crack_overlay.draw.connect(_draw_damage_cracks)
+	add_child(_crack_overlay)
 	reset_hp()
 
 
-func configure_from_loadout(wall_cfg: Dictionary) -> void:
+func configure_from_loadout(wall_cfg: Dictionary, realm_id: String = "") -> void:
 	max_hp = maxi(50, int(wall_cfg.get("max_hp", max_hp)))
 	wall_armor = maxf(0.0, float(wall_cfg.get("armor", 0.0)))
 	wall_reflect = clampf(float(wall_cfg.get("reflect", 0.0)), 0.0, 2.0)
 	wave_shield_ratio = clampf(float(wall_cfg.get("wave_shield_ratio", 0.0)), 0.0, 0.75)
 	wall_id = str(wall_cfg.get("id", "stone_wall"))
+	realm_wall_active = false
+	var realm_wall_path: String = "res://assets/sprites/fortress/wall_%s.png" % realm_id
 	var wall_path: String = "res://assets/sprites/fortress/%s.png" % wall_id
-	if _wall_sprite != null and ResourceLoader.exists(wall_path):
-		_wall_sprite.texture = load(wall_path) as Texture2D
+	if _wall_sprite != null:
+		if not realm_id.is_empty() and ResourceLoader.exists(realm_wall_path):
+			_wall_sprite.texture = load(realm_wall_path) as Texture2D
+			realm_wall_active = true
+			_base_tint = Color.WHITE
+		elif ResourceLoader.exists(wall_path):
+			_wall_sprite.texture = load(wall_path) as Texture2D
 	var layout: Dictionary = get_mount_layout()
 	wall_front_x = float(layout["wall_front_x"])
 	reset_hp()
 
 
 func get_mount_layout() -> Dictionary:
-	# Per-wall calibrated mount positions with WallSprite centered at x = 180 ([0..360])
+	# Unified top-down 8-realm wall blueprint (360x1080, matched to wall_forest.png)
+	if realm_wall_active:
+		return {
+			"archer": Vector2(142.0, 520.0),
+			"turret_top": Vector2(142.0, 152.0),
+			"turret_bottom": Vector2(138.0, 902.0),
+			"moat_x": 292.0,
+			"wall_front_x": 245.0,
+		}
+	# Legacy per-wall fallback coordinates until realm walls are imported
 	match wall_id:
 		"cyber_wall":
 			return {
@@ -95,6 +118,8 @@ func reset_hp() -> void:
 	_flash_timer = 0.0
 	if _wall_sprite != null:
 		_wall_sprite.modulate = _base_tint
+	if _crack_overlay != null:
+		_crack_overlay.queue_redraw()
 
 
 func refresh_wave_shield() -> void:
@@ -127,6 +152,8 @@ func take_damage(amount: int, is_heavy: bool = false, attacker: EnemyBase = null
 
 	current_hp = maxi(0, current_hp - mitigated)
 	_flash_timer = 0.18
+	if _crack_overlay != null:
+		_crack_overlay.queue_redraw()
 	damaged.emit(current_hp, max_hp, is_heavy)
 	if current_hp <= 0:
 		destroyed.emit()
@@ -136,3 +163,27 @@ func get_hp_ratio() -> float:
 	if max_hp <= 0:
 		return 0.0
 	return float(current_hp) / float(max_hp)
+
+
+func _draw_damage_cracks() -> void:
+	if _crack_overlay == null:
+		return
+	var ratio: float = get_hp_ratio()
+	if ratio > 0.66:
+		return
+	var fx: float = wall_front_x - 16.0
+	var dark := Color(0.05, 0.04, 0.04, 0.85)
+	var edge := Color(0.24, 0.20, 0.18, 0.65)
+	var c1 := PackedVector2Array([Vector2(fx, 310), Vector2(fx - 26, 332), Vector2(fx - 18, 355), Vector2(fx - 46, 376)])
+	var c2 := PackedVector2Array([Vector2(fx, 720), Vector2(fx - 28, 704), Vector2(fx - 14, 680), Vector2(fx - 42, 662)])
+	_crack_overlay.draw_polyline(c1, dark, 4.0, true)
+	_crack_overlay.draw_polyline(c2, dark, 4.0, true)
+	_crack_overlay.draw_polyline(c1, edge, 1.5, true)
+	if ratio > 0.33:
+		return
+	var c3 := PackedVector2Array([Vector2(fx + 4, 495), Vector2(fx - 34, 515), Vector2(fx - 22, 548), Vector2(fx - 58, 570)])
+	var c4 := PackedVector2Array([Vector2(fx - 4, 215), Vector2(fx - 36, 236), Vector2(fx - 54, 224)])
+	var c5 := PackedVector2Array([Vector2(fx - 4, 835), Vector2(fx - 38, 818), Vector2(fx - 60, 842)])
+	for c in [c3, c4, c5]:
+		_crack_overlay.draw_polyline(c, dark, 5.0, true)
+		_crack_overlay.draw_polyline(c, edge, 1.8, true)
