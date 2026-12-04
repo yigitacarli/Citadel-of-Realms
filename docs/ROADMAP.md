@@ -56,7 +56,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 - [x] **R0.1** [Code] `git tag pre-revamp` on the last commit before R0.2. *Accept:* tag exists.
 - [x] **R0.2** [Code] Battle end lock: on victory/defeat stop spawner, archer, turrets, moat, enemies and in-flight projectiles; no reward or HP change afterwards. *Accept:* headless test fires an enemy projectile after victory and wall HP + gold stay unchanged.
 - [x] **R0.3** [Code] Gold display: HUD shows bank + session, result shows exactly what was saved, no double count. *Accept:* test: result gold == saved gold delta == main menu delta, for victory and defeat.
-- [ ] **R0.4** [Code] Dev tools (resource boost, unlock all, jump to stage) only when `OS.is_debug_build()`, moved under Settings. First boot, load and reset follow one unlock rule (only stage 1 open on a new save). Reset needs double confirm. *Accept:* release-template export shows no dev buttons; new save → only stage 1 open after reload.
+- [x] **R0.4** [Code] Dev tools (resource boost, unlock all, jump to stage) only when `OS.is_debug_build()`, moved under Settings. First boot, load and reset follow one unlock rule (only stage 1 open on a new save). Reset needs double confirm. *Accept:* release-template export shows no dev buttons; new save → only stage 1 open after reload.
 
 ### R1: Design docs
 - [x] **R1.1** [Design] `GDD.md` v2, new `UX_FLOW.md`, new `LEVEL_DESIGN.md`, Phase R in `ROADMAP.md`, `TECH.md` v3 target architecture, `AGENTS.md` doc table. *Accept:* docs committed; no code change.

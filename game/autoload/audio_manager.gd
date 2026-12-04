@@ -95,7 +95,15 @@ func stop_music() -> void:
 
 
 func set_audio_enabled(enabled: bool) -> void:
+	set_sfx_enabled(enabled)
+	set_music_enabled(enabled)
+
+
+func set_sfx_enabled(enabled: bool) -> void:
 	sfx_enabled = enabled
+
+
+func set_music_enabled(enabled: bool) -> void:
 	music_enabled = enabled
 	if not music_enabled and _music_player != null:
 		_music_player.stop()

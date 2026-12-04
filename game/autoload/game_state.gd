@@ -6,12 +6,12 @@ signal progress_changed
 signal inventory_changed
 signal loadout_changed
 
-const DEV_UNLOCK_ALL_STAGES: bool = false
+const INITIAL_UNLOCKED_STAGE: int = 1
 
 var gold: int = 0
 var gems: int = 0
-var highest_unlocked_stage: int = 500 if DEV_UNLOCK_ALL_STAGES else 1
-var current_stage: int = 1
+var highest_unlocked_stage: int = INITIAL_UNLOCKED_STAGE
+var current_stage: int = INITIAL_UNLOCKED_STAGE
 var stage_stars: Dictionary = {}
 var upgrade_levels: Dictionary = {}
 var equipped_element: String = "none"
@@ -288,11 +288,43 @@ func to_save_dict() -> Dictionary:
 	}
 
 
+func sanitize_unlocked_stage(raw_stage: int) -> int:
+	var max_stage: int = maxi(INITIAL_UNLOCKED_STAGE, DataDB.get_stage_count())
+	return clampi(raw_stage, INITIAL_UNLOCKED_STAGE, max_stage)
+
+
+func dev_grant_test_pack() -> bool:
+	if not OS.is_debug_build():
+		return false
+	add_currencies(50000, 200)
+	for m in DataDB.get_all_materials():
+		add_material(str(m["id"]), 15)
+	return true
+
+
+func dev_unlock_all_stages() -> bool:
+	if not OS.is_debug_build():
+		return false
+	highest_unlocked_stage = maxi(INITIAL_UNLOCKED_STAGE, DataDB.get_stage_count())
+	progress_changed.emit()
+	return true
+
+
+func dev_jump_to_stage(stage_id: int) -> bool:
+	if not OS.is_debug_build():
+		return false
+	var target: int = sanitize_unlocked_stage(stage_id)
+	highest_unlocked_stage = maxi(highest_unlocked_stage, target)
+	current_stage = target
+	progress_changed.emit()
+	return true
+
+
 func load_from_dict(data: Dictionary) -> void:
 	gold = maxi(0, int(data.get("gold", 0)))
 	gems = maxi(0, int(data.get("gems", 0)))
-	highest_unlocked_stage = maxi(500 if DEV_UNLOCK_ALL_STAGES else 1, int(data.get("highest_unlocked_stage", 1)))
-	current_stage = maxi(1, int(data.get("current_stage", 1)))
+	highest_unlocked_stage = sanitize_unlocked_stage(int(data.get("highest_unlocked_stage", INITIAL_UNLOCKED_STAGE)))
+	current_stage = clampi(int(data.get("current_stage", INITIAL_UNLOCKED_STAGE)), INITIAL_UNLOCKED_STAGE, highest_unlocked_stage)
 	stage_stars = _dict_or_default(data.get("stage_stars"), {})
 	upgrade_levels = _dict_or_default(data.get("upgrade_levels"), {})
 	equipped_element = str(data.get("equipped_element", "none"))
@@ -329,8 +361,8 @@ func load_from_dict(data: Dictionary) -> void:
 func reset_all() -> void:
 	gold = 0
 	gems = 0
-	highest_unlocked_stage = 1
-	current_stage = 1
+	highest_unlocked_stage = INITIAL_UNLOCKED_STAGE
+	current_stage = INITIAL_UNLOCKED_STAGE
 	stage_stars.clear()
 	upgrade_levels.clear()
 	equipped_element = "none"

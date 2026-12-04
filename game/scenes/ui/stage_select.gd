@@ -12,7 +12,6 @@ var _currency_row: HBoxContainer
 var _prev_btn: Button
 var _realm_label: Label
 var _next_btn: Button
-var _jump500_btn: Button
 var _grid: GridContainer
 
 
@@ -136,16 +135,6 @@ func _build_ui() -> void:
 	FortressStyle.button(_next_btn, false, Vector2(204, 50), 15)
 	_next_btn.pressed.connect(_change_page.bind(1))
 	nav_row.add_child(_next_btn)
-
-	_jump500_btn = Button.new()
-	_jump500_btn.text = "Bölüm 500 >>"
-	FortressStyle.button(_jump500_btn, false, Vector2(162, 50), 14)
-	_jump500_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click", -4.0, 0.04)
-		_realm_page = _max_page
-		_populate_stages()
-	)
-	nav_row.add_child(_jump500_btn)
 
 	# Framed Stage Grid Panel
 	var stage_panel := PanelContainer.new()

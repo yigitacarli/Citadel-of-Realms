@@ -5,6 +5,7 @@ const HUB_SCENE := "res://scenes/ui/fortress_hub.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AchievementSvc = preload("res://scripts/achievement_service.gd")
 const AchievementsOverlayScript = preload("res://scenes/ui/achievements_overlay.gd")
+const SettingsOverlayScript = preload("res://scenes/ui/settings_overlay.gd")
 
 @onready var _left_col: VBoxContainer = $LeftColumn
 @onready var _title_label: Label = $LeftColumn/TitleLabel
@@ -19,7 +20,9 @@ const AchievementsOverlayScript = preload("res://scenes/ui/achievements_overlay.
 
 var _endless_btn: Button = null
 var _achievements_btn: Button = null
+var _settings_btn: Button = null
 var _achievements_overlay: CanvasLayer = null
+var _settings_overlay: CanvasLayer = null
 
 
 func _ready() -> void:
@@ -31,9 +34,15 @@ func _ready() -> void:
 	FortressStyle.button(_play_btn, true, Vector2(330, 88), 26)
 	FortressStyle.button(_hub_btn, false, Vector2(330, 76), 21)
 	FortressStyle.button(_merchant_btn, false, Vector2(330, 72), 20)
-	_dev_boost_btn.text = "Test Paketi (+Kaynak)"
-	FortressStyle.button(_dev_boost_btn, false, Vector2(268, 50), 15)
-	FortressStyle.button(_reset_btn, false, Vector2(180, 50), 15)
+	_dev_boost_btn.visible = false
+	_reset_btn.visible = false
+
+	_settings_btn = Button.new()
+	_settings_btn.name = "SettingsButton"
+	_settings_btn.text = "⚙ Ayarlar"
+	FortressStyle.button(_settings_btn, false, Vector2(180, 52), 17)
+	_settings_btn.pressed.connect(_on_settings_pressed)
+	$BottomTools.add_child(_settings_btn)
 
 	FortressStyle.attach_glow_pulse(_play_btn, Color(0.98, 0.98, 0.98), Color(1.10, 1.06, 0.96), 1.8)
 
@@ -45,8 +54,6 @@ func _ready() -> void:
 	_hub_btn.pressed.connect(func() -> void: _open_hub(0))
 	_merchant_btn.pressed.connect(func() -> void: _open_hub(3))
 	_add_endless_and_achievements_buttons()
-	_dev_boost_btn.pressed.connect(_on_dev_boost_pressed)
-	_reset_btn.pressed.connect(_on_reset_pressed)
 	AudioManager.play_music("music_menu", -14.0)
 	_refresh()
 
@@ -122,16 +129,16 @@ func _open_hub(tab_idx: int) -> void:
 	get_tree().change_scene_to_file(HUB_SCENE)
 
 
-func _on_dev_boost_pressed() -> void:
-	GameState.highest_unlocked_stage = DataDB.get_stage_count()
-	GameState.add_currencies(50000, 200)
-	for m in DataDB.get_all_materials():
-		GameState.add_material(str(m["id"]), 15)
-	SaveManager.save_game()
+func _on_settings_pressed() -> void:
 	AudioManager.play_sfx("ui_click", -3.0, 0.04)
-	_refresh()
+	if _settings_overlay == null:
+		_settings_overlay = SettingsOverlayScript.new() as CanvasLayer
+		_settings_overlay.state_changed.connect(_refresh)
+		_settings_overlay.jump_to_stage_requested.connect(_on_dev_jump_stage)
+		add_child(_settings_overlay)
+	_settings_overlay.call("open", OS.is_debug_build())
 
 
-func _on_reset_pressed() -> void:
-	SaveManager.delete_save()
-	_refresh()
+func _on_dev_jump_stage(_stage_id: int) -> void:
+	GameState.is_endless_mode = false
+	get_tree().change_scene_to_file(BATTLE_SCENE)
