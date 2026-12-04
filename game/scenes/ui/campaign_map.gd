@@ -7,8 +7,8 @@ const SHOP_SCENE := "res://scenes/ui/shop_screen.tscn"
 const StageCardPopupScript = preload("res://scenes/ui/stage_card_popup.gd")
 
 const NODE_OFFSETS: Array[Vector2] = [
-	Vector2(0.08, 0.62), Vector2(0.17, 0.38), Vector2(0.26, 0.64), Vector2(0.35, 0.36), Vector2(0.45, 0.58),
-	Vector2(0.55, 0.36), Vector2(0.64, 0.62), Vector2(0.73, 0.38), Vector2(0.82, 0.60), Vector2(0.92, 0.44),
+	Vector2(0.08, 0.68), Vector2(0.17, 0.55), Vector2(0.26, 0.70), Vector2(0.35, 0.55), Vector2(0.45, 0.68),
+	Vector2(0.55, 0.54), Vector2(0.64, 0.69), Vector2(0.73, 0.55), Vector2(0.82, 0.69), Vector2(0.92, 0.56),
 ]
 
 var current_cycle: int = 1
@@ -94,7 +94,6 @@ func _build_ui() -> void:
 	root.add_child(_build_header())
 	root.add_child(_build_nav_strip())
 	root.add_child(_build_map_panel())
-	root.add_child(_build_bottom_strip())
 
 	_popup = StageCardPopupScript.new() as CanvasLayer
 	_popup.battle_requested.connect(_start_campaign_stage)
@@ -105,13 +104,13 @@ func _build_ui() -> void:
 func _build_header() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	row.add_child(_make_btn("BackButton", "← Menü", false, Vector2(154, 56), 18, _go_back))
+	row.add_child(_make_btn("BackButton", "← Menü", false, Vector2(172, 96), 25, _go_back))
 
 	_cycle_picker = OptionButton.new()
 	_cycle_picker.name = "CyclePicker"
-	_cycle_picker.custom_minimum_size = Vector2(240, 56)
+	_cycle_picker.custom_minimum_size = Vector2(265, 96)
 	_cycle_picker.add_theme_font_override("font", FortressStyle.title_font())
-	_cycle_picker.add_theme_font_size_override("font_size", 18)
+	_cycle_picker.add_theme_font_size_override("font_size", 25)
 	_cycle_picker.item_selected.connect(func(idx: int) -> void:
 		AudioManager.play_sfx("ui_click", -4.0, 0.04)
 		select_cycle(idx + 1)
@@ -129,10 +128,10 @@ func _build_header() -> HBoxContainer:
 	cur_panel.add_child(_currency_row)
 	row.add_child(cur_panel)
 
-	row.add_child(_make_btn("GoToLastButton", "Son Bölüme Git", false, Vector2(194, 56), 16, func() -> void:
+	row.add_child(_make_btn("GoToLastButton", "Son Bölüme Git", false, Vector2(238, 96), 23, func() -> void:
 		jump_to_stage_page(GameState.highest_unlocked_stage)
 	))
-	row.add_child(_make_btn("ShopShortcutButton", "Mağaza →", true, Vector2(160, 56), 17, func() -> void:
+	row.add_child(_make_btn("ShopShortcutButton", "Mağaza →", true, Vector2(204, 96), 24, func() -> void:
 		get_tree().change_scene_to_file(SHOP_SCENE)
 	))
 	return row
@@ -147,13 +146,14 @@ func _build_nav_strip() -> PanelContainer:
 	row.add_theme_constant_override("separation", 20)
 	strip.add_child(row)
 
-	_prev_btn = _make_btn("PrevRealmButton", "◀ Önceki Diyar", false, Vector2(204, 54), 16, func() -> void: select_realm_page(current_realm_idx - 1))
+	_prev_btn = _make_btn("PrevRealmButton", "◀ Önceki Diyar", false, Vector2(245, 84), 25, func() -> void: select_realm_page(current_realm_idx - 1))
 	row.add_child(_prev_btn)
-	_realm_title = FortressStyle.label("KARANLIK ORMAN (1/8)", 25, Color(1.0, 0.90, 0.56), false, true)
+	_realm_title = FortressStyle.label("KARANLIK ORMAN (1/8)", 32, Color(1.0, 0.90, 0.56), false, true)
 	_realm_title.custom_minimum_size = Vector2(560, 0)
 	_realm_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_realm_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_realm_title)
-	_next_btn = _make_btn("NextRealmButton", "Sonraki Diyar ▶", false, Vector2(204, 54), 16, func() -> void: select_realm_page(current_realm_idx + 1))
+	_next_btn = _make_btn("NextRealmButton", "Sonraki Diyar ▶", false, Vector2(245, 84), 25, func() -> void: select_realm_page(current_realm_idx + 1))
 	row.add_child(_next_btn)
 	return strip
 
@@ -187,6 +187,13 @@ func _build_map_panel() -> PanelContainer:
 	_nodes_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_nodes_layer.resized.connect(func() -> void: _refresh())
 	canvas.add_child(_nodes_layer)
+	var footer := _build_bottom_strip()
+	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.offset_left = 18.0
+	footer.offset_right = -18.0
+	footer.offset_top = -110.0
+	footer.offset_bottom = -14.0
+	canvas.add_child(footer)
 	return panel
 
 
@@ -196,11 +203,12 @@ func _build_bottom_strip() -> HBoxContainer:
 	var info_box := PanelContainer.new()
 	info_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	FortressStyle.iron_strip(info_box, 18.0, 10.0)
-	_rule_lbl = FortressStyle.label("", 18, Color(0.88, 0.90, 0.96), true)
+	_rule_lbl = FortressStyle.label("", 27, Color(0.88, 0.90, 0.96), true)
+	_rule_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info_box.add_child(_rule_lbl)
 	row.add_child(info_box)
 
-	_endless_btn = _make_btn("EndlessGateButton", "♾ Sonsuz Mod", false, Vector2(310, 62), 18, func() -> void:
+	_endless_btn = _make_btn("EndlessGateButton", "♾ Sonsuz Mod", false, Vector2(340, 96), 26, func() -> void:
 		GameState.is_endless_mode = true
 		get_tree().change_scene_to_file(BATTLE_SCENE)
 	)
@@ -233,7 +241,7 @@ func _sync_cycle_picker() -> void:
 
 
 func _refresh() -> void:
-	FortressStyle.populate_currency_bar(_currency_row)
+	FortressStyle.populate_currency_bar(_currency_row, 27)
 	var realms: Array[Dictionary] = DataDB.get_all_realms()
 	var realm: Dictionary = realms[current_realm_idx] if current_realm_idx < realms.size() else {"id": "forest", "name": "Karanlık Orman"}
 	var realm_id: String = str(realm.get("id", "forest"))
@@ -263,7 +271,7 @@ func _rebuild_stage_nodes(start_stage: int) -> void:
 		var unlocked: bool = sid <= GameState.highest_unlocked_stage
 		var is_next: bool = sid == GameState.highest_unlocked_stage
 		var is_boss: bool = bool(StageGenerator.get_stage_address(sid).get("is_boss", false))
-		var sz: Vector2 = Vector2(124, 124) if is_boss else Vector2(106, 106)
+		var sz: Vector2 = Vector2(140, 140) if is_boss else Vector2(116, 122)
 
 		var holder := VBoxContainer.new()
 		holder.name = "StageNode_%d" % sid
@@ -282,7 +290,7 @@ func _rebuild_stage_nodes(start_stage: int) -> void:
 		holder.add_child(btn)
 
 		if unlocked:
-			holder.add_child(CampaignArt.stars(GameState.get_stage_stars(sid), 18.0))
+			holder.add_child(CampaignArt.stars(GameState.get_stage_stars(sid), 25.0))
 		_nodes_layer.add_child(holder)
 
 

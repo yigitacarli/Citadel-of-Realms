@@ -116,8 +116,8 @@ func _build_boss_bar() -> void:
 	_boss_bar_canvas.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_boss_bar_canvas.offset_left = -280
 	_boss_bar_canvas.offset_right = 280
-	_boss_bar_canvas.offset_top = 62
-	_boss_bar_canvas.offset_bottom = 112
+	_boss_bar_canvas.offset_top = 60
+	_boss_bar_canvas.offset_bottom = 140
 	_boss_bar_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_boss_bar_canvas.visible = false
 	_boss_bar_canvas.draw.connect(_draw_boss_hp_bar)
@@ -128,7 +128,7 @@ func _draw_boss_hp_bar() -> void:
 	if not _boss_bar_visible or _boss_bar_canvas == null:
 		return
 	var c: Control = _boss_bar_canvas
-	var r := Rect2(8.0, 16.0, 544.0, 24.0)
+	var r := Rect2(8.0, 35.0, 534.0, 34.0)
 	var ratio: float = clampf(_boss_bar_hp / _boss_bar_max, 0.0, 1.0)
 	var fill_col: Color = Color(0.92, 0.24, 0.12, 1.0) if _boss_bar_phase >= 2 else Color(0.76, 0.12, 0.22, 1.0)
 	var hi_col: Color = Color(1.0, 0.62, 0.28, 0.90) if _boss_bar_phase >= 2 else Color(1.0, 0.42, 0.48, 0.85)
@@ -137,12 +137,12 @@ func _draw_boss_hp_bar() -> void:
 		title += " [AŞAMA 2]"
 	if _boss_bar_charging:
 		title += "  ⚠ SALDIRI!"
-	var font: Font = FortressStyle.title_font()
-	var tsize: Vector2 = font.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 16)
+	var font: Font = ThemeDB.fallback_font
+	var tsize: Vector2 = font.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 25)
 	var tx: float = (560.0 - tsize.x) * 0.5
-	c.draw_string_outline(font, Vector2(tx, 13.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0.03, 0.01, 0.01, 0.96))
-	c.draw_string(font, Vector2(tx, 13.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.78, 0.34) if _boss_bar_charging else Color(0.98, 0.90, 0.76))
-	_draw_sleek_bar(c, r, ratio, ratio, fill_col, hi_col, "%d / %d" % [int(round(_boss_bar_hp)), int(round(_boss_bar_max))], 15)
+	c.draw_string_outline(font, Vector2(tx, 27.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, 5, Color(0.03, 0.01, 0.01, 0.96))
+	c.draw_string(font, Vector2(tx, 27.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(1.0, 0.78, 0.34) if _boss_bar_charging else Color(0.98, 0.90, 0.76))
+	_draw_sleek_bar(c, r, ratio, ratio, fill_col, hi_col, "%d / %d" % [int(round(_boss_bar_hp)), int(round(_boss_bar_max))], 25)
 
 
 func set_hp_values(cur_hp: float, max_hp_val: float) -> void:
@@ -168,14 +168,16 @@ func _build_top_bar() -> void:
 	left_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(left_row)
 
-	var pause_btn := _make_circle_icon_btn(64, PAUSE_TEX_PATH, "||")
+	var pause_btn := _make_circle_icon_btn(96, PAUSE_TEX_PATH, "||")
+	pause_btn.tooltip_text = "Duraklat"
 	pause_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -4.0, 0.04)
 		menu_requested.emit()
 	)
 	left_row.add_child(pause_btn)
 
-	_sound_btn = _make_circle_icon_btn(56, SOUND_ON_PATH if AudioManager.sfx_enabled else SOUND_OFF_PATH, "♪" if AudioManager.sfx_enabled else "✕")
+	_sound_btn = _make_circle_icon_btn(96, SOUND_ON_PATH if AudioManager.sfx_enabled else SOUND_OFF_PATH, "♪" if AudioManager.sfx_enabled else "✕")
+	_sound_btn.tooltip_text = "Sesi aç veya kapat"
 	_sound_btn.pressed.connect(func() -> void:
 		var next_state: bool = not AudioManager.sfx_enabled
 		AudioManager.set_audio_enabled(next_state)
@@ -197,12 +199,15 @@ func _build_top_bar() -> void:
 	# Centered top stage title
 	_stage_lbl = Label.new()
 	_stage_lbl.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_stage_lbl.offset_top = 14
-	_stage_lbl.offset_bottom = 58
+	_stage_lbl.offset_left = 480
+	_stage_lbl.offset_right = -480
+	_stage_lbl.offset_top = 12
+	_stage_lbl.offset_bottom = 60
+	_stage_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stage_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stage_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage_lbl.add_theme_font_override("font", FortressStyle.title_font())
-	_stage_lbl.add_theme_font_size_override("font_size", 30)
+	_stage_lbl.add_theme_font_size_override("font_size", 36)
 	_stage_lbl.add_theme_color_override("font_color", Color(0.98, 0.91, 0.72))
 	_stage_lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.96))
 	_stage_lbl.add_theme_constant_override("outline_size", 7)
@@ -228,8 +233,8 @@ func _build_top_bar() -> void:
 	_wave_sub_lbl = Label.new()
 	_wave_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_wave_sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_wave_sub_lbl.add_theme_font_override("font", FortressStyle.title_font())
-	_wave_sub_lbl.add_theme_font_size_override("font_size", 18)
+	_wave_sub_lbl.add_theme_font_override("font", ThemeDB.fallback_font)
+	_wave_sub_lbl.add_theme_font_size_override("font_size", 28)
 	_wave_sub_lbl.add_theme_color_override("font_color", Color(0.92, 0.85, 0.68))
 	_wave_sub_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.95))
 	_wave_sub_lbl.add_theme_constant_override("outline_size", 5)
@@ -240,8 +245,8 @@ func _build_bottom_left_status() -> void:
 	_bars_canvas = Control.new()
 	_bars_canvas.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_bars_canvas.offset_left = 20
-	_bars_canvas.offset_right = 470
-	_bars_canvas.offset_top = -112
+	_bars_canvas.offset_right = 500
+	_bars_canvas.offset_top = -132
 	_bars_canvas.offset_bottom = -14
 	_bars_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bars_canvas.draw.connect(_draw_bottom_left_bars)
@@ -251,9 +256,9 @@ func _build_bottom_left_status() -> void:
 func _build_bottom_right_skills() -> void:
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	row.offset_left = -410
+	row.offset_left = -456
 	row.offset_right = -24
-	row.offset_top = -126
+	row.offset_top = -148
 	row.offset_bottom = -14
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 18)
@@ -273,7 +278,7 @@ func _draw_sword_wave_bar() -> void:
 	var bar_x: float = 18.0
 	var bar_y: float = 15.0
 	var bar_w: float = 330.0
-	var bar_h: float = 14.0
+	var bar_h: float = 20.0
 
 	# Pointed sword-blade dark track
 	var blade := PackedVector2Array([
@@ -307,21 +312,21 @@ func _draw_sword_wave_bar() -> void:
 
 func _draw_bottom_left_bars() -> void:
 	var c: Control = _bars_canvas
-	var orb_center := Vector2(46.0, 50.0)
-	var orb_r: float = 40.0
-	var bar_x: float = 78.0
+	var orb_center := Vector2(54.0, 56.0)
+	var orb_r: float = 48.0
+	var bar_x: float = 94.0
 
 	# HP bar (sleek tapered medieval blade bar, no bulky background box)
 	var hp_w: float = 330.0
-	var hp_h: float = 26.0
-	var hp_y: float = 24.0
-	_draw_sleek_bar(c, Rect2(bar_x, hp_y, hp_w, hp_h), _hp_cur / _hp_max, _hp_trail / _hp_max, Color(0.84, 0.14, 0.16, 1.0), Color(1.0, 0.52, 0.36, 0.90), "%d / %d" % [int(round(_hp_cur)), int(round(_hp_max))], 17)
+	var hp_h: float = 37.0
+	var hp_y: float = 19.0
+	_draw_sleek_bar(c, Rect2(bar_x, hp_y, hp_w, hp_h), _hp_cur / _hp_max, _hp_trail / _hp_max, Color(0.72, 0.13, 0.17, 1.0), Color(0.95, 0.40, 0.28, 0.90), "Sur %d / %d" % [int(round(_hp_cur)), int(round(_hp_max))], 27)
 
 	# Mana bar tucked directly underneath
 	var mp_w: float = 286.0
-	var mp_h: float = 20.0
+	var mp_h: float = 32.0
 	var mp_y: float = hp_y + hp_h + 7.0
-	_draw_sleek_bar(c, Rect2(bar_x, mp_y, mp_w, mp_h), _mana_cur / _mana_max, _mana_cur / _mana_max, Color(0.14, 0.52, 0.94, 1.0), Color(0.45, 0.82, 1.0, 0.80), "%d / %d" % [int(floor(_mana_cur)), int(round(_mana_max))], 14)
+	_draw_sleek_bar(c, Rect2(bar_x, mp_y, mp_w, mp_h), _mana_cur / _mana_max, _mana_cur / _mana_max, Color(0.12, 0.40, 0.76, 1.0), Color(0.31, 0.66, 0.94, 0.80), "Mana %d / %d" % [int(floor(_mana_cur)), int(round(_mana_max))], 25)
 
 	# Circular Fortress Crest / Crystal Medallion anchoring left side
 	c.draw_circle(orb_center + Vector2(0.0, 4.0), orb_r + 2.0, Color(0.0, 0.0, 0.0, 0.55))
@@ -354,9 +359,10 @@ func _draw_sleek_bar(c: Control, r: Rect2, ratio: float, trail_ratio: float, fil
 	var border := PackedVector2Array(poly)
 	border.append(poly[0])
 	c.draw_polyline(border, Color(0.76, 0.62, 0.32, 0.96), 2.2, true)
-	var font: Font = FortressStyle.title_font()
+	var font: Font = ThemeDB.fallback_font
 	var tsize: Vector2 = font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, font_sz)
-	var tpos := Vector2(r.position.x + (r.size.x - tsize.x) * 0.5, r.position.y + r.size.y * 0.5 + tsize.y * 0.28)
+	var baseline: float = (font.get_ascent(font_sz) - font.get_descent(font_sz)) * 0.5
+	var tpos := Vector2(r.position.x + (r.size.x - tsize.x) * 0.5, r.get_center().y + baseline)
 	c.draw_string_outline(font, tpos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, 4, Color(0.02, 0.02, 0.04, 0.96))
 	c.draw_string(font, tpos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, Color(0.98, 0.96, 0.90, 1.0))
 
@@ -408,15 +414,15 @@ func _make_currency_pill(icon_path: String, text_col: Color) -> Dictionary:
 	if ResourceLoader.exists(icon_path):
 		var icon := TextureRect.new()
 		icon.texture = load(icon_path) as Texture2D
-		icon.custom_minimum_size = Vector2(34, 34)
+		icon.custom_minimum_size = Vector2(42, 42)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hbox.add_child(icon)
 	var lbl := Label.new()
 	lbl.text = "0"
-	lbl.add_theme_font_override("font", FortressStyle.title_font())
-	lbl.add_theme_font_size_override("font_size", 26)
+	lbl.add_theme_font_override("font", ThemeDB.fallback_font)
+	lbl.add_theme_font_size_override("font_size", 30)
 	lbl.add_theme_color_override("font_color", text_col)
 	lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.96))
 	lbl.add_theme_constant_override("outline_size", 6)

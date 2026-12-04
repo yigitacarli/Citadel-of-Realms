@@ -22,7 +22,7 @@ static func realm_panel(realm_id: String) -> Texture2D:
 static func set_backdrop(backdrop: TextureRect, texture: Texture2D) -> void:
 	backdrop.texture = texture
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -39,13 +39,13 @@ static func decorate_stage_button(button: Button, stage_id: int, unlocked: bool,
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.add_theme_constant_override("separation", 0)
 	button.add_child(content)
-	var icon := stage_icon(stage_id, unlocked, size.y - 32.0)
+	var icon := stage_icon(stage_id, unlocked, size.y - 40.0)
 	icon.name = "Medallion"
 	content.add_child(icon)
 	if selected:
 		_highlight_medallion(icon)
 	var number_color := Color("ffdf8f") if selected else Color("f7e9cf")
-	var number := FortressStyle.label(str(stage_id), 24, number_color, false, true)
+	var number := FortressStyle.label(str(stage_id), 34, number_color)
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(number)

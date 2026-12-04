@@ -17,7 +17,7 @@ var _pulse_time: float = 0.0
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(108, 108)
+	custom_minimum_size = Vector2(128, 128)
 	flat = true
 	text = ""
 	focus_mode = Control.FOCUS_NONE
@@ -112,18 +112,18 @@ func _draw() -> void:
 		draw_arc(center, outer_r - 5.0, 0.0, TAU, 40, Color(0.95, 0.78, 0.34, 0.48), 2.4, true)
 
 	# Compact bottom mana cost pill
-	var font: Font = FortressStyle.title_font()
-	var pill_w: float = 46.0
-	var pill_h: float = 22.0
+	var font: Font = ThemeDB.fallback_font
+	var pill_w: float = 58.0
+	var pill_h: float = 32.0
 	var pill_rect := Rect2(center.x - pill_w * 0.5, size.y - pill_h - 1.0, pill_w, pill_h)
 	var pill_bg: Color = Color(0.08, 0.24, 0.48, 0.96) if _has_enough_mana else Color(0.45, 0.12, 0.14, 0.96)
 	draw_rect(pill_rect, pill_bg, true)
 	draw_rect(pill_rect, Color(0.82, 0.68, 0.34, 0.95), false, 1.8)
 	var mana_txt: String = str(_mana_cost)
-	var msize: Vector2 = font.get_string_size(mana_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 14)
-	var mpos := Vector2(center.x - msize.x * 0.5, pill_rect.position.y + pill_h - 5.0)
-	draw_string_outline(font, mpos, mana_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color(0.02, 0.02, 0.05, 0.95))
-	draw_string(font, mpos, mana_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.82, 0.95, 1.0, 1.0) if _has_enough_mana else Color(1.0, 0.65, 0.65, 1.0))
+	var msize: Vector2 = font.get_string_size(mana_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 24)
+	var mpos := Vector2(center.x - msize.x * 0.5, pill_rect.end.y - 7.0)
+	draw_string_outline(font, mpos, mana_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 3, Color(0.02, 0.02, 0.05, 0.95))
+	draw_string(font, mpos, mana_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.82, 0.95, 1.0, 1.0) if _has_enough_mana else Color(1.0, 0.65, 0.65, 1.0))
 
 
 func _draw_radial_wedge(center: Vector2, radius: float, start_ang: float, end_ang: float, col: Color) -> void:

@@ -28,10 +28,10 @@ func _build_ui() -> void:
 	_panel = PanelContainer.new()
 	_panel.name = "BattleTipPanel"
 	_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_panel.offset_left = -460
-	_panel.offset_right = 460
-	_panel.offset_top = 112
-	_panel.offset_bottom = 184
+	_panel.offset_left = -570
+	_panel.offset_right = 570
+	_panel.offset_top = 140
+	_panel.offset_bottom = 250
 	FortressStyle.iron_strip(_panel, 22.0, 12.0, Color(0.84, 0.68, 0.30, 0.96))
 	root.add_child(_panel)
 
@@ -40,15 +40,16 @@ func _build_ui() -> void:
 	row.add_theme_constant_override("separation", 18)
 	_panel.add_child(row)
 
-	_label = FortressStyle.label("", 20, Color(1.0, 0.94, 0.76), true, true)
+	_label = FortressStyle.label("", 28, Color(1.0, 0.94, 0.76), true)
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_label)
 
 	var ok_btn := Button.new()
 	ok_btn.name = "DismissTipButton"
 	ok_btn.text = "Anladım"
-	FortressStyle.button(ok_btn, true, Vector2(138, 46), 16)
+	FortressStyle.button(ok_btn, true, Vector2(182, 90), 25)
 	ok_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -5.0, 0.04)
 		dismiss()

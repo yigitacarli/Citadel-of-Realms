@@ -39,8 +39,9 @@ The transparent tier art in `assets/sprites/fortress/tiers/` follows the shared 
 
 ## Campaign and Menu Art
 
-- Menu vistas keep the castle silhouette on the right and let the left side fall into shadow for the title and play button. The forest uses the original moonlit menu painting. A wide crop of each vista supplies its campaign panel, with the crucial landmarks retained inside the frame.
+- Menu vistas place a large, complete castle slightly right of center. Keep every tower inside the canvas and give the left side lower-contrast terrain behind the title and play button. Use a separate panoramic crop for each campaign panel and check that it retains the castle. Both screens fit the full authored crop without stretching. Keep the path and footer in the lower part of the map to leave the skyline visible.
 - Campaign medallions use a bronze diamond for regular stages, a skull for bosses, a crowned skull for major bosses and a tower for sieges. Locked stages carry an iron padlock. Earned stars stay gold while the remaining stars are dimmed. Keep the stage number and touch target readable at 1280×720.
+- Review menu, map and battle HUD at phone dimensions as well as desktop size. Give interactive targets more room than their visible artwork and use larger, plain numerals for battle values. Keep the boss bar, tutorial and spell controls readable together.
 
 ## Animation & Audio Quality Standards
 - **Grunt animation pilot:** Experiment with a left-facing 3/4 side view (approximately 60?); the arena remains top-down. The current generated strips require frame-boundary cleanup before visual acceptance.

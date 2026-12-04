@@ -12,7 +12,6 @@ const SettingsOverlayScript = preload("res://scenes/ui/settings_overlay.gd")
 @onready var _title_label: Label = $LeftColumn/TitleLabel
 @onready var _currency_panel: PanelContainer = $TopCurrencyPanel
 @onready var _currency_row: HBoxContainer = $TopCurrencyPanel/CurrencyRow
-@onready var _ribbon_slot: CenterContainer = $LeftColumn/RibbonSlot
 @onready var _play_btn: Button = $LeftColumn/PlayButton
 @onready var _hub_btn: Button = $LeftColumn/HubButton
 @onready var _merchant_btn: Button = $LeftColumn/MerchantButton
@@ -33,14 +32,13 @@ func _ready() -> void:
 	_replace_left_shade_with_gradient()
 	_title_label.add_theme_font_override("font", FortressStyle.title_font())
 	FortressStyle.iron_strip(_currency_panel, 20.0, 10.0)
-	_ribbon_slot.add_child(FortressStyle.ribbon_banner("SADE KALE  •  SONSUZ SEFER", 500.0, 17))
 
 	_merchant_btn.visible = false
 	_dev_boost_btn.visible = false
 	_reset_btn.visible = false
 
 	# Giant primary OYNA button -> launches next stage directly (2 taps from launch)
-	FortressStyle.button(_play_btn, true, Vector2(400, 108), 24)
+	FortressStyle.button(_play_btn, true, Vector2(566, 142), 32)
 	FortressStyle.attach_glow_pulse(_play_btn, Color(0.98, 0.98, 0.98), Color(1.10, 1.06, 0.96), 1.8)
 	_play_btn.pressed.connect(_on_play_pressed)
 
@@ -53,15 +51,15 @@ func _ready() -> void:
 
 	_left_col.remove_child(_hub_btn)
 	_hub_btn.text = "Mağaza"
-	FortressStyle.button(_hub_btn, false, Vector2(192, 74), 20)
+	FortressStyle.button(_hub_btn, false, Vector2(275, 96), 28)
 	_hub_btn.pressed.connect(func() -> void: _open_shop("upgrade"))
-	_shop_dot = _attach_red_dot(_hub_btn, Vector2(170, 10))
+	_shop_dot = _attach_red_dot(_hub_btn)
 	_secondary_row.add_child(_hub_btn)
 
 	_map_btn = Button.new()
 	_map_btn.name = "MapButton"
 	_map_btn.text = "Harita"
-	FortressStyle.button(_map_btn, false, Vector2(192, 74), 20)
+	FortressStyle.button(_map_btn, false, Vector2(275, 96), 28)
 	_map_btn.pressed.connect(_on_map_pressed)
 	_secondary_row.add_child(_map_btn)
 
@@ -69,15 +67,15 @@ func _ready() -> void:
 	_achievements_btn = Button.new()
 	_achievements_btn.name = "AchievementsButton"
 	_achievements_btn.text = "🏆 Kupalar"
-	FortressStyle.button(_achievements_btn, false, Vector2(168, 60), 17)
+	FortressStyle.button(_achievements_btn, false, Vector2(206, 96), 25)
 	_achievements_btn.pressed.connect(_on_achievements_pressed)
-	_ach_dot = _attach_red_dot(_achievements_btn, Vector2(146, 8))
+	_ach_dot = _attach_red_dot(_achievements_btn)
 	$BottomTools.add_child(_achievements_btn)
 
 	_settings_btn = Button.new()
 	_settings_btn.name = "SettingsButton"
 	_settings_btn.text = "⚙ Ayarlar"
-	FortressStyle.button(_settings_btn, false, Vector2(156, 60), 17)
+	FortressStyle.button(_settings_btn, false, Vector2(206, 96), 25)
 	_settings_btn.pressed.connect(_on_settings_pressed)
 	$BottomTools.add_child(_settings_btn)
 
@@ -147,14 +145,16 @@ func _on_dev_jump_stage(_stage_id: int) -> void:
 
 
 func _refresh() -> void:
-	FortressStyle.populate_currency_bar(_currency_row)
+	FortressStyle.populate_currency_bar(_currency_row, 29)
 	var next_st: int = get_next_stage_target()
 	var realm: Dictionary = DataDB.get_realm_for_stage(next_st)
 	var realm_id: String = str(realm.get("id", "forest"))
 	var realm_name: String = str(realm.get("name", "Karanlık Orman"))
 	var addr: Dictionary = StageGenerator.get_stage_address(next_st)
 	var cycle: int = int(addr.get("cycle", 1))
-	var sub_line: String = ("Bölüm %d • %s" % [next_st, realm_name]) if cycle <= 1 else ("Döngü %d • Bölüm %d • %s" % [cycle, next_st, realm_name])
+	var sub_line: String = "Bölüm %d • %s" % [next_st, realm_name]
+	if cycle > 1:
+		sub_line = "Döngü %d · Bölüm %d\n%s" % [cycle, next_st, realm_name]
 	_play_btn.text = "OYNA\n%s" % sub_line
 
 	CampaignArt.set_backdrop(_bg_art, CampaignArt.vista(realm_id))
@@ -217,12 +217,14 @@ func _has_affordable_shop_action() -> bool:
 	return false
 
 
-func _attach_red_dot(parent_btn: Button, pos: Vector2) -> ColorRect:
+func _attach_red_dot(parent_btn: Button) -> ColorRect:
 	var dot := ColorRect.new()
 	dot.color = Color(0.96, 0.24, 0.22, 1.0)
-	dot.custom_minimum_size = Vector2(14, 14)
-	dot.size = Vector2(14, 14)
-	dot.position = pos
+	dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	dot.offset_left = -30.0
+	dot.offset_right = -12.0
+	dot.offset_top = 12.0
+	dot.offset_bottom = 30.0
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dot.visible = false
 	parent_btn.add_child(dot)
@@ -235,8 +237,8 @@ func _replace_left_shade_with_gradient() -> void:
 		old_shade.visible = false
 	var grad := Gradient.new()
 	grad.colors = PackedColorArray([
-		Color(0.02, 0.03, 0.06, 0.68),
-		Color(0.02, 0.03, 0.06, 0.42),
+		Color(0.02, 0.03, 0.06, 0.55),
+		Color(0.02, 0.03, 0.06, 0.32),
 		Color(0.02, 0.03, 0.06, 0.0),
 	])
 	grad.offsets = PackedFloat32Array([0.0, 0.34, 0.62])

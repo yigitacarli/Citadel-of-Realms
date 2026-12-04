@@ -255,25 +255,25 @@ static func format_int(n: int) -> String:
 	return ("-" + out) if neg else out
 
 
-static func populate_currency_bar(row: HBoxContainer) -> void:
+static func populate_currency_bar(row: HBoxContainer, value_font_size: int = 20) -> void:
 	for c in row.get_children():
 		row.remove_child(c)
 		c.queue_free()
-	row.add_child(currency_chip("currency_gold", format_int(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Tüm yükseltmelerde kullanılır."))
-	row.add_child(currency_chip("currency_gems", format_int(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Yeni eşya açmada kullanılır."))
+	row.add_child(currency_chip("currency_gold", format_int(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Tüm yükseltmelerde kullanılır.", value_font_size))
+	row.add_child(currency_chip("currency_gems", format_int(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Yeni eşya açmada kullanılır.", value_font_size))
 
 
-static func currency_chip(icon_file: String, value_text: String, color: Color = Color(1.0, 0.90, 0.56), tip: String = "") -> HBoxContainer:
+static func currency_chip(icon_file: String, value_text: String, color: Color = Color(1.0, 0.90, 0.56), tip: String = "", value_font_size: int = 20) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.tooltip_text = tip
-	var ic := icon(MAT_DIR + icon_file + ".png", Vector2(36, 36))
+	var ic := icon(MAT_DIR + icon_file + ".png", Vector2.ONE * maxf(36.0, value_font_size * 1.4))
 	if icon_file in ["evolve_rune", "chest_key"]:
 		ic.modulate = Color(1.24, 1.18, 1.08)
 	ic.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(ic)
-	var lbl := label(value_text, 20, color, false, true)
+	var lbl := label(value_text, value_font_size, color, false, true)
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(lbl)
