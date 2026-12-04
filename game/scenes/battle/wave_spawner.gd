@@ -22,8 +22,11 @@ var wall_front_x: float = 260.0
 var _waves: Array = []
 var _boss_id: String = ""
 var _hp_mult: float = 1.0
+var _boss_hp_mult: float = 1.0
 var _atk_mult: float = 1.0
 var _def_bonus: int = 0
+var _max_alive: int = 45
+var _cycle_rules: Array = []
 var _current_wave: int = -1
 var _spawn_queue: Array[Dictionary] = []
 var _wave_clock: float = 0.0
@@ -49,8 +52,11 @@ func start_stage(stage_id: int) -> void:
 	var raw_boss: Variant = stage.get("boss", null)
 	_boss_id = str(raw_boss) if raw_boss != null else ""
 	_hp_mult = float(stage.get("hp_mult", 1.0))
+	_boss_hp_mult = float(stage.get("boss_hp_mult", _hp_mult))
 	_atk_mult = float(stage.get("atk_mult", 1.0))
 	_def_bonus = int(stage.get("def_bonus", 0))
+	_max_alive = maxi(10, int(stage.get("max_alive_enemies", 45)))
+	_cycle_rules = (stage.get("cycle_rules", []) as Array).duplicate()
 	_current_wave = -1
 	_alive_count = 0
 	_spawn_queue.clear()
@@ -101,9 +107,14 @@ func _process(delta: float) -> void:
 
 	_wave_clock += delta
 	while not _spawn_queue.is_empty() and float(_spawn_queue[0]["time"]) <= _wave_clock:
+		if _alive_count >= _max_alive and not bool(_spawn_queue[0].get("is_boss", false)):
+			break
 		var entry: Dictionary = _spawn_queue.pop_front()
 		var forced_y: float = float(entry.get("y", -1.0))
-		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y)
+		var off_x: float = float(entry.get("offset_x", 0.0))
+		var is_elite: bool = bool(entry.get("elite", false))
+		var affix: String = str(entry.get("affix", ""))
+		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y, off_x, is_elite, affix)
 
 	if _spawn_queue.is_empty() and _alive_count <= 0:
 		if _endless_mode:
@@ -154,6 +165,11 @@ func _begin_next_wave() -> void:
 				"time": start_t + float(i) * interval,
 			})
 
+	var timed_spawns: Array = wave_data.get("timed_spawns", [])
+	for t_entry in timed_spawns:
+		if t_entry is Dictionary:
+			_spawn_queue.append((t_entry as Dictionary).duplicate())
+
 	var formations: Array = wave_data.get("formations", [])
 	for f_entry in formations:
 		if not (f_entry is Dictionary):
@@ -185,33 +201,39 @@ func _begin_next_wave() -> void:
 	wave_started.emit(wave_num_out, total_waves_out)
 
 
-func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0) -> void:
+func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0, offset_x: float = 0.0, is_elite: bool = false, affix: String = "", mini_scale: float = 1.0) -> EnemyBase:
 	if entities_container == null:
-		return
+		return null
 	var data: Dictionary = DataDB.get_enemy(enemy_id)
 	if data.is_empty():
-		return
-	data["hp"] = maxi(10, int(round(float(data.get("hp", 30)) * _hp_mult)))
-	data["atk"] = maxi(2, int(round(float(data.get("atk", 6)) * _atk_mult)))
+		return null
+	var mult_hp: float = _boss_hp_mult if is_boss else _hp_mult
+	data["hp"] = maxi(10, int(round(float(data.get("hp", 30)) * mult_hp * mini_scale)))
+	data["atk"] = maxi(2, int(round(float(data.get("atk", 6)) * _atk_mult * mini_scale)))
 	if _def_bonus > 0 and (int(data.get("def", 0)) > 0 or is_boss):
 		data["def"] = int(data.get("def", 0)) + _def_bonus
 
 	var scene_path: String = str(data.get("scene", "res://scenes/enemies/enemy_base.tscn"))
 	var packed: PackedScene = _get_cached_scene(scene_path)
 	if packed == null:
-		return
+		return null
 
 	var enemy: EnemyBase = packed.instantiate() as EnemyBase
 	var is_flying: bool = bool(data.get("flying", false))
 	var spawn_y: float = 760.0 if is_boss else (forced_y if forced_y > 0.0 else (randf_range(FLYER_Y_MIN, FLYER_Y_MAX) if is_flying else randf_range(GROUND_Y_MIN, GROUND_Y_MAX)))
-	enemy.position = Vector2(SPAWN_X, spawn_y)
+	enemy.position = Vector2(SPAWN_X + offset_x, spawn_y)
+	if mini_scale < 0.99:
+		enemy.scale *= 0.72
 	entities_container.add_child(enemy)
 	enemy.setup_from_dict(data, wall_front_x)
+	if is_elite and not is_boss:
+		enemy.apply_elite(affix)
 	_alive_count += 1
 	enemy.died.connect(_on_enemy_died)
 	enemy_spawned.emit(enemy)
 	if is_boss:
 		boss_spawned.emit(str(data.get("name", "BOSS")))
+	return enemy
 
 
 func _get_cached_scene(path: String) -> PackedScene:
@@ -222,6 +244,11 @@ func _get_cached_scene(path: String) -> PackedScene:
 
 func _on_enemy_died(enemy: EnemyBase, _gold: int) -> void:
 	var generation: int = _stage_generation
+	if enemy != null and enemy.is_elite and enemy.elite_affix == "splitter" and _running:
+		for dy in [-36.0, 36.0]:
+			var copy: EnemyBase = _spawn_enemy(enemy.enemy_id, false, clampf(enemy.position.y + dy, 170.0, 910.0), 0.0, false, "", 0.45)
+			if copy != null:
+				copy.position.x = enemy.position.x + 24.0
 	if enemy != null and enemy.has_sprite_animation():
 		await get_tree().create_timer(0.8).timeout
 	if generation == _stage_generation and _running:

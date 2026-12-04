@@ -71,7 +71,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 - [ ] **R3.2** [Art] Wall tier overlays (thorns / runes / energy shield) that sit on every realm wall (`wall_<realm>.png`); shop tier icons from existing 4 wall paintings; item level-tier glow frames (Lv 10/25/50). *Accept:* tiers visible in battle at Sur Lv 25/50/100 on 2 realms.
 
 ### R4: Stage engine (Sonsuz Sefer)
-- [ ] **R4.1** [Code] Rewrite `stage_generator.gd` per `LEVEL_DESIGN.md` §2–§7 (address, rhythm, budget/stat split, seeded composition, fallbacks, elites). Remove the 500 cap. *Accept:* `test_stage_engine.tscn` (§11) passes for 1…2000.
+- [x] **R4.1** [Code] Rewrite `stage_generator.gd` per `LEVEL_DESIGN.md` §2–§7 (address, rhythm, budget/stat split, seeded composition, fallbacks, elites). Remove the 500 cap. *Accept:* `test_stage_engine.tscn` (§11) passes for 1…2000.
 - [ ] **R4.2** [Code] Bosses from `bosses.json`: telegraph, weak window, adds, phase 2 on big bosses; Siege stage (n % 100). Boss HP bar in HUD. *Accept:* forest boss telegraph visible and interruptible by a spell; stage 50 boss enters phase 2.
 - [ ] **R4.3** [Code] Cycles: `cycles.json` rules as small functions + atmosphere layer in `realm_atmosphere.gd` (night, storm, blood moon, fog). *Accept:* stages 81, 161, 241, 321 show different atmosphere and the rule is observable.
 

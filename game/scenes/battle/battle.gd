@@ -54,7 +54,7 @@ var _atmosphere: Node2D = null
 
 func _ready() -> void:
 	_is_endless = GameState.is_endless_mode
-	_stage_id = clampi(GameState.current_stage, 1, maxi(1, DataDB.get_stage_count()))
+	_stage_id = maxi(1, GameState.current_stage)
 	_loadout = GameState.get_battle_loadout()
 	_bonuses = _loadout.get("bonuses", {}) as Dictionary
 
@@ -594,8 +594,7 @@ func _on_all_waves_cleared() -> void:
 		_battle_hud.call("set_wave_progress", 1.0)
 	AudioManager.play_sfx("victory", -2.0, 0.0)
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
-	var has_next: bool = _stage_id < DataDB.get_stage_count()
-	result_screen.show_result(true, stars, _kills, saved_gold_delta, has_next, bonus_gems, {})
+	result_screen.show_result(true, stars, _kills, saved_gold_delta, true, bonus_gems, {"trophy_id": trophy_id})
 
 
 func _on_restart_requested() -> void:
@@ -603,7 +602,7 @@ func _on_restart_requested() -> void:
 
 
 func _on_next_stage_requested() -> void:
-	GameState.current_stage = mini(_stage_id + 1, DataDB.get_stage_count())
+	GameState.current_stage = _stage_id + 1
 	SaveManager.save_game()
 	get_tree().reload_current_scene()
 

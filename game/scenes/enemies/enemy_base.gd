@@ -33,6 +33,10 @@ var element_resist: Dictionary = {}
 var state: State = State.WALK
 var wall_stop_x: float = 340.0
 var battle_frozen: bool = false
+var is_elite: bool = false
+var elite_affix: String = ""
+var elite_component: EnemyElite = null
+var front_shield_ratio: float = 0.0
 
 var _attack_timer: float = 0.0
 var _hit_slow_timer: float = 0.0
@@ -176,6 +180,8 @@ func _physics_process(delta: float) -> void:
 		_sprite.modulate = Color(1.35, 0.72, 0.52, 1.0)
 	elif _chill_timer > 0.0 or _moat_slow_ratio > 0.0:
 		_sprite.modulate = Color(0.72, 0.90, 1.25, 1.0)
+	elif is_elite:
+		_sprite.modulate = Color(1.22, 1.08, 0.72, 1.0)
 	else:
 		_sprite.modulate = Color.WHITE
 
@@ -243,6 +249,19 @@ func _physics_process(delta: float) -> void:
 					attacked_wall.emit(atk, is_heavy, self)
 
 
+func apply_elite(affix: String) -> void:
+	if is_elite:
+		return
+	is_elite = true
+	elite_affix = affix
+	elite_component = EnemyElite.new()
+	add_child(elite_component)
+	elite_component.attach(self, affix)
+	if _hp_bar != null:
+		_hp_bar.max_value = float(max_hp)
+		_hp_bar.value = float(current_hp)
+
+
 func take_hit(
 	raw_damage: int,
 	knockback: float = 0.0,
@@ -253,10 +272,15 @@ func take_hit(
 ) -> bool:
 	if state == State.DEAD or battle_frozen:
 		return false
+	if elite_component != null and elite_component.intercept_hit():
+		_flash_timer = 0.08
+		damaged.emit(global_position + Vector2(0.0, -90.0), 0, false)
+		return true
 
+	var eff_raw: float = float(raw_damage) * (1.0 - clampf(front_shield_ratio, 0.0, 0.75))
 	var res_val: float = float(element_resist.get(atk_element.to_lower(), 0.0))
 	var eff_pierce: float = clampf(maxf(armor_pierce, _armor_shred_ratio), 0.0, 1.0)
-	var final_damage: int = Combat.calculate_damage(float(raw_damage), atk_element, element, res_val, float(def_val), is_crit, eff_pierce, crit_mult)
+	var final_damage: int = Combat.calculate_damage(eff_raw, atk_element, element, res_val, float(def_val), is_crit, eff_pierce, crit_mult)
 	current_hp = maxi(0, current_hp - final_damage)
 	_hit_slow_timer = 0.12
 	_flash_timer = 0.09

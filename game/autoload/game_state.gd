@@ -255,8 +255,7 @@ func record_stage_victory(stage_id: int, stars: int, reward_gold: int, reward_ge
 	if stars > prev_stars:
 		stage_stars[key] = clampi(stars, 1, 3)
 	max_cleared_stage = maxi(max_cleared_stage, stage_id)
-	var max_stage: int = maxi(1, DataDB.get_stage_count())
-	if stage_id >= highest_unlocked_stage and stage_id < max_stage:
+	if stage_id >= highest_unlocked_stage:
 		highest_unlocked_stage = stage_id + 1
 	add_currencies(reward_gold, reward_gems)
 	progress_changed.emit()
@@ -323,8 +322,7 @@ func to_save_dict() -> Dictionary:
 
 
 func sanitize_unlocked_stage(raw_stage: int) -> int:
-	var max_stage: int = maxi(INITIAL_UNLOCKED_STAGE, DataDB.get_stage_count())
-	return clampi(raw_stage, INITIAL_UNLOCKED_STAGE, max_stage)
+	return maxi(INITIAL_UNLOCKED_STAGE, raw_stage)
 
 
 func dev_grant_test_pack() -> bool:

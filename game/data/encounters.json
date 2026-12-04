@@ -14,12 +14,42 @@
     ]
   },
   {
+    "id": "flank_skirmish",
+    "name": "Kanat Çarpışması",
+    "question": "Üst ve alt şeritlerden sırayla gelen öncüleri nişanla takip et",
+    "realms": ["*"],
+    "slots": [1, 2, 3, 4, 6, 7],
+    "min_stage": 1,
+    "cost": 3,
+    "duration_s": 11,
+    "tags": ["pincer"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "top", "shape": "column", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "bottom", "shape": "column", "t": 1.2 }
+    ]
+  },
+  {
+    "id": "twin_columns",
+    "name": "Çift Kol Yürüyüşü",
+    "question": "İki yoğun yürüyüş kolundan hızlı olanını önce kes",
+    "realms": ["*"],
+    "slots": [1, 2, 3, 4, 6, 7, 8, 9],
+    "min_stage": 1,
+    "cost": 3,
+    "duration_s": 12,
+    "tags": ["swarm"],
+    "spawns": [
+      { "unit": "grunt", "count": 4, "lane": "upper", "shape": "column", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "lower", "shape": "column", "t": 1.4 }
+    ]
+  },
+  {
     "id": "pincer_wolves",
     "name": "Çift Kanat Kurt Baskını",
     "question": "Üst ve alt kanattan aynı anda gelen hızlıları durdur",
     "realms": ["*"],
     "slots": [1, 2, 3, 4, 5, 6, 7, 8, 9],
-    "min_stage": 2,
+    "min_stage": 1,
     "cost": 3,
     "duration_s": 10,
     "tags": ["rush", "pincer"],
@@ -40,7 +70,7 @@
     "question": "Üstteki uçanları sura varmadan avla, yerdekileri kontrol et",
     "realms": ["*"],
     "slots": [2, 3, 4, 5, 6, 7, 8, 9],
-    "min_stage": 3,
+    "min_stage": 2,
     "cost": 4,
     "duration_s": 12,
     "tags": ["air", "pincer"],
@@ -55,6 +85,35 @@
       { "enemy": "grunt", "y": 720, "delay": 0.0 },
       { "enemy": "grunt", "y": 800, "delay": 0.35 },
       { "enemy": "grunt", "y": 880, "delay": 0.7 }
+    ]
+  },
+  {
+    "id": "sky_raid",
+    "name": "Gökyüzü Baskını",
+    "question": "Hendeği aşan uçan dalgayı üst kule ve nişanla indir",
+    "realms": ["*"],
+    "slots": [2, 3, 4, 5, 6, 7, 8, 9],
+    "min_stage": 2,
+    "cost": 4,
+    "duration_s": 11,
+    "tags": ["air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "upper", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "sniper_volley",
+    "name": "Menzilli Yaylım",
+    "question": "Arka hatta duran menzillileri sura ateş açmadan sustur",
+    "realms": ["*"],
+    "slots": [3, 4, 6, 7, 8, 9],
+    "min_stage": 3,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 0.9, "offset_x": 120 }
     ]
   },
   {
@@ -84,9 +143,9 @@
     "question": "Ortadaki öncü tankı delip kanatları büyüyle dağıt",
     "realms": ["*"],
     "slots": [3, 4, 5, 6, 7, 8, 9],
-    "min_stage": 5,
+    "min_stage": 4,
     "cost": 5,
-    "duration_s": 13,
+    "duration_s": 12,
     "tags": ["rush", "armor"],
     "spawns": [
       { "unit": "tank", "count": 1, "lane": "mid", "shape": "wedge", "t": 0.0 },
@@ -102,6 +161,35 @@
     ]
   },
   {
+    "id": "rush_pack",
+    "name": "Fırtına Sürüsü",
+    "question": "Tüm şeritlerden koşan sürüye alan büyüsü veya çoklu okla yanıt ver",
+    "realms": ["*"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 4,
+    "cost": 5,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 6, "lane": "spread", "shape": "scatter", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "elite_vanguard",
+    "name": "Elit Öncü Kıta",
+    "question": "Parlayan elit birliği büyü ve odak ateşiyle hızla düşür",
+    "realms": ["*"],
+    "slots": [6, 7, 8, 9],
+    "min_stage": 6,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["elite_host", "armor"],
+    "spawns": [
+      { "unit": "tank", "count": 1, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 4, "lane": "spread", "shape": "wedge", "t": 0.8 }
+    ]
+  },
+  {
     "id": "siege_escort",
     "name": "Ağır Kuşatma Düzeni",
     "question": "Menzilli ve hava desteğini ayırırken zırhlı cepheyi yavaşlat",
@@ -109,7 +197,7 @@
     "slots": [6, 7, 8, 9],
     "min_stage": 6,
     "cost": 8,
-    "duration_s": 18,
+    "duration_s": 16,
     "tags": ["armor", "ranged", "air", "elite_host"],
     "spawns": [
       { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
@@ -125,34 +213,6 @@
       { "enemy": "ranged", "y": 640, "delay": 1.0 },
       { "enemy": "flyer", "y": 240, "delay": 0.8 },
       { "enemy": "flyer", "y": 840, "delay": 0.8 }
-    ]
-  },
-  {
-    "id": "rush_pack",
-    "name": "Fırtına Sürüsü",
-    "question": "Tüm şeritlerden koşan sürüye alan büyüsü veya çoklu okla yanıt ver",
-    "realms": ["*"],
-    "slots": [5, 7, 8, 9],
-    "min_stage": 5,
-    "cost": 5,
-    "duration_s": 11,
-    "tags": ["rush", "swarm"],
-    "spawns": [
-      { "unit": "runner", "count": 6, "lane": "spread", "shape": "scatter", "t": 0.0 }
-    ]
-  },
-  {
-    "id": "sky_raid",
-    "name": "Gökyüzü Baskını",
-    "question": "Hendeği aşan uçan dalgayı üst kule ve nişanla indir",
-    "realms": ["*"],
-    "slots": [3, 4, 5, 6, 7, 8, 9],
-    "min_stage": 3,
-    "cost": 4,
-    "duration_s": 12,
-    "tags": ["air", "rush"],
-    "spawns": [
-      { "unit": "flyer", "count": 5, "lane": "upper", "shape": "arc", "t": 0.0 }
     ]
   }
 ]

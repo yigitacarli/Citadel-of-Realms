@@ -28,13 +28,15 @@ func _test_pacing_and_stage_curve() -> void:
 	_check(interval > 0.45 and interval < 0.60, "base fire interval ~0.54s (got %.3f)" % interval)
 	_check(GameState.highest_unlocked_stage == 1, "fresh game unlocks stage 1")
 
+	var st10: Dictionary = DataDB.get_stage(10)
 	var st11: Dictionary = DataDB.get_stage(11)
 	var st12: Dictionary = DataDB.get_stage(12)
 	var st50: Dictionary = DataDB.get_stage(50)
 	var st80: Dictionary = DataDB.get_stage(80)
 	var st81: Dictionary = DataDB.get_stage(81)
 	var st500: Dictionary = DataDB.get_stage(500)
-	_check(float(st11.get("hp_mult", 0.0)) > 1.05 and float(st11.get("hp_mult", 99.0)) < 1.35, "smooth stage 10->11 hp_mult")
+	var ratio_10_11: float = float(st11.get("hp_mult", 0.0)) / maxf(0.01, float(st10.get("hp_mult", 1.0)))
+	_check(ratio_10_11 > 1.01 and ratio_10_11 < 1.15, "smooth stage 10->11 hp_mult (ratio %.3f)" % ratio_10_11)
 	_check(float(st12.get("hp_mult", 0.0)) > float(st11.get("hp_mult", 0.0)), "stage 12 > stage 11 hp_mult")
 	_check(float(st81.get("hp_mult", 0.0)) > float(st80.get("hp_mult", 0.0)), "no 80->81 hp_mult drop")
 	_check(float(st500.get("hp_mult", 0.0)) > float(st50.get("hp_mult", 0.0)), "stage 500 > stage 50 hp_mult")
@@ -97,7 +99,9 @@ func _test_stage_10_boss_reward_and_freeze() -> void:
 	battle.castle.take_damage(50, true)
 	_check(battle.castle.current_hp == hp_after_win, "castle frozen after victory (no post-win damage)")
 
-	var expected_gold: int = start_gold + 120 + 400
+	var st10_def: Dictionary = DataDB.get_stage(10)
+	var st10_bonus: int = int((st10_def.get("reward", {}) as Dictionary).get("gold", 0))
+	var expected_gold: int = start_gold + 120 + st10_bonus
 	_check(GameState.gold == expected_gold, "stage 10 gold committed once (%d == %d)" % [GameState.gold, expected_gold])
 	_check(battle.gold_label.text.begins_with("Altın: %d" % expected_gold), "HUD gold matches GameState (no double count)")
 	_check(GameState.highest_unlocked_stage == 11, "stage 10 victory unlocks stage 11")

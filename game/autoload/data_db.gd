@@ -77,7 +77,7 @@ func load_all() -> void:
 
 func has_enemy(id: String) -> bool: return _enemies.has(id)
 func get_enemy(id: String) -> Dictionary: return _get_copy(_enemies, id, "enemy")
-func get_stage_count() -> int: return StageGenerator.MAX_SUPPORTED_STAGE
+func get_stage_count() -> int: return StageGenerator.DEFAULT_DISPLAY_STAGES
 func get_all_realms() -> Array[Dictionary]: return _copy_arr(_realms)
 func get_realm_for_stage(stage_id: int) -> Dictionary: return StageGenerator.get_realm_for_stage(stage_id, _realms).duplicate(true)
 func get_upgrade(id: String) -> Dictionary: return _get_copy(_upgrades, id)
@@ -112,13 +112,7 @@ func get_all_enemy_ids() -> Array[String]:
 
 
 func get_stage(stage_id: int) -> Dictionary:
-	if _stages.has(stage_id):
-		var st: Dictionary = (_stages[stage_id] as Dictionary).duplicate(true)
-		var r: Dictionary = StageGenerator.get_realm_for_stage(stage_id, _realms)
-		if not st.has("world_name"):
-			st["world_name"] = str(r.get("name", "Karanlık Orman"))
-		return st
-	return StageGenerator.build_stage(stage_id, _realms)
+	return StageGenerator.build(stage_id, self)
 
 
 func get_all_upgrades(category_filter: String = "") -> Array[Dictionary]:
