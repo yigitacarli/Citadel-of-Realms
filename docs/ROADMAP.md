@@ -93,7 +93,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 - [ ] **R8.1** [Art] Shop, map, result and pause screens in the dark-fantasy UI kit; missing boss sprites for realms 3–8 queued per pack. *Accept:* 1280×720 and 1920×1080 screenshots: all text readable, no clipping, touch targets ≥ 96 px.
 
 ### R9: Balance & owner playtest
-- [ ] **R9.1** [Code] `sim_balance_curve.gd` simulates a "reasonable upgrader" on stages 1–1000 (sampled); tune `stage_curve.json` + upgrade costs to: 60–120 s per stage, ~1 meaningful upgrade per win, 1–2 replays per realm. *Accept:* sim report committed in `docs/BALANCE_REPORT.md`.
+- [x] **R9.1** [Code] `sim_balance_curve.gd` simulates a "reasonable upgrader" on stages 1–1000 (sampled); tune `stage_curve.json` + upgrade costs to: 60–120 s per stage, ~1 meaningful upgrade per win, 1–2 replays per realm. *Accept:* sim report committed in `docs/BALANCE_REPORT.md`.
 - [ ] **R9.2** [Design] Owner plays stages 1–20 on a fresh save and answers: "Karışık mı? Bir bölüm daha oynamak istiyor muyum?" *Accept:* owner sign-off; issues logged as new tasks.
 
 ### Content packs (after R9, repeatable)
