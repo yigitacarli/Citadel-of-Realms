@@ -14,7 +14,7 @@ const NODE_OFFSETS: Array[Vector2] = [
 var current_cycle: int = 1
 var current_realm_idx: int = 0
 
-var _bg_art: TextureRect
+var _panel_art: TextureRect
 var _currency_row: HBoxContainer
 var _cycle_picker: OptionButton
 var _realm_title: Label
@@ -76,17 +76,11 @@ func open_stage_popup(stage_id: int) -> bool:
 
 
 func _build_ui() -> void:
-	_bg_art = TextureRect.new()
-	_bg_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_bg_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_bg_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_bg_art)
-
-	var veil := ColorRect.new()
-	veil.color = Color(0.03, 0.04, 0.07, 0.56)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(veil)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.055, 0.048, 0.052)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -173,7 +167,14 @@ func _build_map_panel() -> PanelContainer:
 	var canvas := Control.new()
 	canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	canvas.clip_contents = true
 	panel.add_child(canvas)
+
+	_panel_art = TextureRect.new()
+	_panel_art.name = "RealmPanelArt"
+	_panel_art.self_modulate = Color(0.76, 0.79, 0.85)
+	_panel_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	canvas.add_child(_panel_art)
 
 	_path_canvas = Control.new()
 	_path_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -240,7 +241,7 @@ func _refresh() -> void:
 	_realm_title.text = "%s (%d/%d)  •  Bölüm %d–%d" % [str(realm.get("name", "")).to_upper(), current_realm_idx + 1, realms.size(), start_st, start_st + 9]
 	_prev_btn.disabled = current_realm_idx <= 0
 	_next_btn.disabled = current_realm_idx >= realms.size() - 1
-	_bg_art.texture = _pick_realm_bg(realm_id)
+	CampaignArt.set_backdrop(_panel_art, CampaignArt.realm_panel(realm_id))
 
 	var cdef: Dictionary = DataDB.get_cycle(current_cycle)
 	var rules: Array = cdef.get("rules", []) as Array
@@ -252,18 +253,6 @@ func _refresh() -> void:
 	_path_canvas.queue_redraw()
 
 
-func _pick_realm_bg(realm_id: String) -> Texture2D:
-	for p in [
-		"res://assets/ui/campaign/panels/%s.webp" % realm_id,
-		"res://assets/ui/map/panel_%s.png" % realm_id,
-		"res://assets/sprites/realms/bg_%s.png" % realm_id,
-		"res://assets/ui/hub_bg.png",
-	]:
-		if ResourceLoader.exists(p):
-			return load(p) as Texture2D
-	return null
-
-
 func _rebuild_stage_nodes(start_stage: int) -> void:
 	for c in _nodes_layer.get_children():
 		_nodes_layer.remove_child(c)
@@ -273,9 +262,7 @@ func _rebuild_stage_nodes(start_stage: int) -> void:
 		var sid: int = start_stage + i
 		var unlocked: bool = sid <= GameState.highest_unlocked_stage
 		var is_next: bool = sid == GameState.highest_unlocked_stage
-		var is_boss: bool = (sid % 10 == 0)
-		var is_siege: bool = (sid % 100 == 0)
-		var is_big: bool = (sid % 50 == 0) and not is_siege
+		var is_boss: bool = bool(StageGenerator.get_stage_address(sid).get("is_boss", false))
 		var sz: Vector2 = Vector2(124, 124) if is_boss else Vector2(106, 106)
 
 		var holder := VBoxContainer.new()
@@ -287,25 +274,15 @@ func _rebuild_stage_nodes(start_stage: int) -> void:
 
 		var btn := Button.new()
 		btn.name = "NodeBtn_%d" % sid
-		var prefix: String = "🏰\n" if is_siege else ("👑\n" if is_big else ("☠\n" if is_boss else ("⚡\n" if (sid % 10 == 5) else "")))
-		btn.text = "%s%d" % [prefix, sid] if unlocked else "🔒\n%d" % sid
-		FortressStyle.button(btn, is_next or (is_boss and unlocked), sz, 22 if is_boss else 20)
-		if not unlocked:
-			btn.modulate = Color(0.55, 0.58, 0.64, 0.85)
-		elif is_next:
-			FortressStyle.attach_glow_pulse(btn, Color(0.98, 0.98, 0.98), Color(1.16, 1.10, 0.92), 1.4)
+		CampaignArt.decorate_stage_button(btn, sid, unlocked, is_next, sz)
 		btn.pressed.connect(func() -> void:
 			AudioManager.play_sfx("ui_click", -4.0, 0.04)
 			open_stage_popup(sid)
 		)
 		holder.add_child(btn)
 
-		var stars_str: String = ""
-		for s in range(3):
-			stars_str += "★" if s < GameState.get_stage_stars(sid) else "☆"
-		var st_lbl := FortressStyle.label(stars_str if unlocked else "", 18, Color(1.0, 0.86, 0.28), false, true)
-		st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		holder.add_child(st_lbl)
+		if unlocked:
+			holder.add_child(CampaignArt.stars(GameState.get_stage_stars(sid), 18.0))
 		_nodes_layer.add_child(holder)
 
 
@@ -316,8 +293,8 @@ func _draw_expedition_path() -> void:
 		var a: Vector2 = Vector2(area.x * NODE_OFFSETS[i].x, area.y * NODE_OFFSETS[i].y)
 		var b: Vector2 = Vector2(area.x * NODE_OFFSETS[i + 1].x, area.y * NODE_OFFSETS[i + 1].y)
 		var seg_open: bool = (start_st + i + 1) <= GameState.highest_unlocked_stage
-		_path_canvas.draw_line(a, b, Color(0.06, 0.04, 0.03, 0.85), 10.0, true)
-		_path_canvas.draw_line(a, b, Color(0.95, 0.78, 0.34, 0.92) if seg_open else Color(0.45, 0.48, 0.54, 0.50), 5.0, true)
+		_path_canvas.draw_line(a, b, Color(0.06, 0.04, 0.03, 0.72), 7.0, true)
+		_path_canvas.draw_line(a, b, Color(0.95, 0.78, 0.34, 0.80) if seg_open else Color(0.45, 0.48, 0.54, 0.62), 3.0, true)
 
 
 func _start_campaign_stage(stage_id: int) -> void:

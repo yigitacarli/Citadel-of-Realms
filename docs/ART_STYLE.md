@@ -37,6 +37,11 @@ The eight `wall_<realm>.png` battle paintings share a `360×1080` canvas. Keep t
 
 The transparent tier art in `assets/sprites/fortress/tiers/` follows the shared parapet. Forged thorns appear at wall HP level 25, jade runes at level 50 and an ice-blue barrier at level 100. Leave the mounts visible and keep the barrier translucent so incoming enemies and arrows remain readable. Its opacity follows the wave shield charge. Item frames use amber, violet and cyan at levels 10, 25 and 50.
 
+## Campaign and Menu Art
+
+- Menu vistas keep the castle silhouette on the right and let the left side fall into shadow for the title and play button. The forest uses the original moonlit menu painting. A wide crop of each vista supplies its campaign panel, with the crucial landmarks retained inside the frame.
+- Campaign medallions use a bronze diamond for regular stages, a skull for bosses, a crowned skull for major bosses and a tower for sieges. Locked stages carry an iron padlock. Earned stars stay gold while the remaining stars are dimmed. Keep the stage number and touch target readable at 1280×720.
+
 ## Animation & Audio Quality Standards
 - **Grunt animation pilot:** Experiment with a left-facing 3/4 side view (approximately 60?); the arena remains top-down. The current generated strips require frame-boundary cleanup before visual acceptance.
 - **Animations:** Replace static bobbing with **articulated multi-part 2D rigs** (separate torso, head, weapon arm, legs/wings animated via `AnimationPlayer`) or **clean multi-frame sprite sheets** for walk, attack wind-up/strike, and death.

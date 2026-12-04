@@ -151,13 +151,7 @@ func _refresh() -> void:
 	var sub_line: String = ("Bölüm %d • %s" % [next_st, realm_name]) if cycle <= 1 else ("Döngü %d • Bölüm %d • %s" % [cycle, next_st, realm_name])
 	_play_btn.text = "OYNA\n%s" % sub_line
 
-	# Realm-specific menu background (R5.4 art hook with menu_bg fallback)
-	if _bg_art != null:
-		var realm_menu_bg: String = "res://assets/ui/menu_bg_%s.png" % realm_id
-		if ResourceLoader.exists(realm_menu_bg):
-			_bg_art.texture = load(realm_menu_bg) as Texture2D
-		elif ResourceLoader.exists("res://assets/ui/menu_bg.png"):
-			_bg_art.texture = load("res://assets/ui/menu_bg.png") as Texture2D
+	CampaignArt.set_backdrop(_bg_art, CampaignArt.vista(realm_id))
 
 	var claimable: int = AchievementSvc.get_claimable_count(GameState, DataDB)
 	if _ach_dot != null:
