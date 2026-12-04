@@ -10,22 +10,21 @@ static func get_multishot_scale(arrow_count: int) -> float:
 
 
 static func build(gs: Node, db: Node) -> Dictionary:
-	var b: Dictionary = InventoryService.compute_battle_bonuses(gs, db)
+	var b: Dictionary = LoadoutService.compute_battle_bonuses(gs, db)
 	var weapon_id: String = str(gs.equipped_weapon)
 	var weapon_def: Dictionary = db.get_weapon(weapon_id)
-	var weapon_state: Dictionary = gs.owned_weapons.get(weapon_id, {"level": 1, "tier": 1}) as Dictionary
-	var weapon_tier: int = clampi(int(weapon_state.get("tier", 1)), 1, InventoryService.MAX_EVOLVE_TIER)
+	var weapon_tier: int = maxi(1, int(b.get("weapon_tier", 1)))
 	var weapon_special: String = str(b.get("weapon_special", "steady_aim"))
 
 	var arrow_count: int = gs.get_arrow_count()
 	var arrow_speed: float = 2250.0
 	if weapon_special == "steady_aim":
-		arrow_speed *= 1.0 + 0.10 * float(weapon_tier - 1)
+		arrow_speed *= 1.0 + 0.08 * float(weapon_tier - 1)
 
 	var knockback: float = gs.get_arrow_knockback()
-	var armor_pierce: float = 0.0
+	var armor_pierce: float = clampf(float(b.get("armor_pierce", 0.0)), 0.0, 0.95)
 	if weapon_special == "armor_pierce":
-		armor_pierce = 0.40 + 0.05 * float(weapon_tier - 1)
+		armor_pierce = clampf(armor_pierce + 0.40 + 0.04 * float(weapon_tier - 1), 0.0, 0.95)
 		knockback *= 1.35
 
 	var crit_mult: float = Combat.CRIT_MULT + float(b.get("crit_dmg_bonus", 0.0))
@@ -105,7 +104,8 @@ static func build(gs: Node, db: Node) -> Dictionary:
 		})
 
 	var wall_cfg: Dictionary = {
-		"id": str(gs.equipped_wall),
+		"id": str(b.get("wall_id", "stone_wall")),
+		"overlay": str(b.get("wall_overlay", "none")),
 		"max_hp": gs.get_wall_max_hp(),
 		"armor": float(b.get("wall_armor", 0.0)),
 		"reflect": float(b.get("wall_reflect", 0.0)),

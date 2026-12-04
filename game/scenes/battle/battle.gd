@@ -573,19 +573,19 @@ func _on_all_waves_cleared() -> void:
 	if _is_battle_over:
 		return
 	_freeze_battle()
-	var stage: Dictionary = DataDB.get_stage(_stage_id)
-	var reward: Dictionary = stage.get("reward", {}) as Dictionary
-	var bonus_gold: int = int(reward.get("gold", 0))
-	var bonus_gems: int = int(reward.get("gems", 0))
-	_gold_earned += bonus_gold
 	var stars: int = _compute_stars()
-	var realm_id: String = str(stage.get("world", "forest"))
-	var is_boss: bool = stage.get("boss", null) != null
-	var is_mega_boss: bool = (_stage_id % 50 == 0)
-	var loot: Dictionary = InventoryService.roll_stage_loot(DataDB, _stage_id, realm_id, is_boss, is_mega_boss, stars)
+	var reward: Dictionary = RewardService.compute_stage_reward(GameState, DataDB, _stage_id, stars, _gold_earned, true)
+	var total_gold: int = int(reward.get("gold", _gold_earned))
+	var bonus_gems: int = int(reward.get("gems", 0))
+	var trophy_id: String = str(reward.get("trophy_id", ""))
+	_gold_earned = total_gold
 
-	var saved_gold_delta: int = _commit_session_currencies(_gold_earned, bonus_gems, true, stars)
-	GameState.apply_loot_bundle(loot)
+	var prev_cleared: int = UnlockService.get_max_cleared_stage(GameState)
+	var saved_gold_delta: int = _commit_session_currencies(total_gold, bonus_gems, true, stars)
+	if not trophy_id.is_empty():
+		GameState.grant_trophy(trophy_id)
+	var unlocked: Array[Dictionary] = UnlockService.newly_unlocked(prev_cleared, UnlockService.get_max_cleared_stage(GameState), DataDB)
+	UnlockService.apply_unlock_grants(GameState, DataDB, unlocked)
 	SaveManager.save_game()
 	_update_gold_text()
 	if wave_progress != null:
@@ -595,7 +595,7 @@ func _on_all_waves_cleared() -> void:
 	AudioManager.play_sfx("victory", -2.0, 0.0)
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
 	var has_next: bool = _stage_id < DataDB.get_stage_count()
-	result_screen.show_result(true, stars, _kills, saved_gold_delta, has_next, bonus_gems, loot)
+	result_screen.show_result(true, stars, _kills, saved_gold_delta, has_next, bonus_gems, {})
 
 
 func _on_restart_requested() -> void:

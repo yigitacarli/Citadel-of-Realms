@@ -46,21 +46,19 @@ func _test_battle_loadout_wiring() -> void:
 	GameState.gems = 50
 	GameState.highest_unlocked_stage = 25
 	GameState.current_stage = 10
-	GameState.set_upgrade_level("turret_slots", 2)
-	GameState.set_upgrade_level("lava_moat", 1)
+	GameState.set_upgrade_level("wall_hp", 25)
+	GameState.max_cleared_stage = 10
 
-	_check(InventoryService.unlock_weapon(GameState, DataDB, "storm_bow"), "unlock storm_bow")
-	_check(InventoryService.equip_weapon(GameState, DataDB, "storm_bow"), "equip storm_bow")
-	_check(InventoryService.unlock_skill(GameState, DataDB, "wind_blade"), "unlock wind_blade")
-	_check(InventoryService.level_up_skill(GameState, DataDB, "wind_blade"), "level up wind_blade")
-	_check(InventoryService.equip_skill(GameState, 0, "wind_blade"), "equip wind_blade slot 0")
-	_check(InventoryService.unlock_turret(GameState, DataDB, "arrow_turret"), "unlock arrow_turret")
-	_check(InventoryService.equip_turret(GameState, 0, "arcane_turret"), "equip arcane_turret slot 0")
-	_check(InventoryService.equip_turret(GameState, 1, "arrow_turret"), "equip arrow_turret slot 1")
-	_check(InventoryService.unlock_wall(GameState, DataDB, "thorn_wall"), "unlock thorn_wall")
-	_check(InventoryService.equip_wall(GameState, "thorn_wall"), "equip thorn_wall")
-	_check(InventoryService.unlock_moat(GameState, DataDB, "frost_moat"), "unlock frost_moat")
-	_check(InventoryService.equip_moat(GameState, "frost_moat"), "equip frost_moat")
+	_check(ShopService.buy_item(GameState, DataDB, "weapon", "storm_bow"), "buy storm_bow")
+	_check(LoadoutService.equip_weapon(GameState, DataDB, "storm_bow"), "equip storm_bow")
+	_check(ShopService.buy_item(GameState, DataDB, "skill", "wind_blade"), "buy wind_blade")
+	_check(ShopService.upgrade_item(GameState, DataDB, "skill", "wind_blade"), "upgrade wind_blade")
+	_check(LoadoutService.equip_skill(GameState, 0, "wind_blade"), "equip wind_blade slot 0")
+	_check(ShopService.buy_item(GameState, DataDB, "turret", "arrow_turret"), "buy arrow_turret")
+	_check(LoadoutService.equip_turret(GameState, 0, "arcane_turret"), "equip arcane_turret slot 0")
+	_check(LoadoutService.equip_turret(GameState, 1, "arrow_turret"), "equip arrow_turret slot 1")
+	_check(ShopService.buy_item(GameState, DataDB, "moat", "frost_moat"), "buy frost_moat")
+	_check(LoadoutService.equip_moat(GameState, "frost_moat"), "equip frost_moat")
 
 	var battle: BattleScene = load("res://scenes/battle/battle.tscn").instantiate() as BattleScene
 	add_child(battle)
@@ -103,10 +101,8 @@ func _test_stage_10_boss_reward_and_freeze() -> void:
 	_check(GameState.gold == expected_gold, "stage 10 gold committed once (%d == %d)" % [GameState.gold, expected_gold])
 	_check(battle.gold_label.text.begins_with("Altın: %d" % expected_gold), "HUD gold matches GameState (no double count)")
 	_check(GameState.highest_unlocked_stage == 11, "stage 10 victory unlocks stage 11")
-	_check(GameState.get_material_count("essence_forest") >= 4, "stage 10 boss grants essence_forest")
-	_check(GameState.get_material_count("evolve_rune") >= 1, "stage 10 boss grants evolve_rune")
-	_check(GameState.get_material_count("chest_key") >= 1, "stage 10 boss grants chest_key")
-	_check(not GameState.relics.is_empty(), "stage 10 boss grants guaranteed relic shard")
+	_check("trophy_forest" in GameState.trophies, "stage 10 boss grants trophy_forest")
+	_check(GameState.gems >= 10, "stage 10 first boss victory grants gems (%d)" % GameState.gems)
 
 	battle.queue_free()
 	await get_tree().process_frame

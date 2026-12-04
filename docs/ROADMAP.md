@@ -63,7 +63,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 
 ### R2: Data diet & save v3
 - [x] **R2.1** [Code] Archive `materials.json`, `shop.json`, `relics.json`, `formations.json` → `game/data/_archive/`. Add `trophies.json` (8), `unlocks.json`, `stage_rhythm.json`, `stage_curve.json`, `encounters.json` (seed: port existing formations), `cycles.json`, `bosses.json`. Update item JSONs per `TECH.md` (no evolve fields, `price`, `max_level`, `visual_tiers`). `upgrades.json` → 8 stats (all gold; multishot also gold). `DataDB` getters updated. *Accept:* headless boot has no errors; `DataDB` validation test lists 0 missing references.
-- [ ] **R2.2** [Code] Split `inventory_service.gd` into `shop_service.gd`, `loadout_service.gd`, `unlock_service.gd`, `reward_service.gd` (each < 300 lines). *Accept:* `test_shop.tscn` (buy/upgrade/equip, gems only for unlocks) passes.
+- [x] **R2.2** [Code] Split `inventory_service.gd` into `shop_service.gd`, `loadout_service.gd`, `unlock_service.gd`, `reward_service.gd` (each < 300 lines). *Accept:* `test_shop.tscn` (buy/upgrade/equip, gems only for unlocks) passes.
 - [ ] **R2.3** [Code] `SaveManager` v3: atomic write (`save.json.tmp` → rename) + `.bak`; v2→v3 migration (keep stages, stars, gold, gems, owned weapons/turrets/skills/moats; essences/runes/keys → gold at a fixed rate; weapon levels rescaled to new caps; relics dropped; unknown future version refused with backup kept). *Accept:* `test_save_migration.tscn` with a real v2 fixture passes; truncated save loads `.bak`.
 
 ### R3: Shop screen

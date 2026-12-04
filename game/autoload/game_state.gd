@@ -11,22 +11,26 @@ const INITIAL_UNLOCKED_STAGE: int = 1
 var gold: int = 0
 var gems: int = 0
 var highest_unlocked_stage: int = INITIAL_UNLOCKED_STAGE
+var max_cleared_stage: int = 0
 var current_stage: int = INITIAL_UNLOCKED_STAGE
 var stage_stars: Dictionary = {}
 var upgrade_levels: Dictionary = {}
 var equipped_element: String = "none"
 
-# Fortress Command inventory & loadouts (Save v2)
-var owned_weapons: Dictionary = {"hunter_bow": {"level": 1, "tier": 1}}
+# Equipment & loadouts (Save v3)
+var owned_weapons: Dictionary = {"hunter_bow": {"level": 1}}
 var equipped_weapon: String = "hunter_bow"
 var owned_turrets: Dictionary = {"arcane_turret": {"level": 1}}
 var equipped_turrets: Array[String] = ["arcane_turret", "arcane_turret"]
 var owned_walls: Array[String] = ["stone_wall"]
 var equipped_wall: String = "stone_wall"
-var owned_moats: Array[String] = ["lava_moat"]
+var owned_moats: Dictionary = {"lava_moat": 1}
 var equipped_moat: String = "lava_moat"
 var owned_skills: Dictionary = {"lightning_strike": 1, "fire_rain": 1, "frost_nova": 1}
 var equipped_skills: Array[String] = ["lightning_strike", "fire_rain", "frost_nova"]
+var trophies: Array[String] = []
+var seen_flags: Array[String] = []
+var settings: Dictionary = {}
 var relics: Dictionary = {}
 var equipped_relics: Array[String] = ["", "", "", ""]
 var materials: Dictionary = {}
@@ -112,8 +116,35 @@ func apply_loot_bundle(loot: Dictionary) -> void:
 			add_relic_shards(str(rid), int(rels[rid]))
 
 
+func get_moat_level(moat_id: String) -> int:
+	return int(owned_moats.get(moat_id, 0))
+
+
+func set_moat_level(moat_id: String, level: int) -> void:
+	if moat_id.is_empty():
+		return
+	owned_moats[moat_id] = maxi(1, level)
+
+
+func grant_trophy(trophy_id: String) -> bool:
+	if trophy_id.is_empty() or (trophy_id in trophies):
+		return false
+	trophies.append(trophy_id)
+	inventory_changed.emit()
+	return true
+
+
+func mark_seen(flag_id: String) -> void:
+	if not flag_id.is_empty() and not (flag_id in seen_flags):
+		seen_flags.append(flag_id)
+
+
+func has_seen(flag_id: String) -> bool:
+	return flag_id in seen_flags
+
+
 func get_battle_bonuses() -> Dictionary:
-	return InventoryService.compute_battle_bonuses(self, DataDB)
+	return LoadoutService.compute_battle_bonuses(self, DataDB)
 
 
 func get_battle_loadout() -> Dictionary:
@@ -179,22 +210,25 @@ func get_wall_max_hp() -> int:
 
 
 func get_turret_slots() -> int:
-	return clampi(int(round(get_upgrade_value("turret_slots", 0.0, 1.0))), 0, 2)
+	return clampi(maxi(UnlockService.get_unlocked_turret_slots(self, DataDB), int(round(get_upgrade_value("turret_slots", 0.0, 1.0)))), 0, 2)
 
 
 func get_turret_damage() -> int:
 	var b: Dictionary = get_battle_bonuses()
-	var base: float = get_upgrade_value("turret_damage", 18.0, 6.0)
+	var base: float = 18.0 + float(get_upgrade_level("bow_damage")) * 2.2
 	return maxi(5, int(round(base * (1.0 + float(b["turret_dmg_pct"]) + float(b["all_dmg_pct"])))))
 
 
 func has_lava_moat() -> bool:
-	return get_upgrade_level("lava_moat") > 0
+	return UnlockService.is_moat_unlocked(self, DataDB) or get_upgrade_level("lava_moat") > 0
 
 
 func get_lava_dps() -> int:
 	var b: Dictionary = get_battle_bonuses()
-	return maxi(4, int(round(get_upgrade_value("lava_damage", 10.0, 4.0) * (1.0 + float(b["moat_dmg_pct"])))))
+	var moat_lvl: int = maxi(1, get_moat_level(equipped_moat))
+	var moat_def: Dictionary = DataDB.get_moat(equipped_moat)
+	var base_dps: float = float(moat_def.get("base_dps", 12.0)) * (1.0 + 0.10 * float(moat_lvl - 1))
+	return maxi(4, int(round(base_dps * (1.0 + float(b["moat_dmg_pct"])))))
 
 
 func get_max_mana() -> float:
@@ -220,6 +254,7 @@ func record_stage_victory(stage_id: int, stars: int, reward_gold: int, reward_ge
 	var prev_stars: int = int(stage_stars.get(key, 0))
 	if stars > prev_stars:
 		stage_stars[key] = clampi(stars, 1, 3)
+	max_cleared_stage = maxi(max_cleared_stage, stage_id)
 	var max_stage: int = maxi(1, DataDB.get_stage_count())
 	if stage_id >= highest_unlocked_stage and stage_id < max_stage:
 		highest_unlocked_stage = stage_id + 1
@@ -264,6 +299,7 @@ func to_save_dict() -> Dictionary:
 		"gold": gold,
 		"gems": gems,
 		"highest_unlocked_stage": highest_unlocked_stage,
+		"max_cleared_stage": max_cleared_stage,
 		"current_stage": current_stage,
 		"stage_stars": stage_stars.duplicate(true),
 		"upgrade_levels": upgrade_levels.duplicate(true),
@@ -272,15 +308,13 @@ func to_save_dict() -> Dictionary:
 		"equipped_weapon": equipped_weapon,
 		"owned_turrets": owned_turrets.duplicate(true),
 		"equipped_turrets": equipped_turrets.duplicate(),
-		"owned_walls": owned_walls.duplicate(),
-		"equipped_wall": equipped_wall,
-		"owned_moats": owned_moats.duplicate(),
+		"owned_moats": owned_moats.duplicate(true),
 		"equipped_moat": equipped_moat,
 		"owned_skills": owned_skills.duplicate(true),
 		"equipped_skills": equipped_skills.duplicate(),
-		"relics": relics.duplicate(true),
-		"equipped_relics": equipped_relics.duplicate(),
-		"materials": materials.duplicate(true),
+		"trophies": trophies.duplicate(),
+		"seen_flags": seen_flags.duplicate(),
+		"settings": settings.duplicate(true),
 		"endless_best_wave": endless_best_wave,
 		"endless_high_scores": endless_high_scores.duplicate(true),
 		"stats": stats.duplicate(true),
@@ -326,11 +360,15 @@ func load_from_dict(data: Dictionary) -> void:
 	highest_unlocked_stage = sanitize_unlocked_stage(int(data.get("highest_unlocked_stage", INITIAL_UNLOCKED_STAGE)))
 	current_stage = clampi(int(data.get("current_stage", INITIAL_UNLOCKED_STAGE)), INITIAL_UNLOCKED_STAGE, highest_unlocked_stage)
 	stage_stars = _dict_or_default(data.get("stage_stars"), {})
+	max_cleared_stage = maxi(0, int(data.get("max_cleared_stage", 0)))
+	for k in stage_stars.keys():
+		if int(stage_stars[k]) > 0:
+			max_cleared_stage = maxi(max_cleared_stage, int(str(k)))
 	upgrade_levels = _dict_or_default(data.get("upgrade_levels"), {})
 	equipped_element = str(data.get("equipped_element", "none"))
-	owned_weapons = _dict_or_default(data.get("owned_weapons"), {"hunter_bow": {"level": 1, "tier": 1}})
+	owned_weapons = _dict_or_default(data.get("owned_weapons"), {"hunter_bow": {"level": 1}})
 	if not owned_weapons.has("hunter_bow"):
-		owned_weapons["hunter_bow"] = {"level": 1, "tier": 1}
+		owned_weapons["hunter_bow"] = {"level": 1}
 	equipped_weapon = str(data.get("equipped_weapon", "hunter_bow"))
 	if not owned_weapons.has(equipped_weapon):
 		equipped_weapon = "hunter_bow"
@@ -340,13 +378,18 @@ func load_from_dict(data: Dictionary) -> void:
 	equipped_turrets = _str_array_fixed(data.get("equipped_turrets"), ["arcane_turret", "arcane_turret"])
 	owned_walls = _str_array_nonempty(data.get("owned_walls"), ["stone_wall"])
 	equipped_wall = str(data.get("equipped_wall", "stone_wall"))
-	owned_moats = _str_array_nonempty(data.get("owned_moats"), ["lava_moat"])
+	owned_moats = _moats_dict(data.get("owned_moats"))
 	equipped_moat = str(data.get("equipped_moat", "lava_moat"))
+	if not owned_moats.has(equipped_moat):
+		equipped_moat = "lava_moat"
 	owned_skills = _dict_or_default(data.get("owned_skills"), {"lightning_strike": 1, "fire_rain": 1, "frost_nova": 1})
 	equipped_skills = _str_array_fixed(data.get("equipped_skills"), ["lightning_strike", "fire_rain", "frost_nova"])
-	relics = _dict_or_default(data.get("relics"), {})
-	equipped_relics = _str_array_fixed(data.get("equipped_relics"), ["", "", "", ""])
-	materials = _dict_or_default(data.get("materials"), {})
+	trophies = _str_array_any(data.get("trophies"))
+	seen_flags = _str_array_any(data.get("seen_flags"))
+	settings = _dict_or_default(data.get("settings"), {})
+	relics = {}
+	equipped_relics = ["", "", "", ""]
+	materials = {}
 	endless_best_wave = maxi(0, int(data.get("endless_best_wave", 0)))
 	endless_high_scores = _dict_array(data.get("endless_high_scores"))
 	stats = _dict_or_default(data.get("stats"), {"total_kills": 0, "bosses_killed": 0, "spells_cast": 0})
@@ -362,20 +405,24 @@ func reset_all() -> void:
 	gold = 0
 	gems = 0
 	highest_unlocked_stage = INITIAL_UNLOCKED_STAGE
+	max_cleared_stage = 0
 	current_stage = INITIAL_UNLOCKED_STAGE
 	stage_stars.clear()
 	upgrade_levels.clear()
 	equipped_element = "none"
-	owned_weapons = {"hunter_bow": {"level": 1, "tier": 1}}
+	owned_weapons = {"hunter_bow": {"level": 1}}
 	equipped_weapon = "hunter_bow"
 	owned_turrets = {"arcane_turret": {"level": 1}}
 	equipped_turrets = ["arcane_turret", "arcane_turret"]
 	owned_walls = ["stone_wall"]
 	equipped_wall = "stone_wall"
-	owned_moats = ["lava_moat"]
+	owned_moats = {"lava_moat": 1}
 	equipped_moat = "lava_moat"
 	owned_skills = {"lightning_strike": 1, "fire_rain": 1, "frost_nova": 1}
 	equipped_skills = ["lightning_strike", "fire_rain", "frost_nova"]
+	trophies.clear()
+	seen_flags.clear()
+	settings.clear()
 	relics.clear()
 	equipped_relics = ["", "", "", ""]
 	materials.clear()
@@ -389,6 +436,19 @@ func reset_all() -> void:
 	progress_changed.emit()
 	inventory_changed.emit()
 	loadout_changed.emit()
+
+
+func _moats_dict(raw: Variant) -> Dictionary:
+	var out: Dictionary = {"lava_moat": 1}
+	if raw is Dictionary:
+		for k in (raw as Dictionary).keys():
+			out[str(k)] = maxi(1, int((raw as Dictionary)[k]))
+	elif raw is Array:
+		for v in (raw as Array):
+			var mid: String = str(v)
+			if not mid.is_empty():
+				out[mid] = maxi(1, int(out.get(mid, 1)))
+	return out
 
 
 func _dict_or_default(raw: Variant, fallback: Dictionary) -> Dictionary:
