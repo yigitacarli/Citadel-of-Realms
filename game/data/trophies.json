@@ -1,0 +1,82 @@
+[
+  {
+    "id": "trophy_forest",
+    "boss": "boss_forest",
+    "realm": "forest",
+    "name": "Orman Muhafızı Kupası",
+    "desc": "Tüm savaşlardan +%5 ek altın kazanırsın.",
+    "stat": "gold_pct",
+    "value": 0.05,
+    "icon": "res://assets/icons/relics/forest_heart.png"
+  },
+  {
+    "id": "trophy_desert",
+    "boss": "boss_desert",
+    "realm": "desert",
+    "name": "Çöl Titanı Kupası",
+    "desc": "Okların düşman zırhının +%8'ini delip geçer.",
+    "stat": "armor_pierce",
+    "value": 0.08,
+    "icon": "res://assets/icons/relics/desert_scarab.png"
+  },
+  {
+    "id": "trophy_snow",
+    "boss": "boss_snow",
+    "realm": "snow",
+    "name": "Buzul Lordu Kupası",
+    "desc": "Tüm element büyülerinin hasarı +%8 artar.",
+    "stat": "spell_pct",
+    "value": 0.08,
+    "icon": "res://assets/icons/relics/frost_crystal.png"
+  },
+  {
+    "id": "trophy_volcano",
+    "boss": "boss_volcano",
+    "realm": "volcano",
+    "name": "Magma Behemoth Kupası",
+    "desc": "Arbalet ok hasarı kalıcı olarak +%6 artar.",
+    "stat": "bow_dmg_pct",
+    "value": 0.06,
+    "icon": "res://assets/icons/relics/magma_core.png"
+  },
+  {
+    "id": "trophy_shadow",
+    "boss": "boss_shadow",
+    "realm": "shadow",
+    "name": "Lich Lordu Kupası",
+    "desc": "Kritik vuruş ihtimali +%4 artar.",
+    "stat": "crit_chance",
+    "value": 0.04,
+    "icon": "res://assets/icons/relics/shadow_cloak.png"
+  },
+  {
+    "id": "trophy_steampunk",
+    "boss": "boss_steampunk",
+    "realm": "steampunk",
+    "name": "Otomaton Kupası",
+    "desc": "Otomatik duvar kulelerinin hasarı +%10 artar.",
+    "stat": "turret_dmg_pct",
+    "value": 0.10,
+    "icon": "res://assets/icons/relics/chrono_gear.png"
+  },
+  {
+    "id": "trophy_cyberpunk",
+    "boss": "boss_cyberpunk",
+    "realm": "cyberpunk",
+    "name": "Yapay Zekâ Çekirdeği Kupası",
+    "desc": "Tüm büyülerin soğuma süresi %6 kısalır.",
+    "stat": "cooldown_reduce_pct",
+    "value": 0.06,
+    "icon": "res://assets/icons/relics/cyber_core.png"
+  },
+  {
+    "id": "trophy_cosmic",
+    "boss": "boss_cosmic",
+    "realm": "cosmic",
+    "name": "Hiçlik İmparatoru Kupası",
+    "desc": "Kalenin verdiği tüm hasar +%8 artar.",
+    "stat": "all_dmg_pct",
+    "value": 0.08,
+    "icon": "res://assets/icons/relics/void_eye.png"
+  }
+]

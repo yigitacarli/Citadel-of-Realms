@@ -57,14 +57,9 @@ static func build_wave(wave_number: int, realms: Array[Dictionary]) -> Dictionar
 
 static func compute_endless_rewards(waves_cleared: int, kills: int) -> Dictionary:
 	var bonus_gold: int = waves_cleared * 45 + kills * 3
-	var bonus_gems: int = (waves_cleared / 5) * 10
-	var mats: Dictionary = {}
-	if waves_cleared >= 5:
-		mats["chest_key"] = maxi(1, waves_cleared / 10)
-	if waves_cleared >= 10:
-		mats["evolve_rune"] = waves_cleared / 10
+	var bonus_gems: int = (waves_cleared / 5) * 5
 	return {
 		"gold": bonus_gold,
 		"gems": bonus_gems,
-		"materials": mats,
+		"materials": {},
 	}

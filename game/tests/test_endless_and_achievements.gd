@@ -39,8 +39,8 @@ func _test_endless_wave_generator() -> void:
 
 	var rew: Dictionary = EndlessWaveGen.compute_endless_rewards(10, 120)
 	_check(int(rew["gold"]) > 0, "Endless rewards grant gold")
-	_check(int(rew["gems"]) == 20, "Wave 10 grants 20 gems")
-	_check(int((rew["materials"] as Dictionary).get("chest_key", 0)) >= 1, "Wave 10 grants chest_key")
+	_check(int(rew["gems"]) == 10, "Wave 10 grants 10 gems")
+	_check((rew["materials"] as Dictionary).is_empty(), "Endless rewards grant no retired materials")
 
 
 func _test_endless_high_scores_and_save_roundtrip() -> void:

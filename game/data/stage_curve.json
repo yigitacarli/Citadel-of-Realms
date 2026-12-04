@@ -1,0 +1,18 @@
+{
+  "budget_base": 8.0,
+  "budget_sqrt": 2.2,
+  "budget_max": 60.0,
+  "hp_linear": 0.05,
+  "hp_exp": 1.5,
+  "atk_linear": 0.03,
+  "atk_exp": 1.15,
+  "gold_base": 40.0,
+  "gold_linear": 14.0,
+  "gold_exp": 1.18,
+  "max_alive_enemies": 45,
+  "replay_gold_mult": 0.65,
+  "first_3star_gems": 3,
+  "boss_first_gems": 10,
+  "big_boss_hp_mult": 1.6,
+  "siege_gems": 25
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "cycle": 1,
+    "name": "Gündüz",
+    "atmosphere": {
+      "tint": "#ffffff",
+      "particles": "none",
+      "darkness": 0.0
+    },
+    "rules": [],
+    "hp_bonus": 1.0
+  },
+  {
+    "cycle": 2,
+    "name": "Gece",
+    "atmosphere": {
+      "tint": "#5a6a9a",
+      "particles": "fireflies",
+      "darkness": 0.35
+    },
+    "rules": ["elites_in_pool"],
+    "hp_bonus": 1.15
+  },
+  {
+    "cycle": 3,
+    "name": "Fırtına",
+    "atmosphere": {
+      "tint": "#6d88a8",
+      "particles": "rain",
+      "darkness": 0.28
+    },
+    "rules": ["cross_realm_mix"],
+    "hp_bonus": 1.30
+  },
+  {
+    "cycle": 4,
+    "name": "Kan Ayı",
+    "atmosphere": {
+      "tint": "#b84e58",
+      "particles": "embers",
+      "darkness": 0.32
+    },
+    "rules": ["boss_phase2_all"],
+    "hp_bonus": 1.45
+  },
+  {
+    "cycle": 5,
+    "name": "Sis",
+    "atmosphere": {
+      "tint": "#849896",
+      "particles": "fog",
+      "darkness": 0.30
+    },
+    "rules": ["fog", "shielded_variants"],
+    "hp_bonus": 1.60
+  }
+]

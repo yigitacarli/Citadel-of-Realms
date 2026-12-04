@@ -1,0 +1,122 @@
+[
+  {
+    "slot": 1,
+    "role": "intro",
+    "name": "Tanıtım",
+    "waves": 3,
+    "budget_mult": 0.80,
+    "target_duration_s": [60, 75],
+    "elites": 0,
+    "gold_mult": 1.0,
+    "gap_s": 4.0,
+    "is_boss": false
+  },
+  {
+    "slot": 2,
+    "role": "mix",
+    "name": "Karışım",
+    "waves": 3,
+    "budget_mult": 0.90,
+    "target_duration_s": [60, 80],
+    "elites": 0,
+    "gold_mult": 1.0,
+    "gap_s": 4.0,
+    "is_boss": false
+  },
+  {
+    "slot": 3,
+    "role": "mix",
+    "name": "Karışım",
+    "waves": 4,
+    "budget_mult": 0.95,
+    "target_duration_s": [70, 90],
+    "elites": 0,
+    "gold_mult": 1.0,
+    "gap_s": 3.5,
+    "is_boss": false
+  },
+  {
+    "slot": 4,
+    "role": "mix",
+    "name": "Karışım",
+    "waves": 4,
+    "budget_mult": 1.00,
+    "target_duration_s": [70, 90],
+    "elites": 0,
+    "gold_mult": 1.0,
+    "gap_s": 3.5,
+    "is_boss": false
+  },
+  {
+    "slot": 5,
+    "role": "rush",
+    "name": "Baskın",
+    "waves": 2,
+    "budget_mult": 1.10,
+    "target_duration_s": [45, 60],
+    "elites": 0,
+    "gold_mult": 1.5,
+    "gap_s": 3.0,
+    "is_boss": false
+  },
+  {
+    "slot": 6,
+    "role": "elite_mix",
+    "name": "Karışım + Elit",
+    "waves": 4,
+    "budget_mult": 1.05,
+    "target_duration_s": [75, 95],
+    "elites": 1,
+    "gold_mult": 1.1,
+    "gap_s": 3.5,
+    "is_boss": false
+  },
+  {
+    "slot": 7,
+    "role": "elite_mix",
+    "name": "Karışım + Elit",
+    "waves": 4,
+    "budget_mult": 1.10,
+    "target_duration_s": [75, 95],
+    "elites": 1,
+    "gold_mult": 1.1,
+    "gap_s": 3.5,
+    "is_boss": false
+  },
+  {
+    "slot": 8,
+    "role": "elite_mix",
+    "name": "Karışım + Elit",
+    "waves": 5,
+    "budget_mult": 1.15,
+    "target_duration_s": [80, 100],
+    "elites": 2,
+    "gold_mult": 1.15,
+    "gap_s": 3.0,
+    "is_boss": false
+  },
+  {
+    "slot": 9,
+    "role": "endurance",
+    "name": "Dayanıklılık",
+    "waves": 6,
+    "budget_mult": 1.25,
+    "target_duration_s": [100, 120],
+    "elites": 2,
+    "gold_mult": 1.25,
+    "gap_s": 2.0,
+    "is_boss": false
+  },
+  {
+    "slot": 10,
+    "role": "boss",
+    "name": "Boss",
+    "waves": 3,
+    "budget_mult": 1.00,
+    "target_duration_s": [90, 120],
+    "elites": 0,
+    "gold_mult": 1.8,
+    "gap_s": 3.5,
+    "is_boss": true
+  }
+]

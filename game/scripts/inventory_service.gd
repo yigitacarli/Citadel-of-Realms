@@ -33,8 +33,9 @@ static func unlock_weapon(gs: Node, db: Node, weapon_id: String) -> bool:
 		return false
 	if gs.highest_unlocked_stage < int(w.get("unlock_stage", 1)):
 		return false
-	var currency: String = str(w.get("cost_currency", "gold"))
-	var amount: int = int(w.get("cost_amount", 0))
+	var p: Dictionary = db.get_item_price(w)
+	var currency: String = str(p.get("currency", "gold"))
+	var amount: int = int(p.get("amount", 0))
 	if not gs.spend_currency(currency, amount):
 		return false
 	gs.owned_weapons[weapon_id] = {"level": 1, "tier": 1}
@@ -102,7 +103,8 @@ static func unlock_turret(gs: Node, db: Node, turret_id: String) -> bool:
 	var t: Dictionary = db.get_turret(turret_id)
 	if t.is_empty() or gs.highest_unlocked_stage < int(t.get("unlock_stage", 1)):
 		return false
-	if not gs.spend_currency(str(t.get("cost_currency", "gold")), int(t.get("cost_amount", 0))):
+	var p: Dictionary = db.get_item_price(t)
+	if not gs.spend_currency(str(p.get("currency", "gold")), int(p.get("amount", 0))):
 		return false
 	gs.owned_turrets[turret_id] = {"level": 1}
 	gs.inventory_changed.emit()
@@ -144,7 +146,8 @@ static func unlock_wall(gs: Node, db: Node, wall_id: String) -> bool:
 	var w: Dictionary = db.get_wall(wall_id)
 	if w.is_empty() or gs.highest_unlocked_stage < int(w.get("unlock_stage", 1)):
 		return false
-	if not gs.spend_currency(str(w.get("cost_currency", "gold")), int(w.get("cost_amount", 0))):
+	var p: Dictionary = db.get_item_price(w)
+	if not gs.spend_currency(str(p.get("currency", "gold")), int(p.get("amount", 0))):
 		return false
 	gs.owned_walls.append(wall_id)
 	gs.inventory_changed.emit()
@@ -165,7 +168,8 @@ static func unlock_moat(gs: Node, db: Node, moat_id: String) -> bool:
 	var m: Dictionary = db.get_moat(moat_id)
 	if m.is_empty() or gs.highest_unlocked_stage < int(m.get("unlock_stage", 1)):
 		return false
-	if not gs.spend_currency(str(m.get("cost_currency", "gold")), int(m.get("cost_amount", 0))):
+	var p: Dictionary = db.get_item_price(m)
+	if not gs.spend_currency(str(p.get("currency", "gold")), int(p.get("amount", 0))):
 		return false
 	gs.owned_moats.append(moat_id)
 	gs.inventory_changed.emit()
@@ -186,7 +190,8 @@ static func unlock_skill(gs: Node, db: Node, skill_id: String) -> bool:
 	var s: Dictionary = db.get_skill(skill_id)
 	if s.is_empty() or gs.highest_unlocked_stage < int(s.get("unlock_stage", 1)):
 		return false
-	if not gs.spend_currency(str(s.get("cost_currency", "gold")), int(s.get("cost_amount", 0))):
+	var p: Dictionary = db.get_item_price(s)
+	if not gs.spend_currency(str(p.get("currency", "gold")), int(p.get("amount", 0))):
 		return false
 	gs.owned_skills[skill_id] = 1
 	gs.inventory_changed.emit()

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "shop_upgrades",
+    "after_stage": 1,
+    "label": "Mağaza açıldı! Altınlarınla kaleni güçlendir."
+  },
+  {
+    "id": "spell_slot_1",
+    "after_stage": 2,
+    "label": "Büyü Yuvası 1 ve Yıldırım Büyüsü açıldı!",
+    "grant": "lightning_strike",
+    "grant_type": "skill"
+  },
+  {
+    "id": "turret_top",
+    "after_stage": 3,
+    "label": "Üst Kule Yuvası ve Kale Mağazası açıldı!",
+    "grant": "arcane_turret",
+    "grant_type": "turret"
+  },
+  {
+    "id": "upgrades_full",
+    "after_stage": 4,
+    "label": "Tüm temel güçlendirmeler açıldı!"
+  },
+  {
+    "id": "spell_slot_2",
+    "after_stage": 5,
+    "label": "2. Büyü Yuvası açıldı!",
+    "grant": "fire_rain",
+    "grant_type": "skill"
+  },
+  {
+    "id": "moat_slot",
+    "after_stage": 5,
+    "label": "Hendek Yuvası ve Lav Hendeği açıldı!",
+    "grant": "lava_moat",
+    "grant_type": "moat"
+  },
+  {
+    "id": "wave_cards",
+    "after_stage": 6,
+    "label": "Dalga Arası Kart Seçimi açıldı!"
+  },
+  {
+    "id": "turret_bottom",
+    "after_stage": 7,
+    "label": "Alt Kule Yuvası açıldı!"
+  },
+  {
+    "id": "shop_skills",
+    "after_stage": 8,
+    "label": "Büyü Mağazası açıldı!"
+  },
+  {
+    "id": "shop_weapons",
+    "after_stage": 10,
+    "label": "Arbalet Mağazası açıldı!"
+  },
+  {
+    "id": "campaign_map",
+    "after_stage": 10,
+    "label": "Sefer Haritası açıldı!"
+  },
+  {
+    "id": "endless_mode",
+    "after_stage": 10,
+    "label": "Sonsuz Mod açıldı!"
+  },
+  {
+    "id": "spell_slot_3",
+    "after_stage": 20,
+    "label": "3. Büyü Yuvası açıldı!",
+    "grant": "frost_nova",
+    "grant_type": "skill"
+  },
+  {
+    "id": "cycle_2",
+    "after_stage": 80,
+    "label": "Döngü 2 (Gece) açıldı!"
+  }
+]
