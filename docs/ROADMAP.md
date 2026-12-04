@@ -77,7 +77,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 
 ### R5: Menu, map & progressive unlocks
 - [x] **R5.1** [Code] Main menu per `UX_FLOW.md` §3.1 (OYNA → next stage, Shop, Map, 2 icons). *Accept:* launch → battle in 2 taps.
-- [ ] **R5.2** [Code] `campaign_map.tscn` replaces `stage_select` (realm pages, cycle picker, "go to last", stage card popup, Endless gate). *Accept:* can open any unlocked stage incl. cycle 2.
+- [x] **R5.2** [Code] `campaign_map.tscn` replaces `stage_select` (realm pages, cycle picker, "go to last", stage card popup, Endless gate). *Accept:* can open any unlocked stage incl. cycle 2.
 - [ ] **R5.3** [Code] `unlock_service` + `unlocks.json` wiring: hidden locked systems, "Yeni açıldı!" result card, red-dot rules, 3 one-time tips, auto-pause on focus loss. *Accept:* new save: only OYNA visible; after stage 1 Shop appears; minimizing the window pauses battle.
 - [ ] **R5.4** [Art] Map realm panels (8), node icons (normal, boss, big boss, siege, locked, stars), menu background per current realm.
 

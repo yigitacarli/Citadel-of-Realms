@@ -1,6 +1,6 @@
 extends Control
 
-const MAP_SCENE := "res://scenes/ui/stage_select.tscn"
+const MAP_SCENE := "res://scenes/ui/campaign_map.tscn"
 const SHOP_SCENE := "res://scenes/ui/shop_screen.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AchievementSvc = preload("res://scripts/achievement_service.gd")
@@ -100,11 +100,7 @@ func _on_play_pressed() -> void:
 func _on_map_pressed() -> void:
 	AudioManager.play_sfx("ui_click", -3.0, 0.04)
 	GameState.is_endless_mode = false
-	get_tree().change_scene_to_file(_get_map_scene_path())
-
-
-func _get_map_scene_path() -> String:
-	return "res://scenes/ui/campaign_map.tscn" if ResourceLoader.exists("res://scenes/ui/campaign_map.tscn") else MAP_SCENE
+	get_tree().change_scene_to_file(MAP_SCENE)
 
 
 func _open_shop(initial_cat: String = "upgrade") -> void:

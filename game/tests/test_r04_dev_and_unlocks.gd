@@ -62,12 +62,12 @@ func _test_main_menu_and_stage_select_no_dev_buttons() -> void:
 	menu.queue_free()
 	await get_tree().process_frame
 
-	var stage_sel: Control = load("res://scenes/ui/stage_select.tscn").instantiate() as Control
+	var stage_sel: Control = load("res://scenes/ui/campaign_map.tscn").instantiate() as Control
 	add_child(stage_sel)
 	await get_tree().process_frame
 
 	var found_jump500: bool = _has_button_with_text(stage_sel, "500")
-	_check(not found_jump500, "stage select has no Bölüm 500 dev jump button")
+	_check(not found_jump500, "campaign map has no Bölüm 500 dev jump button")
 
 	stage_sel.queue_free()
 	await get_tree().process_frame
