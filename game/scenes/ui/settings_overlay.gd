@@ -8,8 +8,10 @@ signal jump_to_stage_requested(stage_id: int)
 const CONFIRM_KEYWORD := "SIFIRLA"
 
 var _dev_tools_enabled: bool = false
+var _allow_reset: bool = true
 var _music_btn: Button = null
 var _sfx_btn: Button = null
+var _reset_frame: PanelContainer = null
 var _reset_start_btn: Button = null
 var _reset_step1_box: VBoxContainer = null
 var _reset_step2_box: VBoxContainer = null
@@ -21,17 +23,21 @@ var _status_lbl: Label = null
 
 
 func _ready() -> void:
-	layer = 30
+	layer = 35
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_dev_tools_enabled = OS.is_debug_build()
 	_build_ui()
 
 
-func open(dev_enabled: bool = OS.is_debug_build()) -> void:
+func open(dev_enabled: bool = OS.is_debug_build(), allow_reset: bool = true) -> void:
 	_dev_tools_enabled = dev_enabled
+	_allow_reset = allow_reset
 	_reset_confirm_flow()
 	_sync_audio_buttons()
 	_sync_dev_section()
+	if _reset_frame != null:
+		_reset_frame.visible = _allow_reset
 	if _status_lbl != null:
 		_status_lbl.text = ""
 	visible = true
@@ -117,12 +123,12 @@ func _build_ui() -> void:
 
 
 func _build_reset_section(parent: VBoxContainer) -> void:
-	var frame := PanelContainer.new()
-	FortressStyle.iron_strip(frame, 18.0, 14.0, Color(0.55, 0.24, 0.22, 0.85))
-	parent.add_child(frame)
+	_reset_frame = PanelContainer.new()
+	FortressStyle.iron_strip(_reset_frame, 18.0, 14.0, Color(0.55, 0.24, 0.22, 0.85))
+	parent.add_child(_reset_frame)
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 10)
-	frame.add_child(rv)
+	_reset_frame.add_child(rv)
 
 	_reset_start_btn = _make_btn("ResetStartButton", "Kaydı Sıfırla...", false, Vector2(0, 54), 17, _on_reset_step1_open)
 	rv.add_child(_reset_start_btn)

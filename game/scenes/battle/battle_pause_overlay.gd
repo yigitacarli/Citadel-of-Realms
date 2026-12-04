@@ -3,9 +3,14 @@ extends CanvasLayer
 
 signal resume_requested
 signal restart_requested
-signal quit_requested
+signal settings_requested
+signal quit_confirmed
 
+var _session_gold: int = 0
+var _main_box: VBoxContainer
+var _confirm_box: VBoxContainer
 var _info_lbl: Label
+var _confirm_lbl: Label
 
 
 func _ready() -> void:
@@ -19,18 +24,44 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
-		resume_requested.emit()
+		if _confirm_box != null and _confirm_box.visible:
+			_show_main_view()
+		else:
+			resume_requested.emit()
 		get_viewport().set_input_as_handled()
 
 
 func open(session_gold: int) -> void:
+	_session_gold = maxi(0, session_gold)
 	if _info_lbl != null:
-		_info_lbl.text = "Oyun duraklatıldı • Bu savaşta toplanan 🪙 %s altın güvende." % FortressStyle.format_int(maxi(0, session_gold))
+		_info_lbl.text = "Bu savaşta toplanan altın: 🪙 %s" % FortressStyle.format_int(_session_gold)
+	_show_main_view()
 	visible = true
 
 
 func close() -> void:
+	_show_main_view()
 	visible = false
+
+
+func is_quit_confirm_visible() -> bool:
+	return _confirm_box != null and _confirm_box.visible
+
+
+func _show_main_view() -> void:
+	if _main_box != null:
+		_main_box.visible = true
+	if _confirm_box != null:
+		_confirm_box.visible = false
+
+
+func _show_quit_confirm() -> void:
+	if _confirm_lbl != null:
+		_confirm_lbl.text = "Savaştan çıkılsın mı?\nŞu ana kadar toplanan 🪙 %s altın korunur." % FortressStyle.format_int(_session_gold)
+	if _main_box != null:
+		_main_box.visible = false
+	if _confirm_box != null:
+		_confirm_box.visible = true
 
 
 func _build_ui() -> void:
@@ -39,7 +70,7 @@ func _build_ui() -> void:
 	add_child(root)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.06, 0.72)
+	dim.color = Color(0.02, 0.03, 0.06, 0.74)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
 
@@ -49,55 +80,67 @@ func _build_ui() -> void:
 
 	var panel := PanelContainer.new()
 	panel.name = "PausePanel"
-	panel.custom_minimum_size = Vector2(540, 390)
-	FortressStyle.sub_panel(panel, 36.0, 32.0)
+	panel.custom_minimum_size = Vector2(580, 440)
+	FortressStyle.sub_panel(panel, 38.0, 32.0)
 	center.add_child(panel)
 
-	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 18)
-	panel.add_child(v)
+	var outer := VBoxContainer.new()
+	outer.alignment = BoxContainer.ALIGNMENT_CENTER
+	outer.add_theme_constant_override("separation", 18)
+	panel.add_child(outer)
 
-	var title := FortressStyle.label("DURAKLATILDI", 36, Color(1.0, 0.90, 0.56), false, true)
+	var title := FortressStyle.label("DURAKLATILDI", 38, Color(1.0, 0.90, 0.56), false, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(title)
+	outer.add_child(title)
 
-	_info_lbl = FortressStyle.label("", 18, Color(0.86, 0.88, 0.94), true)
+	_main_box = VBoxContainer.new()
+	_main_box.name = "PauseMainBox"
+	_main_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_main_box.add_theme_constant_override("separation", 16)
+	outer.add_child(_main_box)
+
+	_info_lbl = FortressStyle.label("", 20, Color(0.88, 0.90, 0.96), true)
 	_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(_info_lbl)
+	_main_box.add_child(_info_lbl)
 
-	var resume_btn := Button.new()
-	resume_btn.name = "ResumeButton"
-	resume_btn.text = "▶ DEVAM ET"
-	FortressStyle.button(resume_btn, true, Vector2(360, 74), 22)
+	var resume_btn := _make_btn("ResumeButton", "▶ DEVAM ET", true, Vector2(400, 96), 24, func() -> void: resume_requested.emit())
 	resume_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	resume_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click", -3.0, 0.04)
-		resume_requested.emit()
-	)
-	v.add_child(resume_btn)
+	_main_box.add_child(resume_btn)
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 16)
-	v.add_child(row)
+	_main_box.add_child(row)
+	row.add_child(_make_btn("PauseRestartButton", "Yeniden Başla", false, Vector2(180, 72), 18, func() -> void: restart_requested.emit()))
+	row.add_child(_make_btn("PauseSettingsButton", "⚙ Ayarlar", false, Vector2(160, 72), 18, func() -> void: settings_requested.emit()))
+	row.add_child(_make_btn("PauseQuitButton", "Çık", false, Vector2(128, 72), 18, _show_quit_confirm))
 
-	var restart_btn := Button.new()
-	restart_btn.name = "PauseRestartButton"
-	restart_btn.text = "Yeniden Başla"
-	FortressStyle.button(restart_btn, false, Vector2(180, 58), 17)
-	restart_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click", -3.0, 0.04)
-		restart_requested.emit()
-	)
-	row.add_child(restart_btn)
+	_confirm_box = VBoxContainer.new()
+	_confirm_box.name = "PauseQuitConfirmBox"
+	_confirm_box.visible = false
+	_confirm_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_confirm_box.add_theme_constant_override("separation", 20)
+	outer.add_child(_confirm_box)
 
-	var quit_btn := Button.new()
-	quit_btn.name = "PauseQuitButton"
-	quit_btn.text = "Çık"
-	FortressStyle.button(quit_btn, false, Vector2(160, 58), 17)
-	quit_btn.pressed.connect(func() -> void:
+	_confirm_lbl = FortressStyle.label("", 22, Color(1.0, 0.88, 0.68), true, true)
+	_confirm_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_confirm_box.add_child(_confirm_lbl)
+
+	var crow := HBoxContainer.new()
+	crow.alignment = BoxContainer.ALIGNMENT_CENTER
+	crow.add_theme_constant_override("separation", 18)
+	_confirm_box.add_child(crow)
+	crow.add_child(_make_btn("PauseQuitConfirmButton", "Evet, Çık", true, Vector2(210, 76), 20, func() -> void: quit_confirmed.emit()))
+	crow.add_child(_make_btn("PauseQuitCancelButton", "Vazgeç", false, Vector2(190, 76), 20, _show_main_view))
+
+
+func _make_btn(node_name: String, label: String, primary: bool, sz: Vector2, font_sz: int, cb: Callable) -> Button:
+	var btn := Button.new()
+	btn.name = node_name
+	btn.text = label
+	FortressStyle.button(btn, primary, sz, font_sz)
+	btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
-		quit_requested.emit()
+		cb.call()
 	)
-	row.add_child(quit_btn)
+	return btn

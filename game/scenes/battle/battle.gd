@@ -7,6 +7,7 @@ const BattleHudScript = preload("res://scenes/battle/battle_hud.gd")
 const RealmAtmosphereScript = preload("res://scenes/battle/realm_atmosphere.gd")
 const BattleTipBannerScript = preload("res://scenes/battle/battle_tip_banner.gd")
 const BattlePauseOverlayScript = preload("res://scenes/battle/battle_pause_overlay.gd")
+const SettingsOverlayScript = preload("res://scenes/ui/settings_overlay.gd")
 
 var _loadout: Dictionary = {}
 var _bonuses: Dictionary = {}
@@ -36,6 +37,7 @@ var _battle_hud: Control = null
 var _atmosphere: Node2D = null
 var _tip_banner: CanvasLayer = null
 var _pause_overlay: CanvasLayer = null
+var _settings_overlay: CanvasLayer = null
 var _stage_def: Dictionary = {}
 var _active_boss: EnemyBase = null
 var _active_boss_behavior: BossBehavior = null
@@ -132,6 +134,7 @@ func _ready() -> void:
 	wave_spawner.wall_front_x = castle.wall_front_x
 	wave_spawner.wave_started.connect(_on_wave_started)
 	wave_spawner.wave_cleared.connect(_on_wave_cleared)
+	wave_spawner.wave_progress_changed.connect(_on_wave_progress_changed)
 	wave_spawner.enemy_spawned.connect(_on_enemy_spawned)
 	wave_spawner.boss_spawned.connect(_on_boss_spawned)
 	wave_spawner.siege_engine_destroyed.connect(_on_siege_engine_destroyed)
@@ -151,7 +154,8 @@ func _ready() -> void:
 	_pause_overlay = BattlePauseOverlayScript.new() as CanvasLayer
 	_pause_overlay.resume_requested.connect(func() -> void: set_battle_paused(false))
 	_pause_overlay.restart_requested.connect(_on_restart_requested)
-	_pause_overlay.quit_requested.connect(_on_stage_select_requested)
+	_pause_overlay.settings_requested.connect(_on_pause_settings_requested)
+	_pause_overlay.quit_confirmed.connect(_on_pause_quit_confirmed)
 	add_child(_pause_overlay)
 
 	_display_hp = float(castle.max_hp)
@@ -206,6 +210,27 @@ func set_battle_paused(paused: bool) -> void:
 			archer.set_firing_enabled(true)
 	if get_tree() != null:
 		get_tree().paused = paused
+
+
+func _on_pause_settings_requested() -> void:
+	if _settings_overlay == null:
+		_settings_overlay = SettingsOverlayScript.new() as CanvasLayer
+		add_child(_settings_overlay)
+	_settings_overlay.call("open", false, false)
+
+
+func _on_pause_quit_confirmed() -> void:
+	if not _is_battle_over and _gold_earned > 0:
+		_commit_session_currencies(_gold_earned, 0, false)
+		SaveManager.save_game()
+	_on_stage_select_requested()
+
+
+func _on_wave_progress_changed(overall_ratio: float) -> void:
+	if _battle_hud != null:
+		_battle_hud.call("set_wave_progress", overall_ratio)
+	if wave_progress != null:
+		wave_progress.value = overall_ratio * 100.0
 
 
 func _show_initial_battle_tip() -> void:

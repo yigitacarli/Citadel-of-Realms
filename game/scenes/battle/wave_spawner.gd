@@ -5,6 +5,7 @@ const EndlessWaveGen = preload("res://scripts/endless_wave_generator.gd")
 
 signal wave_started(wave_index: int, total_waves: int)
 signal wave_cleared(completed_wave: int, total_waves: int)
+signal wave_progress_changed(overall_ratio: float)
 signal enemy_spawned(enemy: EnemyBase)
 signal boss_spawned(boss_name: String)
 signal siege_engine_destroyed(enemy: EnemyBase)
@@ -36,6 +37,8 @@ var _spawn_queue: Array[Dictionary] = []
 var _wave_clock: float = 0.0
 var _breather_timer: float = 0.0
 var _alive_count: int = 0
+var _wave_total_enemies: int = 0
+var _wave_defeated_enemies: int = 0
 var _running: bool = false
 var _intermission_paused: bool = false
 var _scene_cache: Dictionary = {}
@@ -96,6 +99,15 @@ func stop() -> void:
 	_intermission_paused = false
 	_breather_timer = 0.0
 	_spawn_queue.clear()
+
+
+func get_stage_progress_ratio() -> float:
+	var in_wave: float = clampf(float(_wave_defeated_enemies) / float(maxi(1, _wave_total_enemies)), 0.0, 1.0)
+	if _endless_mode:
+		var slot_idx: int = maxi(0, _current_wave - 1) % 5
+		return clampf((float(slot_idx) + in_wave) / 5.0, 0.0, 1.0)
+	var total_w: float = float(maxi(1, _waves.size()))
+	return clampf((float(maxi(0, _current_wave)) + in_wave) / total_w, 0.0, 1.0)
 
 
 func set_intermission_paused(paused: bool) -> void:
@@ -215,7 +227,10 @@ func _begin_next_wave() -> void:
 	_spawn_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return float(a["time"]) < float(b["time"])
 	)
+	_wave_total_enemies = maxi(1, _spawn_queue.size())
+	_wave_defeated_enemies = 0
 	wave_started.emit(wave_num_out, total_waves_out)
+	wave_progress_changed.emit(get_stage_progress_ratio())
 
 
 func spawn_boss_adds(unit_token: String, count: int) -> void:
@@ -226,7 +241,9 @@ func spawn_boss_adds(unit_token: String, count: int) -> void:
 		if _alive_count >= _max_alive:
 			break
 		var y: float = lerpf(260.0, 820.0, float(i) / float(maxi(1, count - 1))) if count > 1 else 540.0
-		_spawn_enemy(resolved, false, y, float(i) * 40.0)
+		if _spawn_enemy(resolved, false, y, float(i) * 40.0) != null:
+			_wave_total_enemies += 1
+	wave_progress_changed.emit(get_stage_progress_ratio())
 
 
 func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0, offset_x: float = 0.0, is_elite: bool = false, affix: String = "", mini_scale: float = 1.0, is_siege_engine: bool = false) -> EnemyBase:
@@ -299,6 +316,9 @@ func _on_enemy_died(enemy: EnemyBase, _gold: int) -> void:
 			var copy: EnemyBase = _spawn_enemy(enemy.enemy_id, false, clampf(enemy.position.y + dy, 170.0, 910.0), 0.0, false, "", 0.45)
 			if copy != null:
 				copy.position.x = enemy.position.x + 24.0
+				_wave_total_enemies += 1
+	_wave_defeated_enemies += 1
+	wave_progress_changed.emit(get_stage_progress_ratio())
 	if enemy != null and enemy.has_sprite_animation():
 		await get_tree().create_timer(0.8).timeout
 	if generation == _stage_generation and _running:
