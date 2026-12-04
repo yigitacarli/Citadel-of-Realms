@@ -183,11 +183,6 @@ func _make_achievement_row(ach: Dictionary) -> PanelContainer:
 		reward_parts.append("+%d Altın" % rg)
 	if rem > 0:
 		reward_parts.append("+%d Elmas" % rem)
-	var mats: Variant = ach.get("reward_materials", {})
-	if mats is Dictionary and not (mats as Dictionary).is_empty():
-		for mid in (mats as Dictionary).keys():
-			var mdef: Dictionary = DataDB.get_material(str(mid))
-			reward_parts.append("+%d %s" % [int(mats[mid]), str(mdef.get("name", mid))])
 
 	var reward_lbl := Label.new()
 	reward_lbl.text = "Ödül: " + ", ".join(reward_parts)

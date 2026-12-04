@@ -67,7 +67,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 - [x] **R2.3** [Code] `SaveManager` v3: atomic write (`save.json.tmp` → rename) + `.bak`; v2→v3 migration (keep stages, stars, gold, gems, owned weapons/turrets/skills/moats; essences/runes/keys → gold at a fixed rate; weapon levels rescaled to new caps; relics dropped; unknown future version refused with backup kept). *Accept:* `test_save_migration.tscn` with a real v2 fixture passes; truncated save loads `.bak`.
 
 ### R3: Shop screen
-- [ ] **R3.1** [Code] `shop_screen.tscn` per `UX_FLOW.md` §3.6: category bar, item grid, detail panel, castle slot strip, spell slot strip, hold-to-repeat upgrade. Reuse `fortress_style.gd`. Archive `fortress_hub*`, `fortress_relics_view.gd`, `upgrade_screen.*`, chest/merchant code. *Accept:* buy Sand crossbow → upgrade → equip → start battle → arrows pierce armor (visible).
+- [x] **R3.1** [Code] `shop_screen.tscn` per `UX_FLOW.md` §3.6: category bar, item grid, detail panel, castle slot strip, spell slot strip, hold-to-repeat upgrade. Reuse `fortress_style.gd`. Archive `fortress_hub*`, `fortress_relics_view.gd`, `upgrade_screen.*`, chest/merchant code. *Accept:* buy Sand crossbow → upgrade → equip → start battle → arrows pierce armor (visible).
 - [ ] **R3.2** [Art] Wall tier overlays (thorns / runes / energy shield) that sit on every realm wall (`wall_<realm>.png`); shop tier icons from existing 4 wall paintings; item level-tier glow frames (Lv 10/25/50). *Accept:* tiers visible in battle at Sur Lv 25/50/100 on 2 realms.
 
 ### R4: Stage engine (Sonsuz Sefer)

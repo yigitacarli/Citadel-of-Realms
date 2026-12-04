@@ -2,7 +2,7 @@ extends Control
 
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
-const HUB_SCENE := "res://scenes/ui/fortress_hub.tscn"
+const SHOP_SCENE := "res://scenes/ui/shop_screen.tscn"
 
 var _realm_page: int = 0
 var _max_page: int = 49
@@ -98,12 +98,12 @@ func _build_ui() -> void:
 	cur_panel.add_child(_currency_row)
 
 	var hub_btn := Button.new()
-	hub_btn.text = "Karargâh →"
+	hub_btn.text = "Mağaza →"
 	FortressStyle.button(hub_btn, true, Vector2(168, 54), 16)
 	hub_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hub_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -3.0, 0.04)
-		get_tree().change_scene_to_file(HUB_SCENE)
+		get_tree().change_scene_to_file(SHOP_SCENE)
 	)
 	right_group.add_child(hub_btn)
 

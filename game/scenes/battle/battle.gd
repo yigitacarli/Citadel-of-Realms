@@ -615,4 +615,4 @@ func _on_stage_select_requested() -> void:
 
 func _on_fortress_hub_requested() -> void:
 	GameState.is_endless_mode = false
-	get_tree().change_scene_to_file("res://scenes/ui/fortress_hub.tscn")
+	get_tree().change_scene_to_file("res://scenes/ui/shop_screen.tscn")

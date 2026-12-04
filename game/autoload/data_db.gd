@@ -213,15 +213,6 @@ func get_wall(id: String) -> Dictionary:
 
 
 func get_all_walls() -> Array[Dictionary]: return get_wall_tiers()
-func get_relic(_id: String) -> Dictionary: return {}
-func get_all_relics() -> Array[Dictionary]: return []
-func get_material(_id: String) -> Dictionary: return {}
-func get_all_materials() -> Array[Dictionary]: return []
-func get_essence_for_realm(_realm_id: String) -> String: return ""
-func get_chest(_id: String) -> Dictionary: return {}
-func get_all_chests() -> Array[Dictionary]: return []
-func get_market_item(_id: String) -> Dictionary: return {}
-func get_all_market_items() -> Array[Dictionary]: return []
 
 
 func _get_copy(store: Dictionary, id: String, warn_kind: String = "") -> Dictionary:

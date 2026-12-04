@@ -180,29 +180,29 @@ func _setup_earned_profile(cleared_up_to: int) -> void:
 		var wid: String = str(w["id"])
 		if int(w.get("unlock_stage", 1)) <= cleared_up_to + 1:
 			if not GameState.owned_weapons.has(wid):
-				InventoryService.unlock_weapon(GameState, DataDB, wid)
+				ShopService.buy_item(GameState, DataDB, "weapon", wid)
 			if GameState.owned_weapons.has(wid):
-				InventoryService.equip_weapon(GameState, DataDB, wid)
+				LoadoutService.equip_weapon(GameState, DataDB, wid)
 				break
 
-	# Spend gems sensibly: multishot -> turret_slots -> lava_moat
-	for uid in ["multishot", "turret_slots", "lava_moat", "multishot", "turret_slots", "multishot", "multishot"]:
-		_try_buy_upgrade(uid)
+	GameState.max_cleared_stage = cleared_up_to
+	for _m in range(4):
+		_try_buy_upgrade("multishot")
 
 	# Buy arrow_turret for slot 1 if unlocked
-	if cleared_up_to + 1 >= 3:
-		InventoryService.unlock_turret(GameState, DataDB, "arrow_turret")
-		InventoryService.equip_turret(GameState, 1, "arrow_turret")
+	if cleared_up_to + 1 >= 4:
+		ShopService.buy_item(GameState, DataDB, "turret", "arrow_turret")
+		LoadoutService.equip_turret(GameState, 1, "arrow_turret")
 
-	# Spend gold greedily across bow_damage, fire_rate, weapon level, wall_hp, turret_damage, mana_regen
+	# Spend gold greedily across core stats & equipped weapon
 	var safety: int = 0
 	while safety < 600:
 		safety += 1
 		var bought: bool = false
-		for uid in ["bow_damage", "fire_rate", "crit_chance", "wall_hp", "turret_damage", "spell_power", "mana_regen"]:
+		for uid in ["bow_damage", "fire_rate", "crit_chance", "wall_hp", "mana_regen", "bonus_gold"]:
 			if _try_buy_upgrade(uid):
 				bought = true
-		if InventoryService.level_up_weapon(GameState, DataDB, GameState.equipped_weapon):
+		if ShopService.upgrade_item(GameState, DataDB, "weapon", GameState.equipped_weapon):
 			bought = true
 		if not bought:
 			break
@@ -211,23 +211,22 @@ func _setup_earned_profile(cleared_up_to: int) -> void:
 func _setup_maxed_profile() -> void:
 	GameState.reset_all()
 	GameState.highest_unlocked_stage = 500
+	GameState.max_cleared_stage = 500
 	GameState.gold = 99999999
 	GameState.gems = 9999
 	for u in DataDB.get_all_upgrades():
 		GameState.set_upgrade_level(str(u["id"]), int(u.get("max_level", 10)))
-	InventoryService.unlock_weapon(GameState, DataDB, "void_bow")
-	GameState.owned_weapons["void_bow"] = {"level": 50, "tier": 3}
-	InventoryService.equip_weapon(GameState, DataDB, "void_bow")
-	InventoryService.unlock_turret(GameState, DataDB, "laser_turret")
-	GameState.owned_turrets["laser_turret"] = {"level": 40}
-	InventoryService.equip_turret(GameState, 0, "laser_turret")
-	InventoryService.unlock_turret(GameState, DataDB, "lightning_turret")
-	GameState.owned_turrets["lightning_turret"] = {"level": 40}
-	InventoryService.equip_turret(GameState, 1, "lightning_turret")
-	InventoryService.unlock_wall(GameState, DataDB, "cyber_wall")
-	InventoryService.equip_wall(GameState, "cyber_wall")
-	InventoryService.unlock_moat(GameState, DataDB, "acid_moat")
-	InventoryService.equip_moat(GameState, "acid_moat")
+	ShopService.buy_item(GameState, DataDB, "weapon", "void_bow")
+	GameState.owned_weapons["void_bow"] = {"level": 100}
+	LoadoutService.equip_weapon(GameState, DataDB, "void_bow")
+	ShopService.buy_item(GameState, DataDB, "turret", "laser_turret")
+	GameState.owned_turrets["laser_turret"] = {"level": 100}
+	LoadoutService.equip_turret(GameState, 0, "laser_turret")
+	ShopService.buy_item(GameState, DataDB, "turret", "lightning_turret")
+	GameState.owned_turrets["lightning_turret"] = {"level": 100}
+	LoadoutService.equip_turret(GameState, 1, "lightning_turret")
+	ShopService.buy_item(GameState, DataDB, "moat", "acid_moat")
+	LoadoutService.equip_moat(GameState, "acid_moat")
 
 
 func _try_buy_upgrade(uid: String) -> bool:

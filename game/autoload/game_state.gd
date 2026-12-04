@@ -331,8 +331,6 @@ func dev_grant_test_pack() -> bool:
 	if not OS.is_debug_build():
 		return false
 	add_currencies(50000, 200)
-	for m in DataDB.get_all_materials():
-		add_material(str(m["id"]), 15)
 	return true
 
 

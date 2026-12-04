@@ -76,7 +76,7 @@ func _apply_fortress_style() -> void:
 
 	_hub_btn = Button.new()
 	_hub_btn.name = "HubButton"
-	_hub_btn.text = "Karargâh"
+	_hub_btn.text = "Mağaza"
 	FortressStyle.button(_hub_btn, false, Vector2(176, 62), 17)
 	_hub_btn.pressed.connect(func() -> void: fortress_hub_requested.emit())
 	_buttons_box.add_child(_hub_btn)
@@ -127,22 +127,8 @@ func show_result(
 
 func _format_loot_parts(loot: Dictionary) -> PackedStringArray:
 	var parts: PackedStringArray = []
-	var mats: Variant = loot.get("materials", {})
-	if mats is Dictionary:
-		for mid in (mats as Dictionary).keys():
-			var amt: int = int(mats[mid])
-			if amt > 0:
-				var mdef: Dictionary = DataDB.get_material(str(mid))
-				var mname: String = str(mdef.get("name", ""))
-				if mname.is_empty():
-					mname = str(mid).replace("_", " ").capitalize()
-				parts.append("%d× %s" % [amt, mname])
-	var rels: Variant = loot.get("relic_shards", {})
-	if rels is Dictionary:
-		for rid in (rels as Dictionary).keys():
-			var amt: int = int(rels[rid])
-			if amt > 0:
-				var rdef: Dictionary = DataDB.get_relic(str(rid))
-				var rname: String = str(rdef.get("name", rid))
-				parts.append("%d× %s (Tılsım)" % [amt, rname])
+	var trophy_id: String = str(loot.get("trophy_id", ""))
+	if not trophy_id.is_empty():
+		var tdef: Dictionary = DataDB.get_trophy(trophy_id)
+		parts.append("🏆 %s" % str(tdef.get("name", trophy_id)))
 	return parts

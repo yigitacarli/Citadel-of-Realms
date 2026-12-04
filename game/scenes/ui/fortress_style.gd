@@ -256,11 +256,10 @@ static func format_int(n: int) -> String:
 
 static func populate_currency_bar(row: HBoxContainer) -> void:
 	for c in row.get_children():
+		row.remove_child(c)
 		c.queue_free()
-	row.add_child(currency_chip("currency_gold", format_int(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Silah, kule ve araştırma yükseltmelerinde kullanılır."))
-	row.add_child(currency_chip("currency_gems", format_int(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Nadir ekipman, büyü ve sandık açmada kullanılır."))
-	row.add_child(currency_chip("evolve_rune", format_int(GameState.get_material_count("evolve_rune")), Color(1.0, 0.82, 0.42), "Evrim Rünü — Arbaletleri üst kademeye (K1→K2→K3) evrimleştirir."))
-	row.add_child(currency_chip("chest_key", format_int(GameState.get_material_count("chest_key")), Color(1.0, 0.74, 0.38), "Sandık Anahtarı — Tüccar'da Efsanevi Kraliyet Sandığını ücretsiz açar."))
+	row.add_child(currency_chip("currency_gold", format_int(GameState.gold), Color(1.0, 0.88, 0.44), "Altın — Tüm yükseltmelerde kullanılır."))
+	row.add_child(currency_chip("currency_gems", format_int(GameState.gems), Color(0.56, 0.88, 1.0), "Elmas — Yeni eşya açmada kullanılır."))
 
 
 static func currency_chip(icon_file: String, value_text: String, color: Color = Color(1.0, 0.90, 0.56), tip: String = "") -> HBoxContainer:

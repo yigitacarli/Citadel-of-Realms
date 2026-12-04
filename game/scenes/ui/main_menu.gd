@@ -1,7 +1,7 @@
 extends Control
 
 const STAGE_SELECT_SCENE := "res://scenes/ui/stage_select.tscn"
-const HUB_SCENE := "res://scenes/ui/fortress_hub.tscn"
+const SHOP_SCENE := "res://scenes/ui/shop_screen.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AchievementSvc = preload("res://scripts/achievement_service.gd")
 const AchievementsOverlayScript = preload("res://scenes/ui/achievements_overlay.gd")
@@ -32,8 +32,9 @@ func _ready() -> void:
 	_ribbon_slot.add_child(FortressStyle.ribbon_banner("KARANLIK DİYARLARIN SON KALESİ", 500.0, 17))
 
 	FortressStyle.button(_play_btn, true, Vector2(330, 88), 26)
+	_hub_btn.text = "Mağaza"
 	FortressStyle.button(_hub_btn, false, Vector2(330, 76), 21)
-	FortressStyle.button(_merchant_btn, false, Vector2(330, 72), 20)
+	_merchant_btn.visible = false
 	_dev_boost_btn.visible = false
 	_reset_btn.visible = false
 
@@ -51,8 +52,7 @@ func _ready() -> void:
 		GameState.is_endless_mode = false
 		get_tree().change_scene_to_file(STAGE_SELECT_SCENE)
 	)
-	_hub_btn.pressed.connect(func() -> void: _open_hub(0))
-	_merchant_btn.pressed.connect(func() -> void: _open_hub(3))
+	_hub_btn.pressed.connect(func() -> void: _open_shop("weapon"))
 	_add_endless_and_achievements_buttons()
 	AudioManager.play_music("music_menu", -14.0)
 	_refresh()
@@ -123,10 +123,10 @@ func _start_endless_mode() -> void:
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
-func _open_hub(tab_idx: int) -> void:
+func _open_shop(initial_cat: String = "weapon") -> void:
 	AudioManager.play_sfx("ui_click", -3.0, 0.04)
-	GameState.set_meta("hub_initial_tab", tab_idx)
-	get_tree().change_scene_to_file(HUB_SCENE)
+	GameState.set_meta("shop_initial_category", initial_cat)
+	get_tree().change_scene_to_file(SHOP_SCENE)
 
 
 func _on_settings_pressed() -> void:
