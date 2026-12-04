@@ -1,5 +1,305 @@
 [
   {
+    "id": "forest_goblin_trail",
+    "name": "Orman Patikası",
+    "question": "Patikadan yürüyen ilk goblin kolunu basılı tutarak temizle",
+    "realms": ["forest"],
+    "slots": [1, 2, 3, 4],
+    "min_stage": 1,
+    "cost": 2,
+    "duration_s": 10,
+    "tags": ["swarm", "signature"],
+    "spawns": [
+      { "unit": "grunt", "count": 5, "lane": "spread", "shape": "line", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "forest_wolf_pack",
+    "name": "Kurt Sürüsü",
+    "question": "Üst ve alt ağaç diplerinden hızla atılan kurtları sura varmadan kes",
+    "realms": ["forest"],
+    "slots": [1, 2, 3, 4, 5, 6],
+    "min_stage": 1,
+    "cost": 3,
+    "duration_s": 10,
+    "tags": ["rush", "pincer", "signature"],
+    "spawns": [
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.65 }
+    ]
+  },
+  {
+    "id": "forest_bat_canopy",
+    "name": "Gölgelik Yarasaları",
+    "question": "Üst koridordan süzülen uçan iblisleri yer grubundan önce indir",
+    "realms": ["forest"],
+    "slots": [2, 3, 4, 5, 6, 7],
+    "min_stage": 2,
+    "cost": 3,
+    "duration_s": 11,
+    "tags": ["air"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "grunt", "count": 2, "lane": "lower", "shape": "line", "t": 0.6 }
+    ]
+  },
+  {
+    "id": "forest_shaman_ambush",
+    "name": "Orman Şamanı Pususu",
+    "question": "Öncülerin arkasından büyü atan şamanları Yıldırım büyüsüyle dağıt",
+    "realms": ["forest"],
+    "slots": [3, 4, 6, 7, 8, 9],
+    "min_stage": 3,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 120 }
+    ]
+  },
+  {
+    "id": "forest_troll_bulwark",
+    "name": "Taş Golem Kalkanı",
+    "question": "Zırhlı golemlerin arkasındaki şamanlara odaklan, golemleri kuleyle erit",
+    "realms": ["forest"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 4,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["armor", "ranged"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "column", "t": 1.0, "offset_x": 140 }
+    ]
+  },
+  {
+    "id": "forest_thorn_wedge",
+    "name": "Dikenli Kama",
+    "question": "Ortadaki ağır golemi kırıp iki kanattaki kurtları büyüyle durdur",
+    "realms": ["forest"],
+    "slots": [4, 5, 6, 7, 8, 9],
+    "min_stage": 4,
+    "cost": 5,
+    "duration_s": 12,
+    "tags": ["armor", "rush"],
+    "spawns": [
+      { "unit": "tank", "count": 1, "lane": "mid", "shape": "wedge", "t": 0.0 },
+      { "unit": "grunt", "count": 2, "lane": "mid", "shape": "wedge", "t": 0.45 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.85 }
+    ]
+  },
+  {
+    "id": "forest_timber_charge",
+    "name": "Kütük Baskını",
+    "question": "Tüm şeritlerden koşan kurt sürüsüne çoklu ok ve alan büyüsüyle yanıt ver",
+    "realms": ["forest"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 4,
+    "cost": 5,
+    "duration_s": 10,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 6, "lane": "spread", "shape": "scatter", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "forest_canopy_storm",
+    "name": "Ağaç Tepesi Fırtınası",
+    "question": "Hendeği aşan kanatlı dalgayı üst kule ve hızlı nişanla indir",
+    "realms": ["forest"],
+    "slots": [5, 6, 7, 8, 9],
+    "min_stage": 5,
+    "cost": 5,
+    "duration_s": 11,
+    "tags": ["air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 5, "lane": "upper", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "forest_elder_patrol",
+    "name": "Kadim Orman Öncüsü",
+    "question": "Elit golemi ve çevresindeki goblinleri büyü kombosuyla erit",
+    "realms": ["forest"],
+    "slots": [6, 7, 8, 9, 10],
+    "min_stage": 6,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["elite_host", "armor"],
+    "spawns": [
+      { "unit": "tank", "count": 1, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 4, "lane": "spread", "shape": "wedge", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "forest_deepwood_siege",
+    "name": "Derin Orman Kuşatması",
+    "question": "Yer, hava ve şaman baskısında önce şamanları kes, sonra zırhı del",
+    "realms": ["forest"],
+    "slots": [7, 8, 9, 10],
+    "min_stage": 7,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "air", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "flyer", "count": 2, "lane": "pincer", "shape": "line", "t": 0.7 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "desert_dune_raiders",
+    "name": "Kumul Akıncıları",
+    "question": "Çölün hızlı akıncı öncüsünü orta ve alt koridorda karşıla",
+    "realms": ["desert"],
+    "slots": [1, 2, 3, 4, 5, 6],
+    "min_stage": 11,
+    "cost": 3,
+    "duration_s": 10,
+    "tags": ["rush", "swarm", "signature"],
+    "spawns": [
+      { "unit": "runner", "count": 4, "lane": "lower", "shape": "wedge", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "upper", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "desert_scarab_phalanx",
+    "name": "Skarab Falanjı",
+    "question": "Zırhlı çöl muhafızlarını zırh delici okla yar, arkadaki okçuları sustur",
+    "realms": ["desert"],
+    "slots": [1, 2, 3, 4, 6, 7],
+    "min_stage": 11,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["armor", "ranged", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "column", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "desert_vulture_dive",
+    "name": "Akbaba Dalışı",
+    "question": "Üst ve alt koridorlardan dalan çöl yırtıcılarını hendek aşmadan vur",
+    "realms": ["desert"],
+    "slots": [2, 3, 4, 5, 6, 7, 8],
+    "min_stage": 11,
+    "cost": 4,
+    "duration_s": 11,
+    "tags": ["air", "pincer"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "pincer", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "desert_mirage_archers",
+    "name": "Serap Okçuları",
+    "question": "Geniş hatta dağılan çöl okçularına Ateş Yağmuru bırakarak yaylımı kır",
+    "realms": ["desert"],
+    "slots": [2, 3, 4, 6, 7, 8, 9],
+    "min_stage": 11,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 4, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 130 }
+    ]
+  },
+  {
+    "id": "desert_sandstorm_rush",
+    "name": "Kum Fırtınası Baskını",
+    "question": "Tüm şeritlerden dalga dalga koşan sürüye alan büyüsü ve kuleyle dayan",
+    "realms": ["desert"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 11,
+    "cost": 6,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 7, "lane": "spread", "shape": "scatter", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "desert_oasis_pincer",
+    "name": "Vaha Kıskacı",
+    "question": "Üstten uçanlar alttan hızlılar aynı anda gelir; hızlıları önce kes",
+    "realms": ["desert"],
+    "slots": [3, 4, 5, 6, 8, 9],
+    "min_stage": 11,
+    "cost": 5,
+    "duration_s": 12,
+    "tags": ["pincer", "air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "runner", "count": 3, "lane": "bottom", "shape": "column", "t": 0.3 }
+    ]
+  },
+  {
+    "id": "desert_obsidian_wall",
+    "name": "Obsidyen Kalkan Hattı",
+    "question": "Ağır zırhlı çöl tanklarına karşı zırh delme veya hendek yavaşlatması kullan",
+    "realms": ["desert"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 11,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["armor", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "wedge", "t": 0.9 }
+    ]
+  },
+  {
+    "id": "desert_sun_barrage",
+    "name": "Güneş Yaylımı",
+    "question": "Gökyüzü akıncıları dikkatini dağıtırken arkadaki menzillileri kaçırma",
+    "realms": ["desert"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 11,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["ranged", "air"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "lower", "shape": "line", "t": 0.8, "offset_x": 140 }
+    ]
+  },
+  {
+    "id": "desert_pyramid_guard",
+    "name": "Piramit Muhafızları",
+    "question": "Elit muhafız ve çift şerit menzilli desteğini soğuma yöneterek aş",
+    "realms": ["desert"],
+    "slots": [6, 7, 8, 9],
+    "min_stage": 11,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "column", "t": 0.5 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "desert_titan_vanguard",
+    "name": "Çöl Titanı Öncüsü",
+    "question": "Boss öncesi tam sınav: ön hat zırhlı, kanatlar hızlı, gökyüzü dolu",
+    "realms": ["desert"],
+    "slots": [8, 9, 10],
+    "min_stage": 11,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "rush", "air", "ranged"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.5 },
+      { "unit": "flyer", "count": 2, "lane": "top", "shape": "arc", "t": 0.8 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.1, "offset_x": 160 }
+    ]
+  },
+  {
     "id": "frontline_patrol",
     "name": "Öncü Devriye",
     "question": "Düz şeritte yaklaşan ilk grubu temizle",

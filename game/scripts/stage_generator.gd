@@ -190,6 +190,7 @@ static func build_stage(stage_id: int, _realms: Array[Dictionary]) -> Dictionary
 
 static func _build_encounter_pool(db: Node, realm_id: String, slot: int, stage_id: int, _rules: Array) -> Array[Dictionary]:
 	var all_encs: Array[Dictionary] = db.get_all_encounters()
+	var realm_exact: Array[Dictionary] = []
 	var exact: Array[Dictionary] = []
 	var realm_ok: Array[Dictionary] = []
 	var wildcard: Array[Dictionary] = []
@@ -197,14 +198,25 @@ static func _build_encounter_pool(db: Node, realm_id: String, slot: int, stage_i
 		var realms_arr: Array = enc.get("realms", ["*"]) as Array
 		var slots_arr: Array = enc.get("slots", []) as Array
 		var min_st: int = int(enc.get("min_stage", 1))
-		var matches_realm: bool = (realm_id in realms_arr) or ("*" in realms_arr)
+		var is_dedicated: bool = realm_id in realms_arr
+		var matches_realm: bool = is_dedicated or ("*" in realms_arr)
 		var matches_slot: bool = slots_arr.is_empty() or (slot in slots_arr)
+		if is_dedicated and matches_slot and min_st <= stage_id:
+			realm_exact.append(enc)
 		if matches_realm and matches_slot and min_st <= stage_id:
 			exact.append(enc)
 		if matches_realm and min_st <= stage_id:
 			realm_ok.append(enc)
 		if "*" in realms_arr:
 			wildcard.append(enc)
+	if realm_exact.size() >= 2:
+		return realm_exact
+	if not realm_exact.is_empty():
+		var combined: Array[Dictionary] = realm_exact.duplicate()
+		for e in exact:
+			if not (e in combined):
+				combined.append(e)
+		return combined
 	if not exact.is_empty():
 		return exact
 	if not realm_ok.is_empty():

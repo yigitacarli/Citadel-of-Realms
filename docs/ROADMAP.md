@@ -87,7 +87,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 - [x] **R6.3** [Code] Result screen per `UX_FLOW.md` §3.5: first-clear vs replay rewards, gem rules (GDD §5), max 1 new card, defeat hint by cause. *Accept:* gems for a 3★ stage are granted once only.
 
 ### R7: Content Pack 1 (see `LEVEL_DESIGN.md` §14)
-- [ ] **C1** [Design + Code + Art] Forest + Desert: 10 encounters each (2 signature), 2 bosses with telegraph/weak window, elite affixes, 2 trophies. *Accept:* stages 1–20 playable by hand; each slot role is recognisable; engine test passes.
+- [x] **C1** [Design + Code + Art] Forest + Desert: 10 encounters each (2 signature), 2 bosses with telegraph/weak window, elite affixes, 2 trophies. *Accept:* stages 1–20 playable by hand; each slot role is recognisable; engine test passes.
 
 ### R8: Visual polish
 - [ ] **R8.1** [Art] Shop, map, result and pause screens in the dark-fantasy UI kit; missing boss sprites for realms 3–8 queued per pack. *Accept:* 1280×720 and 1920×1080 screenshots: all text readable, no clipping, touch targets ≥ 96 px.

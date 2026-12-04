@@ -8,8 +8,9 @@ func _ready() -> void:
 	_test_determinism()
 	_test_validity_and_curves_1_to_2000()
 	_test_diversity_and_coverage_report()
+	_test_content_pack_1_forest_and_desert()
 	_test_elites_runtime()
-	print("StageEngine R4.1 tests finished: %d passed, %d failed" % [_passed, _failed])
+	print("StageEngine R4.1 + C1 tests finished: %d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(0 if _failed == 0 else 1)
 
 
@@ -119,6 +120,69 @@ func _test_diversity_and_coverage_report() -> void:
 	if not unused.is_empty():
 		print("StageEngine report — unused encounters in sampled windows: ", unused)
 	_check(used_global.size() >= 8, "Global encounter coverage healthy (%d encounters picked)" % used_global.size())
+
+
+func _test_content_pack_1_forest_and_desert() -> void:
+	var forest_cnt: int = 0
+	var forest_sig: int = 0
+	var desert_cnt: int = 0
+	var desert_sig: int = 0
+	var missing_q: int = 0
+	for enc in DataDB.get_all_encounters():
+		if str(enc.get("question", "")).strip_edges().is_empty():
+			missing_q += 1
+		var realms_arr: Array = enc.get("realms", []) as Array
+		var tags_arr: Array = enc.get("tags", []) as Array
+		if "forest" in realms_arr:
+			forest_cnt += 1
+			if "signature" in tags_arr:
+				forest_sig += 1
+		if "desert" in realms_arr:
+			desert_cnt += 1
+			if "signature" in tags_arr:
+				desert_sig += 1
+
+	_check(missing_q == 0, "Every encounter has a non-empty tactical question (missing=%d)" % missing_q)
+	_check(forest_cnt >= 10 and forest_sig >= 2, "C1 Forest has >=10 encounters & >=2 signatures (%d, sig=%d)" % [forest_cnt, forest_sig])
+	_check(desert_cnt >= 10 and desert_sig >= 2, "C1 Desert has >=10 encounters & >=2 signatures (%d, sig=%d)" % [desert_cnt, desert_sig])
+
+	# Verify Stages 1-10 showcase Forest encounters & Stages 11-20 showcase Desert encounters
+	var f_used: Dictionary = {}
+	for n in range(1, 11):
+		var st: Dictionary = StageGenerator.build(n, DataDB)
+		for eid in (st.get("encounters_used", []) as Array):
+			if str(eid).begins_with("forest_"):
+				f_used[str(eid)] = true
+	var d_used: Dictionary = {}
+	for n in range(11, 21):
+		var st: Dictionary = StageGenerator.build(n, DataDB)
+		for eid in (st.get("encounters_used", []) as Array):
+			if str(eid).begins_with("desert_"):
+				d_used[str(eid)] = true
+	_check(f_used.size() >= 6, "Stages 1-10 draw rich Forest pack variety (%d distinct forest encounters)" % f_used.size())
+	_check(d_used.size() >= 6, "Stages 11-20 draw rich Desert pack variety (%d distinct desert encounters)" % d_used.size())
+
+	# Recognisable slot roles across 1..10 and 11..20
+	var s1: Dictionary = StageGenerator.build(1, DataDB)
+	var s5: Dictionary = StageGenerator.build(5, DataDB)
+	var s9: Dictionary = StageGenerator.build(9, DataDB)
+	var s10: Dictionary = StageGenerator.build(10, DataDB)
+	var s11: Dictionary = StageGenerator.build(11, DataDB)
+	var s15: Dictionary = StageGenerator.build(15, DataDB)
+	var s20: Dictionary = StageGenerator.build(20, DataDB)
+	_check((s5["waves"] as Array).size() == 2 and (s9["waves"] as Array).size() == 6, "Slot 5 Rush (2 waves) vs Slot 9 Endurance (6 waves) recognisable")
+	_check(str(s1["role"]) == "intro" and str(s5["role"]) == "rush" and str(s9["role"]) == "endurance" and str(s10["role"]) == "boss", "Forest slot roles distinct")
+	_check(str(s11["role"]) == "intro" and str(s15["role"]) == "rush" and str(s20["role"]) == "boss", "Desert slot roles distinct")
+	_check(str(s10.get("boss", "")) == "boss_forest" and str(s20.get("boss", "")) == "boss_desert", "Stage 10=boss_forest, Stage 20=boss_desert")
+
+	# Verify both C1 bosses have telegraph, weak_window, adds, and trophy
+	for bid in ["boss_forest", "boss_desert"]:
+		var bcfg: Dictionary = DataDB.get_boss(bid)
+		_check(not (bcfg.get("telegraph", {}) as Dictionary).is_empty(), "%s has telegraph config" % bid)
+		_check(not (bcfg.get("weak_window", {}) as Dictionary).is_empty(), "%s has weak_window config" % bid)
+		_check(not (bcfg.get("adds", []) as Array).is_empty(), "%s has adds config" % bid)
+		var tid: String = str(bcfg.get("trophy", ""))
+		_check(not DataDB.get_trophy(tid).is_empty(), "%s trophy (%s) valid" % [bid, tid])
 
 
 func _test_elites_runtime() -> void:
