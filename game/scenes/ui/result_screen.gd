@@ -19,10 +19,12 @@ signal fortress_hub_requested
 var _hub_btn: Button = null
 var _loot_box: PanelContainer = null
 var _loot_label: Label = null
+var _hint_label: Label = null
 var last_shown_gold: int = 0
 var last_shown_gems: int = 0
 var last_card_title: String = ""
 var last_card_text: String = ""
+var last_defeat_hint: String = ""
 
 
 func _ready() -> void:
@@ -38,9 +40,9 @@ func _apply_fortress_style() -> void:
 	if dimmer != null:
 		dimmer.color = Color(0.02, 0.03, 0.05, 0.76)
 
-	_panel.custom_minimum_size = Vector2(880, 480)
-	FortressStyle.sub_panel(_panel, 48.0, 42.0)
-	_vbox.add_theme_constant_override("separation", 18)
+	_panel.custom_minimum_size = Vector2(920, 500)
+	FortressStyle.sub_panel(_panel, 48.0, 40.0)
+	_vbox.add_theme_constant_override("separation", 16)
 
 	_title_label.add_theme_font_override("font", FortressStyle.title_font())
 	_title_label.add_theme_font_size_override("font_size", 52)
@@ -66,21 +68,26 @@ func _apply_fortress_style() -> void:
 	FortressStyle.iron_strip(_loot_box, 20.0, 12.0, Color(0.76, 0.60, 0.28, 0.94))
 	_loot_label = FortressStyle.label("", 20, Color(1.0, 0.92, 0.68), true, true)
 	_loot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_loot_label.custom_minimum_size = Vector2(720, 0)
+	_loot_label.custom_minimum_size = Vector2(740, 0)
 	_loot_box.add_child(_loot_label)
 	var btn_idx: int = _buttons_box.get_index()
 	_vbox.add_child(_loot_box)
 	_vbox.move_child(_loot_box, btn_idx)
 
+	_hint_label = FortressStyle.label("", 20, Color(1.0, 0.84, 0.56), true, false)
+	_hint_label.name = "DefeatHintLabel"
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint_label.custom_minimum_size = Vector2(760, 0)
+	_hint_label.visible = false
+	_vbox.add_child(_hint_label)
+	_vbox.move_child(_hint_label, _buttons_box.get_index())
+
+	_buttons_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_buttons_box.add_theme_constant_override("separation", 16)
-	FortressStyle.button(_next_btn, true, Vector2(210, 62), 18)
-	FortressStyle.button(_restart_btn, false, Vector2(182, 62), 17)
-	FortressStyle.button(_menu_btn, false, Vector2(170, 62), 17)
 
 	_hub_btn = Button.new()
 	_hub_btn.name = "HubButton"
 	_hub_btn.text = "Mağaza"
-	FortressStyle.button(_hub_btn, false, Vector2(176, 62), 17)
 	_hub_btn.pressed.connect(func() -> void: fortress_hub_requested.emit())
 	_buttons_box.add_child(_hub_btn)
 
@@ -98,6 +105,7 @@ func show_result(
 	last_shown_gold = gold
 	last_shown_gems = gems
 	_next_btn.visible = won and has_next_stage
+
 	if won:
 		_title_label.text = "ZAFER!"
 		_title_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.34, 1.0))
@@ -112,20 +120,64 @@ func show_result(
 		_title_label.add_theme_color_override("font_color", Color(0.96, 0.36, 0.32, 1.0))
 		_stars_label.visible = false
 
-	var lines: PackedStringArray = [
-		"Öldürülen Düşman: %s" % FortressStyle.format_int(kills),
-		"Kazanılan Altın: +%s" % FortressStyle.format_int(gold),
-	]
-	if gems > 0:
-		lines.append("Kazanılan Elmas: +%s" % FortressStyle.format_int(gems))
-	_stats_label.text = "\n".join(lines)
+	_stats_label.text = _build_reward_lines(kills, gold, gems, loot)
+	_apply_button_hierarchy(won, has_next_stage)
+	_apply_feature_card(loot)
+	_apply_defeat_hint(won, loot)
 
+
+func _build_reward_lines(kills: int, gold: int, gems: int, loot: Dictionary) -> String:
+	var lines: PackedStringArray = ["Öldürülen Düşman: %s" % FortressStyle.format_int(kills)]
+	var kill_gold: int = int(loot.get("kill_gold", -1))
+	var stage_gold: int = int(loot.get("stage_gold", 0))
+	if kill_gold >= 0 and stage_gold > 0:
+		var stage_tag: String = "bölüm" if bool(loot.get("is_first_clear", true)) else "tekrar bölümü"
+		lines.append("🪙 +%s  (öldürme %s + %s %s)" % [
+			FortressStyle.format_int(gold),
+			FortressStyle.format_int(kill_gold),
+			stage_tag,
+			FortressStyle.format_int(stage_gold),
+		])
+	else:
+		lines.append("🪙 +%s Altın" % FortressStyle.format_int(gold))
+
+	if gems > 0:
+		var reasons: Array = loot.get("gem_reasons", []) as Array
+		if not reasons.is_empty():
+			lines.append("💎 +%s  (%s)" % [FortressStyle.format_int(gems), " + ".join(reasons)])
+		else:
+			lines.append("💎 +%s Elmas" % FortressStyle.format_int(gems))
+	return "\n".join(lines)
+
+
+func _apply_button_hierarchy(won: bool, has_next_stage: bool) -> void:
 	var shop_open: bool = UnlockService.is_unlocked(GameState, DataDB, "shop_upgrades")
-	if _hub_btn != null:
-		_hub_btn.visible = shop_open
 	var map_open: bool = UnlockService.is_unlocked(GameState, DataDB, "campaign_map")
+	_hub_btn.visible = shop_open
 	_menu_btn.text = "Harita" if map_open else "Ana Menü"
 
+	if won and has_next_stage:
+		_restart_btn.text = "Tekrar"
+		_next_btn.text = "SONRAKİ ▶"
+		FortressStyle.button(_restart_btn, false, Vector2(156, 62), 17)
+		FortressStyle.button(_hub_btn, false, Vector2(168, 62), 17)
+		FortressStyle.button(_menu_btn, false, Vector2(156, 62), 17)
+		FortressStyle.button(_next_btn, true, Vector2(246, 76), 21)
+		_buttons_box.move_child(_restart_btn, 0)
+		_buttons_box.move_child(_hub_btn, 1)
+		_buttons_box.move_child(_menu_btn, 2)
+		_buttons_box.move_child(_next_btn, 3)
+	else:
+		_restart_btn.text = "TEKRAR ↻"
+		FortressStyle.button(_hub_btn, false, Vector2(172, 62), 17)
+		FortressStyle.button(_menu_btn, false, Vector2(164, 62), 17)
+		FortressStyle.button(_restart_btn, true, Vector2(246, 76), 21)
+		_buttons_box.move_child(_hub_btn, 0)
+		_buttons_box.move_child(_menu_btn, 1)
+		_buttons_box.move_child(_restart_btn, 2)
+
+
+func _apply_feature_card(loot: Dictionary) -> void:
 	# Max 1 feature card (UX_FLOW §3.5): Trophy takes priority over "YENİ AÇILDI!"
 	last_card_title = ""
 	last_card_text = ""
@@ -144,6 +196,13 @@ func show_result(
 		_loot_box.visible = true
 	else:
 		_loot_box.visible = false
+
+
+func _apply_defeat_hint(won: bool, loot: Dictionary) -> void:
+	last_defeat_hint = "" if won else str(loot.get("defeat_hint", ""))
+	if _hint_label != null:
+		_hint_label.text = last_defeat_hint
+		_hint_label.visible = not last_defeat_hint.is_empty()
 
 
 func has_new_unlock_card() -> bool:

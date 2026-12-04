@@ -63,15 +63,18 @@ static func handle_stage_victory(battle: BattleScene) -> void:
 		battle._battle_hud.call("set_wave_progress", 1.0)
 	AudioManager.play_sfx("victory", -2.0, 0.0)
 	battle.set_wave_text("Zafer! Bölüm %d Tamamlandı" % battle._stage_id)
+	var gem_reasons: Array[String] = []
+	for r in (reward.get("gem_reasons", []) as Array):
+		gem_reasons.append(str(r))
+	if battle._siege_bonus_gems > 0:
+		gem_reasons.append("Mancınık")
 	var meta: Dictionary = {
 		"trophy_id": trophy_id,
 		"unlock": primary_unlock,
 		"kill_gold": kill_gold,
 		"stage_gold": stage_bonus_gold,
 		"is_first_clear": bool(reward.get("is_first_clear", false)),
-		"first_3_star": bool(reward.get("first_3_star", false)),
-		"first_boss_clear": bool(reward.get("first_boss_clear", false)),
-		"siege_gems": battle._siege_bonus_gems,
+		"gem_reasons": gem_reasons,
 	}
 	battle.result_screen.show_result(true, stars, battle._kills, saved_gold_delta, true, bonus_gems, meta)
 
