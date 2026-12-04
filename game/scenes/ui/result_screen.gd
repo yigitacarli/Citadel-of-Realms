@@ -19,6 +19,8 @@ signal fortress_hub_requested
 var _hub_btn: Button = null
 var _loot_box: PanelContainer = null
 var _loot_label: Label = null
+var last_shown_gold: int = 0
+var last_shown_gems: int = 0
 
 
 func _ready() -> void:
@@ -90,6 +92,8 @@ func show_result(
 	loot: Dictionary = {}
 ) -> void:
 	visible = true
+	last_shown_gold = gold
+	last_shown_gems = gems
 	_next_btn.visible = won and has_next_stage
 	if won:
 		_title_label.text = "ZAFER!"

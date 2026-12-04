@@ -275,11 +275,30 @@ func _update_mana_text() -> void:
 		_battle_hud.call("set_mana_values", _mana, _max_mana)
 
 
+func get_displayed_gold() -> int:
+	return GameState.gold if _gold_committed else (GameState.gold + _gold_earned)
+
+
 func _update_gold_text() -> void:
-	var shown_gold: int = GameState.gold if _gold_committed else (GameState.gold + _gold_earned)
+	var shown_gold: int = get_displayed_gold()
 	gold_label.text = "Altın: %d  •  Elmas: %d" % [shown_gold, GameState.gems]
 	if _battle_hud != null:
 		_battle_hud.call("set_currencies", shown_gold, GameState.gems)
+
+
+func _commit_session_currencies(total_gold: int, total_gems: int, is_stage_victory: bool = false, stars: int = 0) -> int:
+	if _gold_committed:
+		return 0
+	var gold_before: int = GameState.gold
+	var safe_gold: int = maxi(0, total_gold)
+	var safe_gems: int = maxi(0, total_gems)
+	if is_stage_victory:
+		GameState.record_stage_victory(_stage_id, stars, safe_gold, safe_gems)
+	elif safe_gold > 0 or safe_gems > 0:
+		GameState.add_currencies(safe_gold, safe_gems)
+	_gold_committed = true
+	_update_gold_text()
+	return GameState.gold - gold_before
 
 
 func _compute_stars() -> int:
@@ -343,22 +362,19 @@ func _on_castle_destroyed() -> void:
 		var total_gold: int = _gold_earned + int(rewards.get("gold", 0))
 		var bonus_gems: int = int(rewards.get("gems", 0))
 		var loot: Dictionary = {"materials": rewards.get("materials", {}), "relic_shards": {}}
-		GameState.add_currencies(total_gold, bonus_gems)
+		var saved_gold_delta: int = _commit_session_currencies(total_gold, bonus_gems, false)
 		GameState.apply_loot_bundle(loot)
 		SaveManager.save_game()
-		_gold_committed = true
 		_update_gold_text()
 		var record_tag: String = "  ★ YENİ REKOR!" if is_new_best else ""
 		set_wave_text("Sonsuz Mod Bitti • Dalga %d%s" % [_endless_waves_cleared, record_tag])
-		result_screen.show_result(_endless_waves_cleared >= 5, mini(3, _endless_waves_cleared / 5), _kills, total_gold, false, bonus_gems, loot)
+		result_screen.show_result(_endless_waves_cleared >= 5, mini(3, _endless_waves_cleared / 5), _kills, saved_gold_delta, false, bonus_gems, loot)
 		return
 	set_wave_text("Yenilgi — Kale Yıkıldı!")
-	if _gold_earned > 0:
-		GameState.add_currencies(_gold_earned, 0)
+	var defeat_saved_gold: int = _commit_session_currencies(_gold_earned, 0, false)
+	if defeat_saved_gold > 0:
 		SaveManager.save_game()
-	_gold_committed = true
-	_update_gold_text()
-	result_screen.show_result(false, 0, _kills, _gold_earned)
+	result_screen.show_result(false, 0, _kills, defeat_saved_gold)
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
@@ -568,10 +584,9 @@ func _on_all_waves_cleared() -> void:
 	var is_mega_boss: bool = (_stage_id % 50 == 0)
 	var loot: Dictionary = InventoryService.roll_stage_loot(DataDB, _stage_id, realm_id, is_boss, is_mega_boss, stars)
 
-	GameState.record_stage_victory(_stage_id, stars, _gold_earned, bonus_gems)
+	var saved_gold_delta: int = _commit_session_currencies(_gold_earned, bonus_gems, true, stars)
 	GameState.apply_loot_bundle(loot)
 	SaveManager.save_game()
-	_gold_committed = true
 	_update_gold_text()
 	if wave_progress != null:
 		wave_progress.value = 100.0
@@ -580,7 +595,7 @@ func _on_all_waves_cleared() -> void:
 	AudioManager.play_sfx("victory", -2.0, 0.0)
 	set_wave_text("Zafer! Bölüm %d Tamamlandı" % _stage_id)
 	var has_next: bool = _stage_id < DataDB.get_stage_count()
-	result_screen.show_result(true, stars, _kills, _gold_earned, has_next, bonus_gems, loot)
+	result_screen.show_result(true, stars, _kills, saved_gold_delta, has_next, bonus_gems, loot)
 
 
 func _on_restart_requested() -> void:

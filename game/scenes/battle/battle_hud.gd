@@ -15,6 +15,8 @@ const BOSS_EMBLEM_PATH := "res://assets/ui/hud/hud_wave_boss_emblem.png"
 const SkillSlotScript = preload("res://scenes/battle/skill_slot_button.gd")
 
 var skill_buttons: Array[Button] = []
+var displayed_gold: int = 0
+var displayed_gems: int = 0
 
 var _gold_lbl: Label = null
 var _gem_lbl: Label = null
@@ -57,10 +59,12 @@ func _process(delta: float) -> void:
 
 
 func set_currencies(gold_val: int, gem_val: int) -> void:
+	displayed_gold = gold_val
+	displayed_gems = gem_val
 	if _gold_lbl != null:
-		_gold_lbl.text = str(gold_val)
+		_gold_lbl.text = FortressStyle.format_int(gold_val)
 	if _gem_lbl != null:
-		_gem_lbl.text = str(gem_val)
+		_gem_lbl.text = FortressStyle.format_int(gem_val)
 
 
 func set_stage_title(title_text: String, sub_text: String = "") -> void:
