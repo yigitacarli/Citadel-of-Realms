@@ -4,12 +4,123 @@ extends Node2D
 static var _soft_dot_tex: GradientTexture2D = null
 static var _wall_shadow_tex: GradientTexture2D = null
 
+var active_cycle: int = 1
+var active_cycle_name: String = "Gündüz"
+var active_cycle_particles: String = "none"
+var active_darkness: float = 0.0
+var active_tint: Color = Color.WHITE
+
 
 func setup(realm_id: String, wall_front_x: float) -> void:
 	z_index = 15
 	_add_wall_contact_shadow(wall_front_x)
 	_add_realm_particles(realm_id)
 	_add_arena_vignette(realm_id)
+
+
+func apply_cycle_atmosphere(cycle_num: int, cycle_name: String, atmosphere: Dictionary) -> void:
+	active_cycle = maxi(1, cycle_num)
+	active_cycle_name = cycle_name
+	active_cycle_particles = str(atmosphere.get("particles", "none"))
+	active_darkness = clampf(float(atmosphere.get("darkness", 0.0)), 0.0, 0.65)
+	active_tint = Color(str(atmosphere.get("tint", "#ffffff")))
+
+	if active_darkness > 0.01:
+		var veil := ColorRect.new()
+		veil.name = "CycleColorVeil"
+		veil.position = Vector2.ZERO
+		veil.size = Vector2(1920.0, 1080.0)
+		veil.color = Color(active_tint.r * 0.42, active_tint.g * 0.42, active_tint.b * 0.46, active_darkness)
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		veil.z_index = 24
+		add_child(veil)
+
+	if active_cycle_particles != "none":
+		_add_cycle_particles(active_cycle_particles)
+	if active_cycle_particles == "fog":
+		_add_right_fog_bank()
+
+
+func _add_cycle_particles(kind: String) -> void:
+	var p := CPUParticles2D.new()
+	p.name = "CycleParticles"
+	p.texture = _get_soft_dot()
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(960.0, 540.0)
+	p.position = Vector2(960.0, 540.0)
+	p.preprocess = 2.0
+	p.emitting = true
+	p.z_index = 25
+	match kind:
+		"fireflies":
+			p.amount = 44
+			p.lifetime = 4.5
+			p.direction = Vector2(0.0, -1.0)
+			p.spread = 180.0
+			p.initial_velocity_min = 14.0
+			p.initial_velocity_max = 42.0
+			p.gravity = Vector2.ZERO
+			p.scale_amount_min = 0.24
+			p.scale_amount_max = 0.56
+			p.color = Color(1.0, 0.90, 0.42, 0.72)
+		"rain":
+			p.amount = 110
+			p.lifetime = 1.2
+			p.direction = Vector2(-0.32, 1.0)
+			p.spread = 4.0
+			p.initial_velocity_min = 520.0
+			p.initial_velocity_max = 760.0
+			p.gravity = Vector2(-40.0, 120.0)
+			p.scale_amount_min = 0.14
+			p.scale_amount_max = 0.28
+			p.color = Color(0.72, 0.88, 1.0, 0.55)
+		"embers":
+			p.amount = 60
+			p.lifetime = 3.2
+			p.direction = Vector2(-0.4, -1.0)
+			p.spread = 35.0
+			p.initial_velocity_min = 45.0
+			p.initial_velocity_max = 125.0
+			p.gravity = Vector2(-12.0, -14.0)
+			p.scale_amount_min = 0.22
+			p.scale_amount_max = 0.54
+			p.color = Color(1.0, 0.28, 0.20, 0.72)
+		"fog":
+			p.amount = 34
+			p.lifetime = 6.0
+			p.direction = Vector2(-1.0, 0.05)
+			p.spread = 16.0
+			p.initial_velocity_min = 26.0
+			p.initial_velocity_max = 64.0
+			p.gravity = Vector2.ZERO
+			p.scale_amount_min = 1.6
+			p.scale_amount_max = 3.2
+			p.color = Color(0.78, 0.86, 0.84, 0.20)
+	add_child(p)
+
+
+func _add_right_fog_bank() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	g.colors = PackedColorArray([
+		Color(0.62, 0.72, 0.70, 0.0),
+		Color(0.58, 0.68, 0.66, 0.42),
+		Color(0.52, 0.62, 0.60, 0.68),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = 128
+	tex.height = 4
+	tex.fill_from = Vector2(0.0, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var spr := Sprite2D.new()
+	spr.name = "FogBankSprite"
+	spr.texture = tex
+	spr.centered = false
+	spr.position = Vector2(1200.0, 0.0)
+	spr.scale = Vector2(720.0 / 128.0, 1080.0 / 4.0)
+	spr.z_index = 25
+	add_child(spr)
 
 
 func _add_wall_contact_shadow(wall_front_x: float) -> void:

@@ -274,6 +274,8 @@ func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.
 		enemy.add_child(lbl)
 	elif is_elite and not is_boss:
 		enemy.apply_elite(affix)
+	if not _endless_mode and not _cycle_rules.is_empty():
+		CycleRules.apply_on_enemy_spawn(enemy, _cycle_rules)
 	_alive_count += 1
 	enemy.died.connect(_on_enemy_died)
 	enemy_spawned.emit(enemy)

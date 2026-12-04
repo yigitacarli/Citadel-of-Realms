@@ -73,7 +73,7 @@ Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `
 ### R4: Stage engine (Sonsuz Sefer)
 - [x] **R4.1** [Code] Rewrite `stage_generator.gd` per `LEVEL_DESIGN.md` §2–§7 (address, rhythm, budget/stat split, seeded composition, fallbacks, elites). Remove the 500 cap. *Accept:* `test_stage_engine.tscn` (§11) passes for 1…2000.
 - [x] **R4.2** [Code] Bosses from `bosses.json`: telegraph, weak window, adds, phase 2 on big bosses; Siege stage (n % 100). Boss HP bar in HUD. *Accept:* forest boss telegraph visible and interruptible by a spell; stage 50 boss enters phase 2.
-- [ ] **R4.3** [Code] Cycles: `cycles.json` rules as small functions + atmosphere layer in `realm_atmosphere.gd` (night, storm, blood moon, fog). *Accept:* stages 81, 161, 241, 321 show different atmosphere and the rule is observable.
+- [x] **R4.3** [Code] Cycles: `cycles.json` rules as small functions + atmosphere layer in `realm_atmosphere.gd` (night, storm, blood moon, fog). *Accept:* stages 81, 161, 241, 321 show different atmosphere and the rule is observable.
 
 ### R5: Menu, map & progressive unlocks
 - [ ] **R5.1** [Code] Main menu per `UX_FLOW.md` §3.1 (OYNA → next stage, Shop, Map, 2 icons). *Accept:* launch → battle in 2 taps.

@@ -87,6 +87,13 @@ func _ready() -> void:
 	_atmosphere = RealmAtmosphereScript.new() as Node2D
 	add_child(_atmosphere)
 	_atmosphere.call("setup", realm_id, castle.wall_front_x)
+	if not _is_endless and not _stage_def.is_empty():
+		_atmosphere.call(
+			"apply_cycle_atmosphere",
+			int(_stage_def.get("cycle", 1)),
+			str(_stage_def.get("cycle_name", "Gündüz")),
+			_stage_def.get("atmosphere", {}) as Dictionary
+		)
 
 	_setup_modern_hud()
 	_setup_fortress_defenses()
@@ -166,6 +173,10 @@ func _process(delta: float) -> void:
 		_mana = minf(_max_mana, _mana + _mana_regen * delta)
 		if _skill_controller != null:
 			_skill_controller.tick(delta, _mana, false)
+		if not _is_endless:
+			var c_rules: Array = _stage_def.get("cycle_rules", []) as Array
+			if not c_rules.is_empty():
+				CycleRules.tick_battle_rules(entities, c_rules, delta)
 
 	if not is_equal_approx(_display_mana, _mana):
 		_display_mana = move_toward(_display_mana, _mana, maxf(40.0, absf(_mana - _display_mana) * 6.0) * delta)
@@ -401,9 +412,12 @@ func _on_wave_started(wave_index: int, total_waves: int) -> void:
 			wave_progress.value = ratio_e * 100.0
 	else:
 		var ratio_s: float = float(wave_index - 1) / float(maxi(1, total_waves))
-		set_wave_text("BÖLÜM %d" % _stage_id)
+		var cycle_n: int = int(_stage_def.get("cycle", 1))
+		var cycle_tag: String = ("DÖNGÜ %d (%s) • " % [cycle_n, str(_stage_def.get("cycle_name", ""))]) if cycle_n > 1 else ""
+		var title_s: String = "%sBÖLÜM %d" % [cycle_tag, _stage_id]
+		set_wave_text(title_s)
 		if _battle_hud != null:
-			_battle_hud.call("set_stage_title", "BÖLÜM %d" % _stage_id, "Dalga %d / %d" % [wave_index, total_waves])
+			_battle_hud.call("set_stage_title", title_s, "Dalga %d / %d" % [wave_index, total_waves])
 			_battle_hud.call("set_wave_progress", ratio_s)
 		if wave_progress != null and total_waves > 0:
 			wave_progress.value = ratio_s * 100.0
