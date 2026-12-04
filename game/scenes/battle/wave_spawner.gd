@@ -80,6 +80,9 @@ func start_endless() -> void:
 
 func stop() -> void:
 	_running = false
+	_intermission_paused = false
+	_breather_timer = 0.0
+	_spawn_queue.clear()
 
 
 func set_intermission_paused(paused: bool) -> void:

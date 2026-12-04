@@ -20,6 +20,7 @@ var _orb: Polygon2D = null
 var _glow: Polygon2D = null
 var _turret_sprite: Sprite2D = null
 var _proj_texture: Texture2D = null
+var _active_tweens: Array[Tween] = []
 
 
 func configure(cfg: Dictionary) -> void:
@@ -33,6 +34,14 @@ func configure(cfg: Dictionary) -> void:
 	var proj_path: String = "res://assets/sprites/turrets/proj_%s.png" % turret_id
 	_proj_texture = load(proj_path) as Texture2D if ResourceLoader.exists(proj_path) else null
 	_apply_visual()
+
+
+func freeze() -> void:
+	active = false
+	for tw in _active_tweens:
+		if is_instance_valid(tw):
+			tw.kill()
+	_active_tweens.clear()
 
 
 func _ready() -> void:
@@ -132,8 +141,10 @@ func _fire_at(target: EnemyBase) -> void:
 	var travel_t: float = clampf(dist / speed, 0.08, 0.45)
 	var target_ref: WeakRef = weakref(target)
 	var tw: Tween = proj.create_tween()
+	_active_tweens.append(tw)
 	tw.tween_property(proj, "global_position", target_pos, travel_t)
 	tw.tween_callback(func() -> void:
+		_active_tweens.erase(tw)
 		if active:
 			var resolved: EnemyBase = target_ref.get_ref() as EnemyBase
 			_resolve_hit(resolved, target_pos)
@@ -143,7 +154,7 @@ func _fire_at(target: EnemyBase) -> void:
 
 
 func _resolve_hit(primary: EnemyBase, impact_pos: Vector2) -> void:
-	if entities_container == null:
+	if not active or entities_container == null:
 		return
 	var hit_pos: Vector2 = primary.global_position if (is_instance_valid(primary) and primary.state != EnemyBase.State.DEAD) else impact_pos
 

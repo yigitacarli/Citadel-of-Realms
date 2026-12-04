@@ -237,6 +237,9 @@ func _setup_fortress_defenses() -> void:
 
 func _freeze_battle() -> void:
 	_is_battle_over = true
+	_is_card_picking = false
+	if _card_picker != null and is_instance_valid(_card_picker):
+		_card_picker.visible = false
 	castle.battle_frozen = true
 	archer.set_firing_enabled(false)
 	wave_spawner.stop()
@@ -245,7 +248,7 @@ func _freeze_battle() -> void:
 		_skill_controller.sync_buttons(_mana, true)
 	for t in _turrets:
 		if is_instance_valid(t):
-			t.active = false
+			t.freeze()
 	if _moat != null and is_instance_valid(_moat):
 		_moat.active = false
 	for child in entities.get_children():
@@ -254,6 +257,8 @@ func _freeze_battle() -> void:
 	for child in projectiles.get_children():
 		if child is Arrow:
 			(child as Arrow).frozen = true
+		elif child is EnemyProjectile:
+			(child as EnemyProjectile).frozen = true
 		child.set_physics_process(false)
 		child.set_process(false)
 
@@ -298,6 +303,8 @@ func _on_archer_crit_landed() -> void:
 
 
 func _on_skill_mana_spent(amount: float) -> void:
+	if _is_battle_over:
+		return
 	_mana = maxf(0.0, _mana - amount)
 	GameState.record_stat("spells_cast", 1)
 	_update_mana_text()
@@ -309,6 +316,8 @@ func _on_skill_aiming_changed(is_aiming: bool) -> void:
 
 
 func _on_castle_damaged(_current_hp: int, _max_hp: int, is_heavy: bool) -> void:
+	if _is_battle_over:
+		return
 	_update_hp_text()
 	AudioManager.play_sfx("wall_hit", -2.0 if is_heavy else -5.0, 0.08)
 	VfxHelper.spawn_wall_impact(projectiles, Vector2(castle.wall_front_x, randf_range(260.0, 820.0)), is_heavy)
@@ -505,6 +514,8 @@ func _apply_wave_card(card: Dictionary) -> void:
 
 
 func _on_enemy_damaged(world_pos: Vector2, amount: int, is_crit: bool) -> void:
+	if _is_battle_over:
+		return
 	VfxHelper.spawn_damage_number(projectiles, world_pos, amount, is_crit)
 	VfxHelper.spawn_hit_sparks(projectiles, world_pos + Vector2(0.0, 26.0))
 	AudioManager.play_sfx("hit", -8.0, 0.12)

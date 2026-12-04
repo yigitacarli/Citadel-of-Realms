@@ -7,6 +7,7 @@ var speed: float = 420.0
 var damage: int = 8
 var is_heavy: bool = false
 var target_x: float = 260.0
+var frozen: bool = false
 
 var _time: float = 0.0
 var _trail: Array[Vector2] = []
@@ -29,6 +30,8 @@ func setup(start_pos: Vector2, wall_x: float, dmg: int, heavy: bool = false, pro
 
 
 func _physics_process(delta: float) -> void:
+	if frozen:
+		return
 	_time += delta
 	position.x -= speed * delta
 	position.y += sin(_time * 14.0) * 18.0 * delta
