@@ -1,4 +1,6 @@
-# Defender IV — Çekirdek Sistem Sözleşmesi (1 → 500)
+# Defender IV — Çekirdek Sistem Sözleşmesi
+
+> **GDD v2 notu (3 Aralık 2026):** §1, §2, §4 ve §5'teki savaş kapanışı kuralları geçerlidir. Değişenler: tılsımlar yerine **boss kupaları** (otomatik pasif) geldi. Sur bir eşya değil, **Sur Canı kademeleri** oldu. Evrim ve ganimet (öz, rün, anahtar, parça) kaldırıldı. Bölüm eğrisi artık 500'de bitmiyor, kurallar [LEVEL_DESIGN.md](LEVEL_DESIGN.md) §5'te. Aşağıdaki §3 ve §5'te bunlara yapılan atıflar Phase R'da güncellenecek.
 
 Bu belge, Defender II ve Defender III'ün ortak savaş/ilerleme omurgasını temel alarak Defender IV için **tek, tutarlı ve 1'den 500'e ölçeklenen** sistem kurallarını tanımlar. Tüm sayısal değerler Defender IV için özgün olarak dengelenir; referans oyunlardan hiçbir varlık, metin, kod veya sayı tablosu kopyalanmaz.
 

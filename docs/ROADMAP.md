@@ -37,6 +37,7 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [ ] **T4.2** Touch tuning, safe areas/notch, performance (60 fps on a mid-range phone).
 
 ## Phase 5: Defender IV Identity, Fortress Command System, Polish & Content (Windows First)
+> **Superseded in part by Phase R (GDD v2, 2026-12-03).** Chests, merchant, materials, evolution, equipped relics, wall items and the 4-tab hub from T5.5–T5.7 are being removed or simplified. Keep the battle, VFX, audio, enemy art and realm content.
 - [x] **T5.1** Drag-to-aim spell targeting, Frost Nova, rich skill VFX, and element combos (Ice+Lightning Shatter, Ice+Fire Steam).
 - [x] **T5.2** Top-down 2.5D dark-fantasy arena, full-height left castle rampart with 2 turret pads, and clean Defender-style HUD (bottom-left HP/Mana, bottom-right skills, top wave progress bar).
 - [x] **T5.3** Economy & 500+ stage scaling: 8-realm multiverse (`realms.json`), procedural Stage 11–500+ generator (every 10th mini-boss, every 50th mega-boss), 3-tab Upgrade Hub (Arbalet / Kale / Büyü) with long-term levels, Crit, Knockback, Bonus Gold, and Spell upgrades.
@@ -47,6 +48,59 @@ Work top-down. One task = one commit. Tick `[x]` when the acceptance criteria pa
 - [x] **T5.8** Real articulated 2D enemy animations (`AnimationPlayer` walk/attack/death) + skill animations/VFX & high-quality CC0 fantasy SFX & battle music.
   - Realm 1 enemy animations complete (6/6: grunt, runner, flyer, ranged, tank, boss_forest — 8-frame 4×2 walk/attack + 4-frame death sheets). All 9 skill VFX animations, radial glow particles, 10 new fantasy SFX, and looping menu/battle music wired.
 - [x] **T5.9** Distinct Realm Content (all 8 realms: unique top-down arena art, realm-themed enemies & bosses) + Endless Mode with local high-scores + offline Achievements/Quests.
+
+## Phase R: Revamp — "Sade Kale, Sonsuz Sefer" (GDD v2)
+Source docs: `GDD.md` (v2), `UX_FLOW.md`, `LEVEL_DESIGN.md`, `CORE_SYSTEM.md`, `TECH.md`. Tags: **[Code] [Art] [Design]** (tool-agnostic). Work top-down; one task = one commit.
+
+### R0: Foundation fixes
+- [ ] **R0.1** [Code] `git tag pre-revamp` on the last commit before R0.2. *Accept:* tag exists.
+- [ ] **R0.2** [Code] Battle end lock: on victory/defeat stop spawner, archer, turrets, moat, enemies and in-flight projectiles; no reward or HP change afterwards. *Accept:* headless test fires an enemy projectile after victory and wall HP + gold stay unchanged.
+- [ ] **R0.3** [Code] Gold display: HUD shows bank + session, result shows exactly what was saved, no double count. *Accept:* test: result gold == saved gold delta == main menu delta, for victory and defeat.
+- [ ] **R0.4** [Code] Dev tools (resource boost, unlock all, jump to stage) only when `OS.is_debug_build()`, moved under Settings. First boot, load and reset follow one unlock rule (only stage 1 open on a new save). Reset needs double confirm. *Accept:* release-template export shows no dev buttons; new save → only stage 1 open after reload.
+
+### R1: Design docs
+- [x] **R1.1** [Design] `GDD.md` v2, new `UX_FLOW.md`, new `LEVEL_DESIGN.md`, Phase R in `ROADMAP.md`, `TECH.md` v3 target architecture, `AGENTS.md` doc table. *Accept:* docs committed; no code change.
+
+### R2: Data diet & save v3
+- [ ] **R2.1** [Code] Archive `materials.json`, `shop.json`, `relics.json`, `formations.json` → `game/data/_archive/`. Add `trophies.json` (8), `unlocks.json`, `stage_rhythm.json`, `stage_curve.json`, `encounters.json` (seed: port existing formations), `cycles.json`, `bosses.json`. Update item JSONs per `TECH.md` (no evolve fields, `price`, `max_level`, `visual_tiers`). `upgrades.json` → 8 stats (all gold; multishot also gold). `DataDB` getters updated. *Accept:* headless boot has no errors; `DataDB` validation test lists 0 missing references.
+- [ ] **R2.2** [Code] Split `inventory_service.gd` into `shop_service.gd`, `loadout_service.gd`, `unlock_service.gd`, `reward_service.gd` (each < 300 lines). *Accept:* `test_shop.tscn` (buy/upgrade/equip, gems only for unlocks) passes.
+- [ ] **R2.3** [Code] `SaveManager` v3: atomic write (`save.json.tmp` → rename) + `.bak`; v2→v3 migration (keep stages, stars, gold, gems, owned weapons/turrets/skills/moats; essences/runes/keys → gold at a fixed rate; weapon levels rescaled to new caps; relics dropped; unknown future version refused with backup kept). *Accept:* `test_save_migration.tscn` with a real v2 fixture passes; truncated save loads `.bak`.
+
+### R3: Shop screen
+- [ ] **R3.1** [Code] `shop_screen.tscn` per `UX_FLOW.md` §3.6: category bar, item grid, detail panel, castle slot strip, spell slot strip, hold-to-repeat upgrade. Reuse `fortress_style.gd`. Archive `fortress_hub*`, `fortress_relics_view.gd`, `upgrade_screen.*`, chest/merchant code. *Accept:* buy Sand crossbow → upgrade → equip → start battle → arrows pierce armor (visible).
+- [ ] **R3.2** [Art] Wall tier overlays (thorns / runes / energy shield) that sit on every realm wall (`wall_<realm>.png`); shop tier icons from existing 4 wall paintings; item level-tier glow frames (Lv 10/25/50). *Accept:* tiers visible in battle at Sur Lv 25/50/100 on 2 realms.
+
+### R4: Stage engine (Sonsuz Sefer)
+- [ ] **R4.1** [Code] Rewrite `stage_generator.gd` per `LEVEL_DESIGN.md` §2–§7 (address, rhythm, budget/stat split, seeded composition, fallbacks, elites). Remove the 500 cap. *Accept:* `test_stage_engine.tscn` (§11) passes for 1…2000.
+- [ ] **R4.2** [Code] Bosses from `bosses.json`: telegraph, weak window, adds, phase 2 on big bosses; Siege stage (n % 100). Boss HP bar in HUD. *Accept:* forest boss telegraph visible and interruptible by a spell; stage 50 boss enters phase 2.
+- [ ] **R4.3** [Code] Cycles: `cycles.json` rules as small functions + atmosphere layer in `realm_atmosphere.gd` (night, storm, blood moon, fog). *Accept:* stages 81, 161, 241, 321 show different atmosphere and the rule is observable.
+
+### R5: Menu, map & progressive unlocks
+- [ ] **R5.1** [Code] Main menu per `UX_FLOW.md` §3.1 (OYNA → next stage, Shop, Map, 2 icons). *Accept:* launch → battle in 2 taps.
+- [ ] **R5.2** [Code] `campaign_map.tscn` replaces `stage_select` (realm pages, cycle picker, "go to last", stage card popup, Endless gate). *Accept:* can open any unlocked stage incl. cycle 2.
+- [ ] **R5.3** [Code] `unlock_service` + `unlocks.json` wiring: hidden locked systems, "Yeni açıldı!" result card, red-dot rules, 3 one-time tips, auto-pause on focus loss. *Accept:* new save: only OYNA visible; after stage 1 Shop appears; minimizing the window pauses battle.
+- [ ] **R5.4** [Art] Map realm panels (8), node icons (normal, boss, big boss, siege, locked, stars), menu background per current realm.
+
+### R6: Battle flow completion
+- [ ] **R6.1** [Code] Pause menu (Devam / Yeniden / Ayarlar / Çık with confirm). Spell slot radial cooldown; wave bar progresses within a wave. *Accept:* manual check per `UX_FLOW.md` §3.2–3.3.
+- [ ] **R6.2** [Code] Every equipped item works in battle: 2 different turrets, moat type, 3 spell slots with level, arrow element, wall tiers, trophies. Split `battle.gd` (< 300 lines each: `battle_flow.gd`, `battle_rewards.gd`). *Accept:* one scenario test per item type in `test_battle_loadout_loop`.
+- [ ] **R6.3** [Code] Result screen per `UX_FLOW.md` §3.5: first-clear vs replay rewards, gem rules (GDD §5), max 1 new card, defeat hint by cause. *Accept:* gems for a 3★ stage are granted once only.
+
+### R7: Content Pack 1 (see `LEVEL_DESIGN.md` §14)
+- [ ] **C1** [Design + Code + Art] Forest + Desert: 10 encounters each (2 signature), 2 bosses with telegraph/weak window, elite affixes, 2 trophies. *Accept:* stages 1–20 playable by hand; each slot role is recognisable; engine test passes.
+
+### R8: Visual polish
+- [ ] **R8.1** [Art] Shop, map, result and pause screens in the dark-fantasy UI kit; missing boss sprites for realms 3–8 queued per pack. *Accept:* 1280×720 and 1920×1080 screenshots: all text readable, no clipping, touch targets ≥ 96 px.
+
+### R9: Balance & owner playtest
+- [ ] **R9.1** [Code] `sim_balance_curve.gd` simulates a "reasonable upgrader" on stages 1–1000 (sampled); tune `stage_curve.json` + upgrade costs to: 60–120 s per stage, ~1 meaningful upgrade per win, 1–2 replays per realm. *Accept:* sim report committed in `docs/BALANCE_REPORT.md`.
+- [ ] **R9.2** [Design] Owner plays stages 1–20 on a fresh save and answers: "Karışık mı? Bir bölüm daha oynamak istiyor muyum?" *Accept:* owner sign-off; issues logged as new tasks.
+
+### Content packs (after R9, repeatable)
+- [ ] **C2** Snow, Volcano, Shadow (+ big boss 50).
+- [ ] **C3** Steampunk, Cyberpunk, Cosmic (cycle 1 complete).
+- [ ] **C4** Cycles 2–3 rules & atmospheres, Siege 100, +10 mixed encounters.
+- [ ] **C5+** One cycle rule + 8–12 encounters + 1 elite affix each.
 
 ## Phase 6: Release
 - [ ] **T6.1** Final name + logo + icon (replace the "Defender IV" placeholder everywhere; trademark risk) + remove temporary `# DEV:` unlocks.

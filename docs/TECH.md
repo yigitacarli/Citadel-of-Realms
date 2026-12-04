@@ -1,75 +1,86 @@
 # Technical Design
 
+> **v3 target architecture (Phase R, GDD v2).** Sections marked *(target)* describe what Phase R builds; until the matching ROADMAP task is ticked, the old v2 code still exists. Old v2 systems (chests, merchant, materials, evolution, relics, 4-tab hub) are being archived, not extended.
+
 ## Stack
-- Godot **4.4+** stable (installed: 4.7.2), GDScript (static typing: `var hp: int = 10`, typed function signatures).
-- Renderer: Mobile. Viewport 1920×1080, stretch `canvas_items`, aspect `expand`, landscape (`sensor_landscape` on mobile).
-- Physics: Godot 2D physics (`Area2D` for arrows and enemy hitboxes for lightweight deterministic movement; no `move_and_slide` bottlenecks).
-- Input: Battle aiming uses `_unhandled_input` so HUD buttons consume touches first.
-- Collision Layers:
-  - Layer 1 (`1`): Castle Wall
-  - Layer 2 (`2`): Enemies
-  - Layer 3 (`4`): Player Projectiles (Arrows / Turret shots)
-  - Layer 4 (`8`): Enemy Projectiles
-- Addons: none yet. List any added addon here with its purpose and license.
+- Godot **4.4+** stable (installed: 4.7.2), GDScript with static typing (`var hp: int = 10`, typed signatures).
+- Renderer: Mobile. Base viewport 1920×1080, stretch `canvas_items`, aspect **`keep`** (letterbox; fixed 16:9 layout). Windows default window 1280×720, not resizable. Mobile: `sensor_landscape`; safe-area handling is part of T4.2.
+- Physics: `Area2D` for arrows and enemy hitboxes (lightweight, deterministic movement).
+- Input: battle aiming uses `_unhandled_input` so HUD buttons consume touches first. Mouse emulates touch.
+- Collision layers: 1 Castle wall · 2 Enemies · 3 (`4`) Player projectiles · 4 (`8`) Enemy projectiles.
+- Addons: none. List any added addon here with purpose and license.
 
 ## Folder layout (`game/` = res://)
 ```
 game/
 ├─ project.godot
-├─ autoload/        # singletons: data_db.gd, game_state.gd, save_manager.gd, audio_manager.gd
+├─ autoload/        # data_db.gd, game_state.gd, save_manager.gd, audio_manager.gd
 ├─ scenes/
 │  ├─ main/         # main.tscn (boot → main_menu.tscn)
-│  ├─ ui/           # main_menu, fortress_hub (armory/research/relics/merchant), stage_select, result_screen, card_pick
-│  ├─ battle/       # battle.tscn, castle.tscn, archer.tscn, spawner, lava_moat, spell_aim_ring, vfx_helper
-│  ├─ enemies/      # enemy_base.tscn + per-type inherited scenes
-│  ├─ projectiles/  # arrow.tscn, enemy_projectile.tscn
-│  └─ towers/       # wall_turret.tscn
-├─ scripts/         # combat.gd, stage_generator.gd, inventory_service.gd
-├─ data/            # JSON content: enemies, stages, realms, upgrades, skills, weapons, turrets, fortress, relics, materials, shop
-└─ assets/          # sprites/, icons/, audio/, fonts/, vfx/, ui_theme.tres
+│  ├─ ui/           # main_menu, shop_screen*, campaign_map*, result_screen, pause_menu*, wave_card_picker,
+│  │                #   achievements_overlay, settings_overlay*, fortress_style.gd (shared UI kit)
+│  ├─ battle/       # battle.tscn (+ battle_flow.gd*, battle_rewards.gd*), castle, archer, wave_spawner,
+│  │                #   lava_moat, skill_controller, realm_atmosphere, vfx_helper, battle_hud
+│  ├─ enemies/      # enemy_base.tscn + per-type scenes, boss_behavior.gd
+│  ├─ projectiles/  # arrow, enemy_projectile
+│  └─ towers/       # wall_turret
+├─ scripts/         # pure logic, no scene access:
+│                   #   combat.gd, battle_loadout.gd, stage_generator.gd, endless_wave_generator.gd,
+│                   #   shop_service.gd*, loadout_service.gd*, unlock_service.gd*, reward_service.gd*,
+│                   #   achievement_service.gd
+├─ data/            # JSON content (see schemas); data/_archive/ = retired v2 files
+├─ tests/           # headless test scenes
+└─ assets/          # sprites/, icons/, ui/, audio/, fonts/, shaders/, ui_theme.tres; assets/_archive/
 ```
-Naming: files `snake_case`, classes `PascalCase` (`class_name EnemyBase`), autoload singleton names `PascalCase` (`DataDB`, `GameState`, `SaveManager`, `AudioManager`), signals past tense (`died`, `wall_damaged`).
+`*` = created in Phase R. Naming: files `snake_case`, classes `PascalCase`, autoloads `PascalCase`, signals past tense.
 
 ## Architecture
 - **Autoloads**
-  - `DataDB` (`autoload/data_db.gd`): loads all `data/*.json` at boot, exposes typed getters (`get_enemy`, `get_weapon`, `get_turret`, `get_relic`, `get_material`, `get_shop_data`, etc.).
-  - `GameState` (`autoload/game_state.gd`): currencies, stage progress, research upgrade levels, owned/equipped weapons, 2 turret slots, wall/moat, 3 active skills, 4 active relic slots, relic shards/stars, material bag.
-  - `SaveManager` (`autoload/save_manager.gd`): JSON save/load at `user://save.json`, `SAVE_VERSION = 2` with v1→v2 backward-compatible migration.
-  - `AudioManager` (`autoload/audio_manager.gd`): SFX pool + music.
-- **Services (`scripts/`)**
-  - `Combat` (`scripts/combat.gd`): pure static combat math (`base = max(1.0, atk * element_multiplier * (1.0 - clamp(resist, 0.0, 0.95)) - def)`, crits ×2, cycle Wind>Earth>Water>Fire>Wind).
-  - `StageGenerator` (`scripts/stage_generator.gd`): deterministic scaling generator for stages 11–500 across all 8 realms.
-  - `InventoryService` (`scripts/inventory_service.gd`): pure logic for equipment unlock/level/evolution, turret/wall/moat/skill/relic equipping, aggregated battle stat bonuses, stage loot rolls, and free Merchant chest/market purchases.
-- **Battle scene** owns the wave spawner, castle (left edge), archer, twin turrets, moat, HUD. Communicate via **signals** up, method calls down.
-- Enemies: `Area2D` with a state machine (`WALK → ATTACK → DEAD`), moving left across the top-down arena (`y = 155..930`), stats injected from `DataDB` + `StageGenerator`.
+  - `DataDB`: loads every `data/*.json` at boot, validates cross-references (enemy ids, scenes, item ids), typed getters.
+  - `GameState` *(target v3)*: `gold`, `gems`, `max_cleared_stage`, `stage_stars{}`, `owned{weapons,skills,turrets,moats}` → level, `equipped{weapon, skills[3], turrets[2], moat}`, `upgrades{stat → level}`, `trophies[]`, `seen_flags[]`, `endless_best`, `achievements{}`, `settings{}`.
+  - `SaveManager` *(target v3)*: `SAVE_VERSION = 3`, atomic write (`save.json.tmp` → rename, previous copied to `save.json.bak`), v2→v3 migration, refuses unknown future versions (keeps file untouched). Saves after every stage result and every shop action.
+  - `AudioManager`: SFX pool + music, volumes from settings.
+- **Services (`scripts/`, pure static logic, unit-tested)**
+  - `Combat`: damage math (see `CORE_SYSTEM.md`).
+  - `BattleLoadout.build(GameState, DataDB)`: one immutable battle summary; all battle actors read only from it.
+  - `StageGenerator` *(target)*: `build(n) -> Dictionary` per `LEVEL_DESIGN.md` (seeded, no upper limit).
+  - `ShopService` *(target)*: price, buy, upgrade, equip; gold for levels, gems only for unlocks.
+  - `UnlockService` *(target)*: reads `unlocks.json` + `max_cleared_stage`; `is_unlocked(id)`, `newly_unlocked(prev, now)`, `next_hint()`.
+  - `RewardService` *(target)*: stage gold, first-clear vs replay, gems, trophies; returns one reward record applied once.
+- **Battle scene** owns spawner, castle, archer, turrets, moat, HUD. Signals up, method calls down. A single `battle_over` state freezes every actor (see `CORE_SYSTEM.md` §5).
+- Enemies: `Area2D` state machine (`WALK → ATTACK → DEAD`), stats from `DataDB` × stage multipliers; elites get affix components.
 
 ## Data schemas (JSON, all numbers are our own)
-- `data/enemies.json`: `{ "id", "name", "hp", "atk", "def", "speed", "range", "attack_interval", "element", "flying", "resist", "status_resist", "gold", "scene" }`
-- `data/stages.json` + `data/realms.json`: Hand-crafted stages 1–10 + 8 realms driving stages 11–500+.
-- `data/upgrades.json`: `{ "id", "category", "name", "desc", "max_level", "base_cost", "cost_step", "cost_tier_mult", "base_value", "value_growth", "unit", "currency" }`
-- `data/skills.json`: `{ "id", "name", "desc", "element", "aim_type", "mana", "cooldown", "max_level", "unlock_stage", "cost_currency", "cost_amount", "params" }`
-- `data/weapons.json`: `{ "id", "name", "desc", "realm", "element", "rarity", "unlock_stage", "cost_currency", "cost_amount", "evolve_material", "base_dmg_bonus", "dmg_per_level", "fire_rate_mult", "special_id", "special_desc", "icon_color" }`
-- `data/turrets.json`: `{ "id", "name", "desc", "element", "rarity", "unlock_stage", "cost_currency", "cost_amount", "evolve_material", "fire_interval", "damage_mult", "splash_radius", "special_id", "icon_color" }`
-- `data/fortress.json`: `{ "walls": [...], "moats": [...] }`
-- `data/relics.json`: `{ "id", "name", "desc", "rarity", "passive_stat", "passive_per_star", "active_effect", "active_value", "active_per_star", "icon_color" }`
-- `data/materials.json`: `{ "id", "name", "desc", "category", "realm", "icon_color" }`
-- `data/shop.json`: `{ "chests": [...], "market": [...] }`
+Existing (kept, fields trimmed in R2):
+- `enemies.json`: `{ id, name, hp, atk, def, speed, range, attack_interval, element, flying, resist, status_resist, gold, scene }`
+- `realms.json`: `{ id, index, name, tint, enemies[], boss, formation_enemy_map{} }` (`stage_start/end` become derived from the address formula).
+- `weapons.json`, `skills.json`, `turrets.json` *(target)*: `{ id, name, desc, element, realm, unlock_stage, price:{currency, amount}, max_level, level_growth{...}, visual_tiers:[10,25,50], special_id, special_desc, icon }` — no `evolve_*`, `evolves_to`, `rarity` is cosmetic only.
+- `fortress.json` *(target)*: `{ moats:[...], wall_tiers:[{min_level, overlay, reflect, mana_regen, wave_shield}] }` — wall art comes from `assets/sprites/fortress/wall_<realm>.png`.
+- `upgrades.json` *(target)*: 8 stats `{ id, name, desc, max_level, base_cost, cost_growth, base_value, value_growth, unit }`, all gold.
+- `skills.json` params unchanged; `achievements.json`, `wave_cards.json` unchanged.
+
+New in Phase R (schemas and examples in `LEVEL_DESIGN.md`):
+- `encounters.json`, `stage_rhythm.json`, `stage_curve.json`, `cycles.json`, `bosses.json`
+- `trophies.json`: `{ id, boss, name, desc, stat, value, icon }`
+- `unlocks.json`: `[{ id, after_stage, label, grant? }]`
+
+Retired → `data/_archive/`: `materials.json`, `shop.json`, `relics.json`, `formations.json` (moved into encounters).
 
 ## Testing
-- Headless parse check: `godot --headless --path game --import --quit`.
-- Unit tests:
+- Parse/boot check: `godot --headless --path game --quit` (must print no script errors).
+- Unit/scenario tests (each prints PASS/FAIL and exits non-zero on failure):
   - `godot --headless --path game -s res://tests/test_combat.gd`
-  - `godot --headless --path game res://tests/test_inventory.tscn`
-- Manual playtest checklist per ROADMAP task.
+  - `godot --headless --path game res://tests/test_stage_engine.tscn` *(R4.1)*
+  - `godot --headless --path game res://tests/test_shop.tscn` *(R2.2)*
+  - `godot --headless --path game res://tests/test_unlocks.tscn` *(R5.3)*
+  - `godot --headless --path game res://tests/test_save_migration.tscn` *(R2.3)*
+  - `godot --headless --path game res://tests/test_battle_loadout_loop.tscn`
+  - `godot --headless --path game res://tests/sim_balance_curve.tscn`
+- Tests that reference archived systems (`test_inventory`, `test_fortress_hub`) are archived with them in R2/R3.
+- Manual checklist per ROADMAP task; UI checked at 1280×720 and 1920×1080.
 
 ## Builds / export
-- Windows: export preset "Windows Desktop" → `build/windows/`.
-- Android: needs Android SDK + JDK 17 + debug keystore (Godot Editor Settings → Export → Android). Export preset "Android", arm64-v8a, min SDK 24.
-- iOS: on the owner's Mac with Xcode; export preset "iOS" → Xcode project → archive. **Last phase.**
+- Windows: preset "Windows Desktop" → `build/windows/`; release template must hide dev tools (`OS.is_debug_build()`).
+- Android: Android SDK + JDK 17 + debug keystore; preset "Android", arm64-v8a, min SDK 24.
+- iOS: on the owner's Mac with Xcode. **Last phase.**
 - `build/` is git-ignored.
-
-
-### Fortress hub UI
-`scenes/ui/fortress_hub.tscn` provides the four-tab hub. `fortress_cards.gd` builds data-driven equipment, research, relic, material and merchant cards; `fortress_actions.gd` delegates mutations to `InventoryService` and `GameState`. `fortress_style.gd` uses the painted UI kit with `StyleBoxTexture` and the hub uses a dedicated full-screen painted background. State-changing actions save through `SaveManager`. The stage selector and main menu lead to the hub.
-
-Realm data may define `formation_enemy_map` to map formation unit roles to realm-specific enemy IDs. Unmapped IDs remain unchanged.
