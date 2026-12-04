@@ -1,12 +1,13 @@
 extends Control
 
-const STAGE_SELECT_SCENE := "res://scenes/ui/stage_select.tscn"
+const MAP_SCENE := "res://scenes/ui/stage_select.tscn"
 const SHOP_SCENE := "res://scenes/ui/shop_screen.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const AchievementSvc = preload("res://scripts/achievement_service.gd")
 const AchievementsOverlayScript = preload("res://scenes/ui/achievements_overlay.gd")
 const SettingsOverlayScript = preload("res://scenes/ui/settings_overlay.gd")
 
+@onready var _bg_art: TextureRect = $BgArt
 @onready var _left_col: VBoxContainer = $LeftColumn
 @onready var _title_label: Label = $LeftColumn/TitleLabel
 @onready var _currency_panel: PanelContainer = $TopCurrencyPanel
@@ -18,9 +19,12 @@ const SettingsOverlayScript = preload("res://scenes/ui/settings_overlay.gd")
 @onready var _dev_boost_btn: Button = $BottomTools/DevBoostButton
 @onready var _reset_btn: Button = $BottomTools/ResetButton
 
-var _endless_btn: Button = null
+var _secondary_row: HBoxContainer = null
+var _map_btn: Button = null
 var _achievements_btn: Button = null
 var _settings_btn: Button = null
+var _shop_dot: ColorRect = null
+var _ach_dot: ColorRect = null
 var _achievements_overlay: CanvasLayer = null
 var _settings_overlay: CanvasLayer = null
 
@@ -29,33 +33,163 @@ func _ready() -> void:
 	_replace_left_shade_with_gradient()
 	_title_label.add_theme_font_override("font", FortressStyle.title_font())
 	FortressStyle.iron_strip(_currency_panel, 20.0, 10.0)
-	_ribbon_slot.add_child(FortressStyle.ribbon_banner("KARANLIK DİYARLARIN SON KALESİ", 500.0, 17))
+	_ribbon_slot.add_child(FortressStyle.ribbon_banner("SADE KALE  •  SONSUZ SEFER", 500.0, 17))
 
-	FortressStyle.button(_play_btn, true, Vector2(330, 88), 26)
-	_hub_btn.text = "Mağaza"
-	FortressStyle.button(_hub_btn, false, Vector2(330, 76), 21)
 	_merchant_btn.visible = false
 	_dev_boost_btn.visible = false
 	_reset_btn.visible = false
 
+	# Giant primary OYNA button -> launches next stage directly (2 taps from launch)
+	FortressStyle.button(_play_btn, true, Vector2(400, 108), 24)
+	FortressStyle.attach_glow_pulse(_play_btn, Color(0.98, 0.98, 0.98), Color(1.10, 1.06, 0.96), 1.8)
+	_play_btn.pressed.connect(_on_play_pressed)
+
+	# Secondary row: [ Mağaza ]  [ Harita ]
+	_secondary_row = HBoxContainer.new()
+	_secondary_row.name = "SecondaryButtonsRow"
+	_secondary_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_secondary_row.add_theme_constant_override("separation", 16)
+	_left_col.add_child(_secondary_row)
+
+	_left_col.remove_child(_hub_btn)
+	_hub_btn.text = "Mağaza"
+	FortressStyle.button(_hub_btn, false, Vector2(192, 74), 20)
+	_hub_btn.pressed.connect(func() -> void: _open_shop("upgrade"))
+	_shop_dot = _attach_red_dot(_hub_btn, Vector2(170, 10))
+	_secondary_row.add_child(_hub_btn)
+
+	_map_btn = Button.new()
+	_map_btn.name = "MapButton"
+	_map_btn.text = "Harita"
+	FortressStyle.button(_map_btn, false, Vector2(192, 74), 20)
+	_map_btn.pressed.connect(_on_map_pressed)
+	_secondary_row.add_child(_map_btn)
+
+	# Bottom-right 2 compact icon buttons: Achievements & Trophies + Settings
+	_achievements_btn = Button.new()
+	_achievements_btn.name = "AchievementsButton"
+	_achievements_btn.text = "🏆 Kupalar"
+	FortressStyle.button(_achievements_btn, false, Vector2(168, 60), 17)
+	_achievements_btn.pressed.connect(_on_achievements_pressed)
+	_ach_dot = _attach_red_dot(_achievements_btn, Vector2(146, 8))
+	$BottomTools.add_child(_achievements_btn)
+
 	_settings_btn = Button.new()
 	_settings_btn.name = "SettingsButton"
 	_settings_btn.text = "⚙ Ayarlar"
-	FortressStyle.button(_settings_btn, false, Vector2(180, 52), 17)
+	FortressStyle.button(_settings_btn, false, Vector2(156, 60), 17)
 	_settings_btn.pressed.connect(_on_settings_pressed)
 	$BottomTools.add_child(_settings_btn)
 
-	FortressStyle.attach_glow_pulse(_play_btn, Color(0.98, 0.98, 0.98), Color(1.10, 1.06, 0.96), 1.8)
-
-	_play_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click", -3.0, 0.04)
-		GameState.is_endless_mode = false
-		get_tree().change_scene_to_file(STAGE_SELECT_SCENE)
-	)
-	_hub_btn.pressed.connect(func() -> void: _open_shop("weapon"))
-	_add_endless_and_achievements_buttons()
 	AudioManager.play_music("music_menu", -14.0)
 	_refresh()
+
+
+func get_next_stage_target() -> int:
+	return maxi(1, GameState.highest_unlocked_stage)
+
+
+func _on_play_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -3.0, 0.04)
+	GameState.is_endless_mode = false
+	GameState.current_stage = get_next_stage_target()
+	SaveManager.save_game()
+	get_tree().change_scene_to_file(BATTLE_SCENE)
+
+
+func _on_map_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -3.0, 0.04)
+	GameState.is_endless_mode = false
+	get_tree().change_scene_to_file(_get_map_scene_path())
+
+
+func _get_map_scene_path() -> String:
+	return "res://scenes/ui/campaign_map.tscn" if ResourceLoader.exists("res://scenes/ui/campaign_map.tscn") else MAP_SCENE
+
+
+func _open_shop(initial_cat: String = "upgrade") -> void:
+	AudioManager.play_sfx("ui_click", -3.0, 0.04)
+	GameState.set_meta("shop_initial_category", initial_cat)
+	get_tree().change_scene_to_file(SHOP_SCENE)
+
+
+func _on_achievements_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -3.0, 0.04)
+	if _achievements_overlay == null:
+		_achievements_overlay = AchievementsOverlayScript.new() as CanvasLayer
+		_achievements_overlay.closed.connect(_refresh)
+		_achievements_overlay.start_endless_requested.connect(_start_endless_mode)
+		add_child(_achievements_overlay)
+	_achievements_overlay.call("open_tab", 0)
+
+
+func _on_settings_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -3.0, 0.04)
+	if _settings_overlay == null:
+		_settings_overlay = SettingsOverlayScript.new() as CanvasLayer
+		_settings_overlay.state_changed.connect(_refresh)
+		_settings_overlay.jump_to_stage_requested.connect(_on_dev_jump_stage)
+		add_child(_settings_overlay)
+	_settings_overlay.call("open", OS.is_debug_build())
+
+
+func _start_endless_mode() -> void:
+	AudioManager.play_sfx("ui_click", -3.0, 0.04)
+	GameState.is_endless_mode = true
+	get_tree().change_scene_to_file(BATTLE_SCENE)
+
+
+func _on_dev_jump_stage(_stage_id: int) -> void:
+	GameState.is_endless_mode = false
+	get_tree().change_scene_to_file(BATTLE_SCENE)
+
+
+func _refresh() -> void:
+	FortressStyle.populate_currency_bar(_currency_row)
+	var next_st: int = get_next_stage_target()
+	var realm: Dictionary = DataDB.get_realm_for_stage(next_st)
+	var realm_id: String = str(realm.get("id", "forest"))
+	var realm_name: String = str(realm.get("name", "Karanlık Orman"))
+	var addr: Dictionary = StageGenerator.get_stage_address(next_st)
+	var cycle: int = int(addr.get("cycle", 1))
+	var sub_line: String = ("Bölüm %d • %s" % [next_st, realm_name]) if cycle <= 1 else ("Döngü %d • Bölüm %d • %s" % [cycle, next_st, realm_name])
+	_play_btn.text = "OYNA\n%s" % sub_line
+
+	# Realm-specific menu background (R5.4 art hook with menu_bg fallback)
+	if _bg_art != null:
+		var realm_menu_bg: String = "res://assets/ui/menu_bg_%s.png" % realm_id
+		if ResourceLoader.exists(realm_menu_bg):
+			_bg_art.texture = load(realm_menu_bg) as Texture2D
+		elif ResourceLoader.exists("res://assets/ui/menu_bg.png"):
+			_bg_art.texture = load("res://assets/ui/menu_bg.png") as Texture2D
+
+	var claimable: int = AchievementSvc.get_claimable_count(GameState, DataDB)
+	if _ach_dot != null:
+		_ach_dot.visible = claimable > 0
+	if _shop_dot != null:
+		_shop_dot.visible = _has_affordable_shop_action()
+
+
+func _has_affordable_shop_action() -> bool:
+	for u in DataDB.get_all_upgrades():
+		if ShopService.can_buy_stat_upgrade(GameState, DataDB, str(u["id"])):
+			return true
+	for w in DataDB.get_all_weapons():
+		if ShopService.can_buy_item(GameState, DataDB, "weapon", str(w["id"])):
+			return true
+	return false
+
+
+func _attach_red_dot(parent_btn: Button, pos: Vector2) -> ColorRect:
+	var dot := ColorRect.new()
+	dot.color = Color(0.96, 0.24, 0.22, 1.0)
+	dot.custom_minimum_size = Vector2(14, 14)
+	dot.size = Vector2(14, 14)
+	dot.position = pos
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.visible = false
+	parent_btn.add_child(dot)
+	return dot
 
 
 func _replace_left_shade_with_gradient() -> void:
@@ -84,61 +218,3 @@ func _replace_left_shade_with_gradient() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	move_child(shade, 1)
-
-
-func _refresh() -> void:
-	FortressStyle.populate_currency_bar(_currency_row)
-	if _endless_btn != null:
-		_endless_btn.text = "Sonsuz Mod  (Rekor: %d)" % GameState.endless_best_wave if GameState.endless_best_wave > 0 else "Sonsuz Mod"
-	if _achievements_btn != null:
-		var claimable: int = AchievementSvc.get_claimable_count(GameState, DataDB)
-		_achievements_btn.text = "Başarımlar  (%d Ödül!)" % claimable if claimable > 0 else "Başarımlar & Rekorlar"
-
-
-func _add_endless_and_achievements_buttons() -> void:
-	_endless_btn = Button.new()
-	_endless_btn.name = "EndlessButton"
-	FortressStyle.button(_endless_btn, false, Vector2(330, 68), 20)
-	_endless_btn.pressed.connect(_start_endless_mode)
-	_left_col.add_child(_endless_btn)
-
-	_achievements_btn = Button.new()
-	_achievements_btn.name = "AchievementsButton"
-	FortressStyle.button(_achievements_btn, false, Vector2(330, 66), 19)
-	_achievements_btn.pressed.connect(func() -> void:
-		AudioManager.play_sfx("ui_click", -3.0, 0.04)
-		if _achievements_overlay == null:
-			_achievements_overlay = AchievementsOverlayScript.new() as CanvasLayer
-			_achievements_overlay.closed.connect(_refresh)
-			_achievements_overlay.start_endless_requested.connect(_start_endless_mode)
-			add_child(_achievements_overlay)
-		_achievements_overlay.call("open_tab", 0)
-	)
-	_left_col.add_child(_achievements_btn)
-
-
-func _start_endless_mode() -> void:
-	AudioManager.play_sfx("ui_click", -3.0, 0.04)
-	GameState.is_endless_mode = true
-	get_tree().change_scene_to_file(BATTLE_SCENE)
-
-
-func _open_shop(initial_cat: String = "weapon") -> void:
-	AudioManager.play_sfx("ui_click", -3.0, 0.04)
-	GameState.set_meta("shop_initial_category", initial_cat)
-	get_tree().change_scene_to_file(SHOP_SCENE)
-
-
-func _on_settings_pressed() -> void:
-	AudioManager.play_sfx("ui_click", -3.0, 0.04)
-	if _settings_overlay == null:
-		_settings_overlay = SettingsOverlayScript.new() as CanvasLayer
-		_settings_overlay.state_changed.connect(_refresh)
-		_settings_overlay.jump_to_stage_requested.connect(_on_dev_jump_stage)
-		add_child(_settings_overlay)
-	_settings_overlay.call("open", OS.is_debug_build())
-
-
-func _on_dev_jump_stage(_stage_id: int) -> void:
-	GameState.is_endless_mode = false
-	get_tree().change_scene_to_file(BATTLE_SCENE)

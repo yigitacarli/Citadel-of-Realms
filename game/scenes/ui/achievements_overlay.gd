@@ -106,6 +106,7 @@ func _refresh() -> void:
 	if _content_box == null:
 		return
 	for child in _content_box.get_children():
+		_content_box.remove_child(child)
 		child.queue_free()
 	FortressStyle.button(_tab_ach_btn, _tab_index == 0, Vector2(310, 56), 20)
 	FortressStyle.button(_tab_endless_btn, _tab_index == 1, Vector2(310, 56), 20)
@@ -116,6 +117,7 @@ func _refresh() -> void:
 
 
 func _build_achievements_tab() -> void:
+	_build_trophy_shelf()
 	var all_ach: Array[Dictionary] = DataDB.get_all_achievements()
 	var claimed_count: int = 0
 	var claimable_count: int = 0
@@ -135,6 +137,48 @@ func _build_achievements_tab() -> void:
 
 	for ach in all_ach:
 		_content_box.add_child(_make_achievement_row(ach))
+
+
+func _build_trophy_shelf() -> void:
+	var trophies: Array[Dictionary] = DataDB.get_all_trophies()
+	if trophies.is_empty():
+		return
+	var shelf := PanelContainer.new()
+	shelf.name = "TrophyShelf"
+	_style_panel(shelf, Color(0.14, 0.11, 0.08, 0.96), Color(0.76, 0.60, 0.28), 2, 12.0)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	shelf.add_child(vbox)
+	vbox.add_child(FortressStyle.label("BOSS KUPALARI (%d / %d) — Kalıcı Pasif Bonuslar" % [GameState.trophies.size(), trophies.size()], 18, Color(1.0, 0.88, 0.46), false, true))
+	var grid := HBoxContainer.new()
+	grid.add_theme_constant_override("separation", 10)
+	grid.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(grid)
+	for t in trophies:
+		var tid: String = str(t["id"])
+		var owned: bool = tid in GameState.trophies
+		var slot := PanelContainer.new()
+		slot.custom_minimum_size = Vector2(118, 92)
+		slot.tooltip_text = "%s\n%s" % [str(t.get("name", tid)), str(t.get("desc", ""))]
+		_style_panel(slot, Color(0.18, 0.14, 0.09, 0.96) if owned else Color(0.08, 0.08, 0.10, 0.80), Color(0.95, 0.78, 0.30) if owned else Color(0.32, 0.32, 0.36), 2, 6.0)
+		var sv := VBoxContainer.new()
+		sv.alignment = BoxContainer.ALIGNMENT_CENTER
+		sv.add_theme_constant_override("separation", 2)
+		slot.add_child(sv)
+		var ic := FortressStyle.icon(str(t.get("icon", "")), Vector2(46, 46))
+		if not owned:
+			ic.modulate = Color(0.25, 0.25, 0.30, 0.55)
+		var ic_c := CenterContainer.new()
+		ic_c.add_child(ic)
+		sv.add_child(ic_c)
+		var nm := Label.new()
+		nm.text = str(t.get("name", tid)).split(" ")[0] if owned else "???"
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.add_theme_font_size_override("font_size", 13)
+		nm.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56) if owned else Color(0.55, 0.56, 0.60))
+		sv.add_child(nm)
+		grid.add_child(slot)
+	_content_box.add_child(shelf)
 
 
 func _make_achievement_row(ach: Dictionary) -> PanelContainer:
