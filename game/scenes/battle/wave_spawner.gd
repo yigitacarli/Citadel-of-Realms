@@ -7,6 +7,7 @@ signal wave_started(wave_index: int, total_waves: int)
 signal wave_cleared(completed_wave: int, total_waves: int)
 signal enemy_spawned(enemy: EnemyBase)
 signal boss_spawned(boss_name: String)
+signal siege_engine_destroyed(enemy: EnemyBase)
 signal all_waves_cleared
 
 const SPAWN_X: float = 2010.0
@@ -27,6 +28,9 @@ var _atk_mult: float = 1.0
 var _def_bonus: int = 0
 var _max_alive: int = 45
 var _cycle_rules: Array = []
+var _is_siege: bool = false
+var _is_big_boss: bool = false
+var _boss_cfg: Dictionary = {}
 var _current_wave: int = -1
 var _spawn_queue: Array[Dictionary] = []
 var _wave_clock: float = 0.0
@@ -57,6 +61,9 @@ func start_stage(stage_id: int) -> void:
 	_def_bonus = int(stage.get("def_bonus", 0))
 	_max_alive = maxi(10, int(stage.get("max_alive_enemies", 45)))
 	_cycle_rules = (stage.get("cycle_rules", []) as Array).duplicate()
+	_is_siege = bool(stage.get("is_siege", false))
+	_is_big_boss = bool(stage.get("is_big_boss", false))
+	_boss_cfg = (stage.get("boss_config", {}) as Dictionary).duplicate(true)
 	_current_wave = -1
 	_alive_count = 0
 	_spawn_queue.clear()
@@ -114,7 +121,8 @@ func _process(delta: float) -> void:
 		var off_x: float = float(entry.get("offset_x", 0.0))
 		var is_elite: bool = bool(entry.get("elite", false))
 		var affix: String = str(entry.get("affix", ""))
-		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y, off_x, is_elite, affix)
+		var is_siege_eng: bool = bool(entry.get("is_siege_engine", false))
+		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y, off_x, is_elite, affix, 1.0, is_siege_eng)
 
 	if _spawn_queue.is_empty() and _alive_count <= 0:
 		if _endless_mode:
@@ -194,6 +202,15 @@ func _begin_next_wave() -> void:
 			"time": 2.2,
 			"is_boss": true,
 		})
+	if _is_siege and not _endless_mode and _current_wave == _waves.size() - 1:
+		var siege_ranged: String = str(_formation_enemy_map.get("ranged", "ranged"))
+		for sy in [250.0, 830.0]:
+			_spawn_queue.append({
+				"enemy": siege_ranged,
+				"time": 1.4,
+				"y": sy,
+				"is_siege_engine": true,
+			})
 
 	_spawn_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return float(a["time"]) < float(b["time"])
@@ -201,16 +218,32 @@ func _begin_next_wave() -> void:
 	wave_started.emit(wave_num_out, total_waves_out)
 
 
-func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0, offset_x: float = 0.0, is_elite: bool = false, affix: String = "", mini_scale: float = 1.0) -> EnemyBase:
+func spawn_boss_adds(unit_token: String, count: int) -> void:
+	if not _running or entities_container == null:
+		return
+	var resolved: String = str(_formation_enemy_map.get(unit_token, unit_token))
+	for i in range(maxi(1, count)):
+		if _alive_count >= _max_alive:
+			break
+		var y: float = lerpf(260.0, 820.0, float(i) / float(maxi(1, count - 1))) if count > 1 else 540.0
+		_spawn_enemy(resolved, false, y, float(i) * 40.0)
+
+
+func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0, offset_x: float = 0.0, is_elite: bool = false, affix: String = "", mini_scale: float = 1.0, is_siege_engine: bool = false) -> EnemyBase:
 	if entities_container == null:
 		return null
 	var data: Dictionary = DataDB.get_enemy(enemy_id)
 	if data.is_empty():
 		return null
 	var mult_hp: float = _boss_hp_mult if is_boss else _hp_mult
+	if is_siege_engine:
+		mult_hp *= 2.4
+		data["range"] = 1080.0
+		data["ranged"] = true
+		data["is_heavy"] = true
 	data["hp"] = maxi(10, int(round(float(data.get("hp", 30)) * mult_hp * mini_scale)))
-	data["atk"] = maxi(2, int(round(float(data.get("atk", 6)) * _atk_mult * mini_scale)))
-	if _def_bonus > 0 and (int(data.get("def", 0)) > 0 or is_boss):
+	data["atk"] = maxi(2, int(round(float(data.get("atk", 6)) * _atk_mult * mini_scale * (1.35 if is_siege_engine else 1.0))))
+	if _def_bonus > 0 and (int(data.get("def", 0)) > 0 or is_boss or is_siege_engine):
 		data["def"] = int(data.get("def", 0)) + _def_bonus
 
 	var scene_path: String = str(data.get("scene", "res://scenes/enemies/enemy_base.tscn"))
@@ -224,9 +257,22 @@ func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.
 	enemy.position = Vector2(SPAWN_X + offset_x, spawn_y)
 	if mini_scale < 0.99:
 		enemy.scale *= 0.72
+	elif is_siege_engine:
+		enemy.scale *= 1.32
 	entities_container.add_child(enemy)
 	enemy.setup_from_dict(data, wall_front_x)
-	if is_elite and not is_boss:
+	if is_siege_engine:
+		enemy.set_meta("is_siege_engine", true)
+		var lbl := Label.new()
+		lbl.name = "SiegeBadge"
+		lbl.text = "⚙ MANCINIK"
+		lbl.position = Vector2(-64.0, -138.0)
+		lbl.add_theme_font_size_override("font_size", 15)
+		lbl.add_theme_color_override("font_color", Color(1.0, 0.72, 0.30))
+		lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.01, 0.96))
+		lbl.add_theme_constant_override("outline_size", 4)
+		enemy.add_child(lbl)
+	elif is_elite and not is_boss:
 		enemy.apply_elite(affix)
 	_alive_count += 1
 	enemy.died.connect(_on_enemy_died)
@@ -244,6 +290,8 @@ func _get_cached_scene(path: String) -> PackedScene:
 
 func _on_enemy_died(enemy: EnemyBase, _gold: int) -> void:
 	var generation: int = _stage_generation
+	if enemy != null and bool(enemy.get_meta("is_siege_engine", false)):
+		siege_engine_destroyed.emit(enemy)
 	if enemy != null and enemy.is_elite and enemy.elite_affix == "splitter" and _running:
 		for dy in [-36.0, 36.0]:
 			var copy: EnemyBase = _spawn_enemy(enemy.enemy_id, false, clampf(enemy.position.y + dy, 170.0, 910.0), 0.0, false, "", 0.45)

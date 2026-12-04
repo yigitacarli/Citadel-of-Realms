@@ -31,6 +31,10 @@ var _skill_controller: SkillController = null
 var _card_picker: WaveCardPicker = null
 var _battle_hud: Control = null
 var _atmosphere: Node2D = null
+var _stage_def: Dictionary = {}
+var _active_boss: EnemyBase = null
+var _active_boss_behavior: BossBehavior = null
+var _siege_bonus_gems: int = 0
 
 @onready var castle: Castle = $Castle
 @onready var archer: Archer = $Archer
@@ -55,6 +59,7 @@ var _atmosphere: Node2D = null
 func _ready() -> void:
 	_is_endless = GameState.is_endless_mode
 	_stage_id = maxi(1, GameState.current_stage)
+	_stage_def = DataDB.get_stage(_stage_id) if not _is_endless else {}
 	_loadout = GameState.get_battle_loadout()
 	_bonuses = _loadout.get("bonuses", {}) as Dictionary
 
@@ -117,6 +122,7 @@ func _ready() -> void:
 	wave_spawner.wave_cleared.connect(_on_wave_cleared)
 	wave_spawner.enemy_spawned.connect(_on_enemy_spawned)
 	wave_spawner.boss_spawned.connect(_on_boss_spawned)
+	wave_spawner.siege_engine_destroyed.connect(_on_siege_engine_destroyed)
 	wave_spawner.all_waves_cleared.connect(_on_all_waves_cleared)
 	result_screen.restart_requested.connect(_on_restart_requested)
 	result_screen.next_stage_requested.connect(_on_next_stage_requested)
@@ -411,19 +417,57 @@ func _on_enemy_spawned(enemy: EnemyBase) -> void:
 	if enemy.enemy_id.begins_with("boss_"):
 		var bdata: Dictionary = DataDB.get_enemy(enemy.enemy_id)
 		var bname: String = str(bdata.get("name", "BOSS"))
+		var bcfg: Dictionary = DataDB.get_boss(enemy.enemy_id)
+		var rules: Array = _stage_def.get("cycle_rules", []) as Array
+		var allow_p2: bool = bool(_stage_def.get("is_big_boss", false)) or bool(_stage_def.get("is_siege", false)) or ("boss_phase2_all" in rules)
 		var bb := BossBehavior.new()
 		enemy.add_child(bb)
-		bb.attach(enemy, bname)
+		bb.attach(enemy, bname, bcfg, allow_p2)
 		bb.charge_started.connect(_on_boss_charge_started)
 		bb.charge_interrupted.connect(_on_boss_charge_interrupted)
 		bb.slam_unleashed.connect(_on_boss_slam_unleashed)
+		bb.adds_requested.connect(wave_spawner.spawn_boss_adds)
+		bb.phase2_entered.connect(_on_boss_phase2_entered)
+		_active_boss = enemy
+		_active_boss_behavior = bb
+		_sync_boss_hud()
+
+
+func _sync_boss_hud() -> void:
+	if _battle_hud == null:
+		return
+	if _active_boss == null or not is_instance_valid(_active_boss) or _active_boss.state == EnemyBase.State.DEAD:
+		_battle_hud.call("hide_boss_bar")
+		return
+	var bname: String = _active_boss_behavior.boss_name if _active_boss_behavior != null else "BOSS"
+	var p: int = _active_boss_behavior.phase if _active_boss_behavior != null else 1
+	var ch: bool = _active_boss_behavior.is_charging if _active_boss_behavior != null else false
+	_battle_hud.call("set_boss_bar", bname, _active_boss.current_hp, _active_boss.max_hp, p, ch)
+
+
+func _on_boss_phase2_entered(boss_name: String) -> void:
+	if _is_battle_over:
+		return
+	set_wave_text("🔥 %s — AŞAMA 2!" % boss_name)
+	AudioManager.play_sfx("boss_warn", -1.0, 0.03)
+	trigger_shake(16.0)
+	_sync_boss_hud()
+
+
+func _on_siege_engine_destroyed(enemy: EnemyBase) -> void:
+	if _is_battle_over:
+		return
+	_siege_bonus_gems += 2
+	if enemy != null:
+		VfxHelper.spawn_damage_number(projectiles, enemy.global_position + Vector2(0.0, -120.0), 0, true, "💎 +2 MANCINIK!")
 
 
 func _on_boss_charge_started(boss_name: String) -> void:
 	if not _is_battle_over:
-		set_wave_text("⚠ %s SALDIRI HAZIRLIĞI — ATEŞ EDİP KES!" % boss_name)
+		set_wave_text("⚠ %s SALDIRI HAZIRLIĞI — BÜYÜ İLE KES!" % boss_name)
 		AudioManager.play_sfx("boss_warn", -2.0, 0.03)
 		trigger_shake(8.0)
+		_sync_boss_hud()
 
 
 func _on_boss_charge_interrupted(world_pos: Vector2) -> void:
@@ -433,6 +477,7 @@ func _on_boss_charge_interrupted(world_pos: Vector2) -> void:
 	AudioManager.play_sfx("boss_interrupt", -2.0, 0.04)
 	VfxHelper.spawn_damage_number(projectiles, world_pos + Vector2(0.0, -140.0), 0, true, "KESİLDİ!")
 	trigger_shake(10.0)
+	_sync_boss_hud()
 
 
 func _on_boss_slam_unleashed(damage: int, world_pos: Vector2) -> void:
@@ -442,6 +487,7 @@ func _on_boss_slam_unleashed(damage: int, world_pos: Vector2) -> void:
 	AudioManager.play_sfx("earth_quake", -2.0, 0.05)
 	castle.take_damage(damage, true)
 	trigger_shake(18.0)
+	_sync_boss_hud()
 
 
 func _add_audio_toggle_button() -> void:
@@ -535,6 +581,8 @@ func _on_enemy_damaged(world_pos: Vector2, amount: int, is_crit: bool) -> void:
 	VfxHelper.spawn_damage_number(projectiles, world_pos, amount, is_crit)
 	VfxHelper.spawn_hit_sparks(projectiles, world_pos + Vector2(0.0, 26.0))
 	AudioManager.play_sfx("hit", -8.0, 0.12)
+	if _active_boss != null:
+		_sync_boss_hud()
 
 
 func _on_enemy_fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool) -> void:
@@ -559,6 +607,10 @@ func _on_enemy_died(enemy: EnemyBase, gold: int) -> void:
 	var was_boss: bool = enemy != null and enemy.enemy_id.begins_with("boss_")
 	if was_boss:
 		GameState.record_stat("bosses_killed", 1)
+		if enemy == _active_boss:
+			_active_boss = null
+			_active_boss_behavior = null
+			_sync_boss_hud()
 	if enemy != null:
 		VfxHelper.spawn_death_burst(projectiles, enemy.global_position, was_boss)
 	_gold_earned += maxi(1, int(round(float(gold) * GameState.get_bonus_gold_mult())))
@@ -576,7 +628,7 @@ func _on_all_waves_cleared() -> void:
 	var stars: int = _compute_stars()
 	var reward: Dictionary = RewardService.compute_stage_reward(GameState, DataDB, _stage_id, stars, _gold_earned, true)
 	var total_gold: int = int(reward.get("gold", _gold_earned))
-	var bonus_gems: int = int(reward.get("gems", 0))
+	var bonus_gems: int = int(reward.get("gems", 0)) + _siege_bonus_gems
 	var trophy_id: String = str(reward.get("trophy_id", ""))
 	_gold_earned = total_gold
 

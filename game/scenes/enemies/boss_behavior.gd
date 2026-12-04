@@ -4,30 +4,73 @@ extends Node2D
 signal charge_started(boss_name: String)
 signal charge_interrupted(world_pos: Vector2)
 signal slam_unleashed(damage: int, world_pos: Vector2)
+signal adds_requested(unit_token: String, count: int)
+signal phase2_entered(boss_name: String)
 
 const CHARGE_COOLDOWN: float = 7.5
-const CHARGE_DURATION: float = 2.4
+const DEFAULT_CHARGE_DURATION: float = 2.2
 const INTERRUPT_HP_RATIO: float = 0.14
 const SLAM_DAMAGE_MULT: float = 2.2
 
 var boss: EnemyBase = null
 var boss_name: String = "BOSS"
 var is_charging: bool = false
+var phase: int = 1
+var allow_phase2: bool = false
+var charge_duration: float = DEFAULT_CHARGE_DURATION
+var weak_effect: String = "interrupt_by_spell"
+var weak_bonus_damage: float = 1.5
+var telegraph_attack: String = "slam"
 
+var _charge_cooldown: float = CHARGE_COOLDOWN
 var _cooldown_timer: float = 4.0
 var _charge_timer: float = 0.0
 var _charge_damage_taken: int = 0
 var _interrupt_threshold: int = 100
 var _pulse_time: float = 0.0
+var _adds_unit: String = ""
+var _adds_count: int = 0
+var _adds_interval: float = 0.0
+var _adds_timer: float = 0.0
+var _phase2_at_hp: float = 0.5
+var _phase2_atk_speed: float = 1.3
+var _phase2_adds_interval: float = 8.0
 
 
-func attach(target_boss: EnemyBase, display_name: String) -> void:
+func attach(target_boss: EnemyBase, display_name: String, boss_cfg: Dictionary = {}, enable_phase2: bool = false) -> void:
+	name = "BossBehavior"
 	boss = target_boss
 	boss_name = display_name
+	phase = 1
+	allow_phase2 = enable_phase2
+
+	var tele: Dictionary = boss_cfg.get("telegraph", {}) as Dictionary
+	telegraph_attack = str(tele.get("attack", "slam"))
+	charge_duration = maxf(1.0, float(tele.get("windup_s", DEFAULT_CHARGE_DURATION)))
+
+	var weak: Dictionary = boss_cfg.get("weak_window", {}) as Dictionary
+	weak_effect = str(weak.get("effect", "interrupt_by_spell"))
+	weak_bonus_damage = maxf(1.0, float(weak.get("bonus_damage", 1.5)))
+
+	var adds: Array = boss_cfg.get("adds", []) as Array
+	if not adds.is_empty() and adds[0] is Dictionary:
+		var a0: Dictionary = adds[0] as Dictionary
+		_adds_unit = str(a0.get("unit", "runner"))
+		_adds_count = maxi(1, int(a0.get("count", 2)))
+		_adds_interval = maxf(5.0, float(a0.get("every_s", 14.0)))
+		_adds_timer = _adds_interval * 0.75
+
+	var p2: Dictionary = boss_cfg.get("phase2", {}) as Dictionary
+	if not p2.is_empty():
+		_phase2_at_hp = clampf(float(p2.get("at_hp", 0.5)), 0.15, 0.85)
+		var ch: Dictionary = p2.get("changes", {}) as Dictionary
+		_phase2_atk_speed = maxf(1.05, float(ch.get("attack_speed", 1.3)))
+		_phase2_adds_interval = maxf(4.0, float(ch.get("adds_every_s", 8.5)))
+
 	_interrupt_threshold = maxi(40, int(round(float(boss.max_hp) * INTERRUPT_HP_RATIO)))
 	boss.damaged.connect(_on_boss_damaged)
 	z_index = 20
-	# Replace default Visual/Shadow with wider boss contact shadow (no double shadow)
+
 	var old_shadow: CanvasItem = boss.get_node_or_null("Visual/Shadow") as CanvasItem
 	if old_shadow != null:
 		old_shadow.visible = false
@@ -44,12 +87,37 @@ func attach(target_boss: EnemyBase, display_name: String) -> void:
 	boss.add_child(shadow)
 
 
+func trigger_charge_now() -> void:
+	if boss != null and is_instance_valid(boss) and boss.state != EnemyBase.State.DEAD and not is_charging:
+		_begin_charge()
+
+
+func on_spell_hit(spell_damage: int) -> bool:
+	if not is_charging or boss == null or not is_instance_valid(boss) or boss.state == EnemyBase.State.DEAD:
+		return false
+	if weak_effect == "interrupt_by_spell":
+		var extra: int = maxi(0, int(round(float(spell_damage) * (weak_bonus_damage - 1.0))))
+		_interrupt_charge()
+		if extra > 0 and boss.state != EnemyBase.State.DEAD:
+			boss.take_hit(extra, 0.0, "none", true, 0.5)
+		return true
+	return false
+
+
 func _process(delta: float) -> void:
 	if boss == null or not is_instance_valid(boss) or boss.state == EnemyBase.State.DEAD or boss.battle_frozen:
 		if is_charging:
 			is_charging = false
 			queue_redraw()
 		return
+
+	_check_phase2()
+
+	if _adds_interval > 0.0 and not _adds_unit.is_empty():
+		_adds_timer -= delta
+		if _adds_timer <= 0.0:
+			_adds_timer = _adds_interval
+			adds_requested.emit(_adds_unit, _adds_count)
 
 	if is_charging:
 		_pulse_time += delta * 10.0
@@ -62,15 +130,33 @@ func _process(delta: float) -> void:
 			_complete_slam()
 		return
 
+	if phase >= 2:
+		_pulse_time += delta * 5.0
+		queue_redraw()
+
 	if boss.position.x <= boss.wall_stop_x + 420.0:
 		_cooldown_timer -= delta
 		if _cooldown_timer <= 0.0:
 			_begin_charge()
 
 
+func _check_phase2() -> void:
+	if not allow_phase2 or phase >= 2 or boss == null or boss.max_hp <= 0:
+		return
+	if float(boss.current_hp) <= float(boss.max_hp) * _phase2_at_hp:
+		phase = 2
+		boss.attack_interval = maxf(0.45, boss.attack_interval / _phase2_atk_speed)
+		_charge_cooldown = maxf(3.8, CHARGE_COOLDOWN * 0.72)
+		if _adds_interval > 0.0:
+			_adds_interval = minf(_adds_interval, _phase2_adds_interval)
+			_adds_timer = minf(_adds_timer, 2.0)
+		queue_redraw()
+		phase2_entered.emit(boss_name)
+
+
 func _begin_charge() -> void:
 	is_charging = true
-	_charge_timer = CHARGE_DURATION
+	_charge_timer = charge_duration
 	_charge_damage_taken = 0
 	_pulse_time = 0.0
 	queue_redraw()
@@ -78,7 +164,10 @@ func _begin_charge() -> void:
 
 
 func _on_boss_damaged(_world_pos: Vector2, amount: int, _is_crit: bool) -> void:
-	if not is_charging or boss == null or boss.state == EnemyBase.State.DEAD:
+	if boss == null or boss.state == EnemyBase.State.DEAD:
+		return
+	_check_phase2()
+	if not is_charging:
 		return
 	_charge_damage_taken += amount
 	if _charge_damage_taken >= _interrupt_threshold:
@@ -87,7 +176,7 @@ func _on_boss_damaged(_world_pos: Vector2, amount: int, _is_crit: bool) -> void:
 
 func _interrupt_charge() -> void:
 	is_charging = false
-	_cooldown_timer = CHARGE_COOLDOWN
+	_cooldown_timer = _charge_cooldown
 	queue_redraw()
 	if boss != null and is_instance_valid(boss) and boss.state != EnemyBase.State.DEAD:
 		boss.apply_armor_shred(0.50, 4.0)
@@ -97,31 +186,33 @@ func _interrupt_charge() -> void:
 
 func _complete_slam() -> void:
 	is_charging = false
-	_cooldown_timer = CHARGE_COOLDOWN
+	_cooldown_timer = _charge_cooldown
 	queue_redraw()
 	if boss != null and is_instance_valid(boss) and boss.state != EnemyBase.State.DEAD:
-		var slam_dmg: int = maxi(10, int(round(float(boss.atk) * SLAM_DAMAGE_MULT)))
+		var mult: float = SLAM_DAMAGE_MULT * (1.2 if phase >= 2 else 1.0)
+		var slam_dmg: int = maxi(10, int(round(float(boss.atk) * mult)))
 		slam_unleashed.emit(slam_dmg, boss.global_position)
 
 
 func _draw() -> void:
+	if phase >= 2:
+		var p_pulse: float = 0.55 + 0.35 * sin(_pulse_time)
+		var p_pts := PackedVector2Array()
+		for i in range(29):
+			var a: float = TAU * float(i) / 28.0
+			p_pts.append(Vector2(cos(a) * 92.0, sin(a) * 34.0))
+		draw_polyline(p_pts, Color(0.98, 0.22, 0.16, 0.72 * p_pulse), 4.0, true)
+
 	if not is_charging:
 		return
-	var progress: float = clampf(1.0 - (_charge_timer / CHARGE_DURATION), 0.0, 1.0)
+	var progress: float = clampf(1.0 - (_charge_timer / maxf(0.1, charge_duration)), 0.0, 1.0)
 	var pulse: float = 0.65 + 0.35 * sin(_pulse_time)
-	# Perspective ground ellipse warning ring at boss feet
 	var rx: float = 95.0 + progress * 40.0
 	var ry: float = rx * 0.38
 	var pts := PackedVector2Array()
 	for i in range(33):
 		var a: float = TAU * float(i) / 32.0
 		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
-	draw_colored_polygon(pts, Color(1.0, 0.35, 0.10, (0.14 + 0.16 * progress) * pulse))
-	draw_polyline(pts, Color(1.0, 0.62, 0.16, 0.92 * pulse), 5.0, true)
-
-	# Centered charge progress bar cleanly above boss antlers
-	var bar_w: float = 156.0
-	var bar_pos := Vector2(-bar_w * 0.5, -258.0)
-	draw_rect(Rect2(bar_pos - Vector2(2.0, 2.0), Vector2(bar_w + 4.0, 18.0)), Color(0.04, 0.03, 0.03, 0.92), true)
-	draw_rect(Rect2(bar_pos, Vector2(bar_w, 14.0)), Color(0.20, 0.12, 0.08, 0.95), true)
-	draw_rect(Rect2(bar_pos + Vector2(2.0, 2.0), Vector2((bar_w - 4.0) * progress, 10.0)), Color(1.0, 0.56, 0.12, 1.0), true)
+	draw_colored_polygon(pts, Color(1.0, 0.35, 0.10, (0.16 + 0.18 * progress) * pulse))
+	draw_polyline(pts, Color(1.0, 0.68, 0.16, 0.96 * pulse), 5.0, true)
+	draw_circle(Vector2(0.0, -165.0), 18.0 + 4.0 * pulse, Color(1.0, 0.26, 0.12, 0.88))

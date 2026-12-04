@@ -35,6 +35,13 @@ var _bars_canvas: Control = null
 var _sound_btn: Button = null
 var _boss_emblem_tex: Texture2D = null
 var _crest_orb_tex: Texture2D = null
+var _boss_bar_canvas: Control = null
+var _boss_bar_visible: bool = false
+var _boss_bar_name: String = ""
+var _boss_bar_hp: float = 0.0
+var _boss_bar_max: float = 1.0
+var _boss_bar_phase: int = 1
+var _boss_bar_charging: bool = false
 
 
 func _ready() -> void:
@@ -45,6 +52,7 @@ func _ready() -> void:
 	if ResourceLoader.exists(CREST_ORB_PATH):
 		_crest_orb_tex = load(CREST_ORB_PATH) as Texture2D
 	_build_top_bar()
+	_build_boss_bar()
 	_build_bottom_left_status()
 	_build_bottom_right_skills()
 
@@ -78,6 +86,63 @@ func set_wave_progress(ratio_0_to_1: float) -> void:
 	_wave_progress_ratio = clampf(ratio_0_to_1, 0.0, 1.0)
 	if _wave_bar_node != null:
 		_wave_bar_node.queue_redraw()
+
+
+func set_boss_bar(boss_name: String, cur_hp: int, max_hp_val: int, phase_num: int = 1, charging: bool = false) -> void:
+	_boss_bar_visible = max_hp_val > 0 and cur_hp > 0
+	_boss_bar_name = boss_name
+	_boss_bar_hp = float(maxi(0, cur_hp))
+	_boss_bar_max = float(maxi(1, max_hp_val))
+	_boss_bar_phase = maxi(1, phase_num)
+	_boss_bar_charging = charging
+	if _boss_bar_canvas != null:
+		_boss_bar_canvas.visible = _boss_bar_visible
+		_boss_bar_canvas.queue_redraw()
+
+
+func hide_boss_bar() -> void:
+	_boss_bar_visible = false
+	if _boss_bar_canvas != null:
+		_boss_bar_canvas.visible = false
+
+
+func is_boss_bar_visible() -> bool:
+	return _boss_bar_visible
+
+
+func _build_boss_bar() -> void:
+	_boss_bar_canvas = Control.new()
+	_boss_bar_canvas.name = "BossHpBarCanvas"
+	_boss_bar_canvas.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_bar_canvas.offset_left = -280
+	_boss_bar_canvas.offset_right = 280
+	_boss_bar_canvas.offset_top = 62
+	_boss_bar_canvas.offset_bottom = 112
+	_boss_bar_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_bar_canvas.visible = false
+	_boss_bar_canvas.draw.connect(_draw_boss_hp_bar)
+	add_child(_boss_bar_canvas)
+
+
+func _draw_boss_hp_bar() -> void:
+	if not _boss_bar_visible or _boss_bar_canvas == null:
+		return
+	var c: Control = _boss_bar_canvas
+	var r := Rect2(8.0, 16.0, 544.0, 24.0)
+	var ratio: float = clampf(_boss_bar_hp / _boss_bar_max, 0.0, 1.0)
+	var fill_col: Color = Color(0.92, 0.24, 0.12, 1.0) if _boss_bar_phase >= 2 else Color(0.76, 0.12, 0.22, 1.0)
+	var hi_col: Color = Color(1.0, 0.62, 0.28, 0.90) if _boss_bar_phase >= 2 else Color(1.0, 0.42, 0.48, 0.85)
+	var title: String = _boss_bar_name
+	if _boss_bar_phase >= 2:
+		title += " [AŞAMA 2]"
+	if _boss_bar_charging:
+		title += "  ⚠ SALDIRI!"
+	var font: Font = FortressStyle.title_font()
+	var tsize: Vector2 = font.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 16)
+	var tx: float = (560.0 - tsize.x) * 0.5
+	c.draw_string_outline(font, Vector2(tx, 13.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0.03, 0.01, 0.01, 0.96))
+	c.draw_string(font, Vector2(tx, 13.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.78, 0.34) if _boss_bar_charging else Color(0.98, 0.90, 0.76))
+	_draw_sleek_bar(c, r, ratio, ratio, fill_col, hi_col, "%d / %d" % [int(round(_boss_bar_hp)), int(round(_boss_bar_max))], 15)
 
 
 func set_hp_values(cur_hp: float, max_hp_val: float) -> void:

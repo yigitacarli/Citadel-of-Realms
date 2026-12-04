@@ -205,6 +205,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 					var hit_dmg: int = int(round(float(dmg) * mult))
 					e.take_hit(hit_dmg, 12.0, "wind", false)
 					e.apply_stun(stun_dur)
+					_notify_boss_spell_hit(e, hit_dmg)
 					if was_frozen and projectiles_container != null:
 						VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "KIRILMA!")
 			sfx_key = "lightning" if sid == "lightning_strike" else "chain_tempest"
@@ -219,6 +220,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 					var hit_dmg: int = int(round(float(dmg) * mult))
 					e.take_hit(hit_dmg, 6.0, "fire", false)
 					e.apply_burn(burn_dps, burn_dur)
+					_notify_boss_spell_hit(e, hit_dmg)
 					if was_frozen and projectiles_container != null:
 						VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "BUHAR!")
 			sfx_key = "fire_rain" if sid == "fire_rain" else "meteor_storm"
@@ -229,6 +231,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 				if e.position.distance_to(impact_pos) <= radius:
 					e.take_hit(dmg, 4.0, "water", false)
 					e.apply_freeze(freeze_dur)
+					_notify_boss_spell_hit(e, dmg)
 			sfx_key = "frost_nova"
 			shake = 9.0 if sid == "frost_nova" else 12.0
 		"wind_blade":
@@ -236,6 +239,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 			for e in enemies:
 				if e.position.distance_to(impact_pos) <= radius:
 					e.take_hit(dmg, kb, "wind", false)
+					_notify_boss_spell_hit(e, dmg)
 			sfx_key = "wind_blade"
 			shake = 10.0
 		"earth_quake":
@@ -245,6 +249,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 					e.apply_armor_shred(0.45, 5.0)
 					e.take_hit(dmg, 10.0, "earth", false, 0.35)
 					e.apply_stun(stun_dur)
+					_notify_boss_spell_hit(e, dmg)
 			sfx_key = "earth_quake"
 			shake = 15.0
 		"void_rift":
@@ -254,6 +259,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 					e.global_position = e.global_position.lerp(impact_pos, 0.55 * (1.0 - e.knockback_resist))
 					e.take_hit(dmg, 0.0, element, false, 0.5)
 					e.apply_stun(stun_dur)
+					_notify_boss_spell_hit(e, dmg)
 			sfx_key = "void_rift"
 			shake = 16.0
 		_:
@@ -265,6 +271,14 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 		VfxHelper.spawn_skill_vfx(projectiles_container, impact_pos, radius, vfx_key)
 	AudioManager.play_sfx(sfx_key, -2.0, 0.06)
 	screen_shake_requested.emit(shake)
+
+
+func _notify_boss_spell_hit(enemy: EnemyBase, spell_dmg: int) -> void:
+	if enemy == null or not is_instance_valid(enemy):
+		return
+	var bb: Node = enemy.get_node_or_null("BossBehavior")
+	if bb != null and bb.has_method("on_spell_hit"):
+		bb.call("on_spell_hit", spell_dmg)
 
 
 func _screen_to_world(screen_pos: Vector2) -> Vector2:
