@@ -104,7 +104,7 @@ Mechanical & feel upgrades inspired by Defender II/III analysis (original number
 - [x] **P4** [Code + Design] 4 distinct boss personalities (dasher, barrier, summoner, barrage) + hop/seed-turret enemy archetypes in C2+ content packs. *Accept:* `test_p4_bosses_and_archetypes.tscn` passes.
 
 ### Content packs (after R9, repeatable)
-- [ ] **C2** Snow, Volcano, Shadow (+ big boss 50).
+- [x] **C2** Snow, Volcano, Shadow (+ big boss 50). *Accept:* 10 encounters each (2 signature), 3 bosses with personalities/telegraphs/trophies, Big Boss 50 verified, `test_c2_content_pack.tscn` and `test_stage_engine.tscn` pass.
 - [ ] **C3** Steampunk, Cyberpunk, Cosmic (cycle 1 complete).
 - [ ] **C4** Cycles 2–3 rules & atmospheres, Siege 100, +10 mixed encounters.
 - [ ] **C5+** One cycle rule + 8–12 encounters + 1 elite affix each.

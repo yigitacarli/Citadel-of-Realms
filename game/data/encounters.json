@@ -300,6 +300,461 @@
     ]
   },
   {
+    "id": "snow_frost_raiders",
+    "name": "Buzul Akıncıları",
+    "question": "Hendekten zıplayarak geçen kış kurtlarını havadan inerken karşıla",
+    "realms": ["snow"],
+    "slots": [1, 2, 3, 4, 5, 6],
+    "min_stage": 21,
+    "cost": 3,
+    "duration_s": 10,
+    "tags": ["rush", "swarm", "signature"],
+    "spawns": [
+      { "unit": "runner", "count": 3, "lane": "lower", "shape": "wedge", "t": 0.0, "archetype": "hopper" },
+      { "unit": "grunt", "count": 3, "lane": "upper", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "snow_yeti_bulwark",
+    "name": "Yeti Buzul Duvarı",
+    "question": "Ağır yetilerin gerisindeki şamanlara odaklan, yetileri hendekle erit",
+    "realms": ["snow"],
+    "slots": [1, 2, 3, 4, 6, 7],
+    "min_stage": 21,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["armor", "ranged", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "column", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "snow_blizzard_harpies",
+    "name": "Tipi Harpi Dalışı",
+    "question": "İki kanattan süzülen buz harpilerini sura varmadan avla",
+    "realms": ["snow"],
+    "slots": [2, 3, 4, 5, 6, 7, 8],
+    "min_stage": 21,
+    "cost": 4,
+    "duration_s": 11,
+    "tags": ["air", "pincer"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "pincer", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "snow_glacier_shamans",
+    "name": "Buzul Tohum Şamanları",
+    "question": "Orta sahada kök salıp mermi atan tohum-şamanları hemen temizle",
+    "realms": ["snow"],
+    "slots": [2, 3, 4, 6, 7, 8, 9],
+    "min_stage": 21,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 110, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "snow_avalanche_pack",
+    "name": "Çığ Sürüsü",
+    "question": "Tüm şeritlerden sıçrayarak gelen kurt sürüsüne buz konisiyle karşılık ver",
+    "realms": ["snow"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 21,
+    "cost": 6,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 4, "lane": "spread", "shape": "scatter", "t": 0.0, "archetype": "hopper" },
+      { "unit": "runner", "count": 3, "lane": "spread", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "snow_ice_pincer",
+    "name": "Buzul Kıskacı",
+    "question": "Üstten harpiler alttan hızlı kurtlar gelir; alt koridoru önce sustur",
+    "realms": ["snow"],
+    "slots": [3, 4, 5, 6, 8, 9],
+    "min_stage": 21,
+    "cost": 5,
+    "duration_s": 12,
+    "tags": ["pincer", "air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "runner", "count": 3, "lane": "bottom", "shape": "column", "t": 0.3 }
+    ]
+  },
+  {
+    "id": "snow_frozen_phalanx",
+    "name": "Donmuş Falanj",
+    "question": "Üçlü yeti cephesini ateş veya zırh delici oklarla parçala",
+    "realms": ["snow"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 21,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["armor", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "wedge", "t": 0.9 }
+    ]
+  },
+  {
+    "id": "snow_whiteout_volley",
+    "name": "Kar Fırtınası Yaylımı",
+    "question": "Hava baskısı altında arka hattaki buzul büyücülerini büyüyle kır",
+    "realms": ["snow"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 21,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["ranged", "air"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "lower", "shape": "line", "t": 0.8, "offset_x": 140 }
+    ]
+  },
+  {
+    "id": "snow_jotun_guard",
+    "name": "Jotun Kral Muhafızları",
+    "question": "İki kanatlı yeti ve geniş menzilli hattını soğuma yöneterek dağıt",
+    "realms": ["snow"],
+    "slots": [6, 7, 8, 9],
+    "min_stage": 21,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "column", "t": 0.5 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "snow_peak_vanguard",
+    "name": "Zirve Öncü Birliği",
+    "question": "Boss öncesi tam sınav: yetiler, zıplayan kurtlar ve harpiler bir arada",
+    "realms": ["snow"],
+    "slots": [8, 9, 10],
+    "min_stage": 21,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "rush", "air", "ranged"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.5, "archetype": "hopper" },
+      { "unit": "flyer", "count": 2, "lane": "top", "shape": "arc", "t": 0.8 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.1, "offset_x": 160 }
+    ]
+  },
+  {
+    "id": "volcano_ember_hounds",
+    "name": "Kül Tazı Sürüsü",
+    "question": "Sıçrayarak ilerleyen cehennem tazılarını sura yaklaşmadan kes",
+    "realms": ["volcano"],
+    "slots": [1, 2, 3, 4, 5, 6],
+    "min_stage": 31,
+    "cost": 3,
+    "duration_s": 10,
+    "tags": ["rush", "swarm", "signature"],
+    "spawns": [
+      { "unit": "runner", "count": 4, "lane": "lower", "shape": "wedge", "t": 0.0, "archetype": "hopper" },
+      { "unit": "grunt", "count": 3, "lane": "upper", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "volcano_lava_mortar_line",
+    "name": "Lav Kulesi Hattı",
+    "question": "Orta sahada kök salan alev tarikatçılarını bazalt devlerinden önce indir",
+    "realms": ["volcano"],
+    "slots": [1, 2, 3, 4, 6, 7],
+    "min_stage": 31,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["armor", "ranged", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "column", "t": 0.9, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "volcano_gargoyle_swarm",
+    "name": "Kül Gargoyl Akını",
+    "question": "Üst ve alt tepelerden dalan kül gargoyllarını hızla temizle",
+    "realms": ["volcano"],
+    "slots": [2, 3, 4, 5, 6, 7, 8],
+    "min_stage": 31,
+    "cost": 4,
+    "duration_s": 11,
+    "tags": ["air", "pincer"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "pincer", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "volcano_cinder_cultists",
+    "name": "Alev Tarikatı Yaylımı",
+    "question": "Geniş hatta dizilen alev büyücülerini buz veya yıldırım büyüsüyle dağıt",
+    "realms": ["volcano"],
+    "slots": [2, 3, 4, 6, 7, 8, 9],
+    "min_stage": 31,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 4, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 130 }
+    ]
+  },
+  {
+    "id": "volcano_pyroclast_rush",
+    "name": "Piroklastik Baskın",
+    "question": "Tüm koridorları dolduran hızlı tazı akınına alan büyüsüyle dayan",
+    "realms": ["volcano"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 31,
+    "cost": 6,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 7, "lane": "spread", "shape": "scatter", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "volcano_caldera_pincer",
+    "name": "Kaldera Kıskacı",
+    "question": "Üstte gargoyllar altta sıçrayan tazılar: alt hattı dondurup üstü tara",
+    "realms": ["volcano"],
+    "slots": [3, 4, 5, 6, 8, 9],
+    "min_stage": 31,
+    "cost": 5,
+    "duration_s": 12,
+    "tags": ["pincer", "air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "runner", "count": 3, "lane": "bottom", "shape": "column", "t": 0.3, "archetype": "hopper" }
+    ]
+  },
+  {
+    "id": "volcano_basalt_wall",
+    "name": "Bazalt Dev Duvarı",
+    "question": "Üçlü bazalt devine karşı su/buz kombosu veya zırh delici ok kullan",
+    "realms": ["volcano"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 31,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["armor", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "wedge", "t": 0.9 }
+    ]
+  },
+  {
+    "id": "volcano_ash_barrage",
+    "name": "Kül Bombardımanı",
+    "question": "Gargoylları indirirken orta sahaya konuşlanan alev kulelerini unutma",
+    "realms": ["volcano"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 31,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["ranged", "air"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "lower", "shape": "line", "t": 0.8, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "volcano_magma_escort",
+    "name": "Magma Muhafız Kıta",
+    "question": "İki kanatlı devlerin ardındaki büyücü hattını şerit büyüsüyle yar",
+    "realms": ["volcano"],
+    "slots": [6, 7, 8, 9],
+    "min_stage": 31,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "column", "t": 0.5 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "volcano_lord_vanguard",
+    "name": "Magma Lordu Öncüsü",
+    "question": "Atılgan boss öncesi zırh, zıplayan tazı ve tohum-kule karmasını aş",
+    "realms": ["volcano"],
+    "slots": [8, 9, 10],
+    "min_stage": 31,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "rush", "air", "ranged"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.5, "archetype": "hopper" },
+      { "unit": "flyer", "count": 2, "lane": "top", "shape": "arc", "t": 0.8 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 130, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "shadow_bone_march",
+    "name": "Kemik ve Gölge Akını",
+    "question": "Sıçrayan gölge tazılarını ve iskelet piyadelerini iki koridorda kes",
+    "realms": ["shadow"],
+    "slots": [1, 2, 3, 4, 5, 6],
+    "min_stage": 41,
+    "cost": 3,
+    "duration_s": 10,
+    "tags": ["rush", "swarm", "signature"],
+    "spawns": [
+      { "unit": "runner", "count": 4, "lane": "lower", "shape": "wedge", "t": 0.0, "archetype": "hopper" },
+      { "unit": "grunt", "count": 3, "lane": "upper", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "shadow_necro_coven",
+    "name": "Ölüçevirmen Meclisi",
+    "question": "Kemik devlerinin ardında kule kuran ölüçevirmenleri büyüyle sustur",
+    "realms": ["shadow"],
+    "slots": [1, 2, 3, 4, 6, 7],
+    "min_stage": 41,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["armor", "ranged", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "column", "t": 0.9, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "shadow_wraith_gliders",
+    "name": "Hayalet Süzülüşü",
+    "question": "İki kanattan süzülen mezarlık hayaletlerini üst kule desteğiyle indir",
+    "realms": ["shadow"],
+    "slots": [2, 3, 4, 5, 6, 7, 8],
+    "min_stage": 41,
+    "cost": 4,
+    "duration_s": 11,
+    "tags": ["air", "pincer"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "pincer", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "shadow_crypt_hexers",
+    "name": "Mahzen Lanetçileri",
+    "question": "Dağınık menzilli müritlere alan büyüsü atarak sur hasarını engelle",
+    "realms": ["shadow"],
+    "slots": [2, 3, 4, 6, 7, 8, 9],
+    "min_stage": 41,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 4, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 130 }
+    ]
+  },
+  {
+    "id": "shadow_phantom_stampede",
+    "name": "Hayalet İzdihamı",
+    "question": "Hendeği aşmaya çalışan sıçrayan tazı sürüsünü dondurma konisiyle kilitle",
+    "realms": ["shadow"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 41,
+    "cost": 6,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 5, "lane": "spread", "shape": "scatter", "t": 0.0, "archetype": "hopper" },
+      { "unit": "runner", "count": 2, "lane": "mid", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "shadow_graveyard_pincer",
+    "name": "Mezarlık Kıskacı",
+    "question": "Gökyüzündeki hayaletler ile alttaki sıçrayan tazıları sırayla temizle",
+    "realms": ["shadow"],
+    "slots": [3, 4, 5, 6, 8, 9],
+    "min_stage": 41,
+    "cost": 5,
+    "duration_s": 12,
+    "tags": ["pincer", "air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "runner", "count": 3, "lane": "bottom", "shape": "column", "t": 0.3, "archetype": "hopper" }
+    ]
+  },
+  {
+    "id": "shadow_iron_ossuary",
+    "name": "Kemik-Demir Taburu",
+    "question": "Zırhlı üçlü kemik taburunu asit hendeği ve deprem büyüsüyle kır",
+    "realms": ["shadow"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 41,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["armor", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "wedge", "t": 0.9 }
+    ]
+  },
+  {
+    "id": "shadow_eclipse_volley",
+    "name": "Tutulma Yaylımı",
+    "question": "Hayalet dalgasına karşı koyarken alt şeritte kök salan lanetçileri vur",
+    "realms": ["shadow"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 41,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["ranged", "air"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "lower", "shape": "line", "t": 0.8, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "shadow_lich_retinue",
+    "name": "Liç Hükümdarı Maiyeti",
+    "question": "Elit koruma kıtasını ve arkadaki büyücü duvarını zincir şimşekle kır",
+    "realms": ["shadow"],
+    "slots": [6, 7, 8, 9],
+    "min_stage": 41,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "column", "t": 0.5 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "shadow_dread_vanguard",
+    "name": "Büyük Boss Öncüsü",
+    "question": "Bölüm 50 Büyük Boss öncesi son direniş: her arketipi doğru sırayla çöz",
+    "realms": ["shadow"],
+    "slots": [8, 9, 10],
+    "min_stage": 41,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "rush", "air", "ranged"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.5, "archetype": "hopper" },
+      { "unit": "flyer", "count": 2, "lane": "top", "shape": "arc", "t": 0.8 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 130, "archetype": "seed_turret" }
+    ]
+  },
+  {
     "id": "frontline_patrol",
     "name": "Öncü Devriye",
     "question": "Düz şeritte yaklaşan ilk grubu temizle",
