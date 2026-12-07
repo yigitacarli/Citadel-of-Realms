@@ -111,6 +111,7 @@ Mechanical & feel upgrades inspired by Defender II/III analysis (original number
 
 ## Phase 6: Release
 - [x] **T6.1** Final name + logo + icon (replace the "Defender IV" placeholder everywhere; trademark risk) + remove temporary `# DEV:` unlocks. *Accept:* `project.godot`, `main.tscn`, `main_menu.tscn`, and `game/icon.svg` branded as **Citadel of Realms**; zero `# DEV:` hacks; `test_r51_main_menu.tscn` and `test_r04_dev_and_unlocks.tscn` pass.
+  - [x] Painted branding polish. The main menu uses a transparent 1920×1080 title emblem and the project uses a 1024×1024 app icon. `test_r51_main_menu.tscn` and `test_r81_visuals.tscn` pass.
 - [ ] **T6.2** Windows build on itch.io.
 - [ ] **T6.3** Google Play internal testing → release (privacy policy page, store listing).
 - [ ] **T6.4** iOS build on the Mac → TestFlight → App Store.

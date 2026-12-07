@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/ui/menu_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/title_logo.png" id="3_logo"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -54,22 +55,21 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 64.0
-offset_top = -180.0
+offset_top = -295.0
 offset_right = 676.0
-offset_bottom = 340.0
+offset_bottom = 315.0
 grow_vertical = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="LeftColumn"]
+[node name="TitleLogo" type="TextureRect" parent="LeftColumn"]
+custom_minimum_size = Vector2(566, 318)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.87, 0.44, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.04, 0.02, 0.96)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 70
-text = "CITADEL OF
-REALMS"
-horizontal_alignment = 1
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="PlayButton" type="Button" parent="LeftColumn"]
 layout_mode = 2

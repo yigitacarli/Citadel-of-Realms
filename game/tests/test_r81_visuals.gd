@@ -19,6 +19,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	AudioManager.set_audio_enabled(false)
 	_capture_dir = OS.get_environment("DEFENDER_R81_CAPTURE_DIR")
 	_expected_size = OS.get_environment("DEFENDER_R81_EXPECT_SIZE")
 	if not _capture_dir.is_empty():

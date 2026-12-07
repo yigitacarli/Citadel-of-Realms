@@ -7,6 +7,7 @@ var _failed: int = 0
 
 
 func _ready() -> void:
+	AudioManager.set_audio_enabled(false)
 	var original: Dictionary = GameState.to_save_dict()
 	await _test_single_unlock_rule()
 	await _test_main_menu_and_stage_select_no_dev_buttons()

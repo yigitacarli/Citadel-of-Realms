@@ -5,6 +5,7 @@ var _failed: int = 0
 
 
 func _ready() -> void:
+	AudioManager.set_audio_enabled(false)
 	var original: Dictionary = GameState.to_save_dict()
 	await _test_main_menu_layout_and_direct_play()
 	GameState.load_from_dict(original)
@@ -39,7 +40,13 @@ func _test_main_menu_layout_and_direct_play() -> void:
 	var set_btn: Button = menu.find_child("SettingsButton", true, false) as Button
 	var merch_btn: Button = menu.find_child("MerchantButton", true, false) as Button
 	var endless_btn: Button = menu.find_child("EndlessButton", true, false) as Button
+	var logo := menu.get_node("LeftColumn/TitleLogo") as TextureRect
+	var icon := load(str(ProjectSettings.get_setting("application/config/icon"))) as Texture2D
 
+	_check(logo.texture.get_size() == Vector2(1920, 1080), "title logo uses the 1920×1080 artwork")
+	_check(logo.mouse_filter == Control.MOUSE_FILTER_IGNORE, "title logo does not intercept input")
+	_check(logo.get_global_rect().end.y <= play_btn.get_global_rect().position.y, "title logo fits above OYNA")
+	_check(icon.get_size() == Vector2(1024, 1024), "project uses the 1024×1024 application icon")
 	_check(play_btn != null and play_btn.visible, "OYNA button visible")
 	_check(play_btn.text.contains("OYNA") and play_btn.text.contains("14") and play_btn.text.contains("Kızıl Çöl"), "OYNA displays next stage 14 and realm name")
 	_check(shop_btn != null and shop_btn.text == "Mağaza", "Mağaza button present")

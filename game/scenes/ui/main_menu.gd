@@ -9,7 +9,6 @@ const SettingsOverlayScript = preload("res://scenes/ui/settings_overlay.gd")
 
 @onready var _bg_art: TextureRect = $BgArt
 @onready var _left_col: VBoxContainer = $LeftColumn
-@onready var _title_label: Label = $LeftColumn/TitleLabel
 @onready var _currency_panel: PanelContainer = $TopCurrencyPanel
 @onready var _currency_row: HBoxContainer = $TopCurrencyPanel/CurrencyRow
 @onready var _play_btn: Button = $LeftColumn/PlayButton
@@ -30,7 +29,6 @@ var _settings_overlay: CanvasLayer = null
 
 func _ready() -> void:
 	_replace_left_shade_with_gradient()
-	_title_label.add_theme_font_override("font", FortressStyle.title_font())
 	FortressStyle.iron_strip(_currency_panel, 20.0, 10.0)
 
 	_merchant_btn.visible = false
