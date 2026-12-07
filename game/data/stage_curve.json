@@ -14,5 +14,8 @@
   "first_3star_gems": 3,
   "boss_first_gems": 10,
   "big_boss_hp_mult": 1.6,
-  "siege_gems": 25
+  "siege_gems": 25,
+  "long_range_bonus_px": 110.0,
+  "frenzied_hp_ratio": 0.5,
+  "frenzied_attack_mult": 1.35
 }

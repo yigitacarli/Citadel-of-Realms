@@ -37,6 +37,9 @@ func open_stage(stage_id: int) -> void:
 	if cycle > 1:
 		tags.append("Döngü %d (%s)" % [cycle, cycle_name])
 	_badges_lbl.text = "  •  ".join(tags)
+	var rules: Array = st.get("cycle_rules", []) as Array
+	if cycle >= StageGenerator.HIGH_CYCLE_START and not rules.is_empty():
+		_badges_lbl.text += "\n" + CampaignArt.cycle_rule_text(rules)
 
 	var stars: int = GameState.get_stage_stars(active_stage_id)
 	var star_str: String = ""

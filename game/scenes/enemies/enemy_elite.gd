@@ -7,12 +7,15 @@ const AFFIX_LABELS: Dictionary = {
 	"regen": "YENİLENEN",
 	"resilient": "DİRENÇLİ",
 	"splitter": "BÖLÜNEN",
+	"frenzied": "ÖFKELİ",
 }
 
 var enemy: EnemyBase = null
 var affix: String = ""
 var shield_hits_left: int = 0
 var _regen_accum: float = 0.0
+var _frenzy_hp_ratio: float = 0.0
+var _frenzy_attack_mult: float = 1.0
 var _badge_label: Label = null
 
 
@@ -33,6 +36,11 @@ func attach(target: EnemyBase, elite_affix: String) -> void:
 			enemy.stun_resist = clampf(enemy.stun_resist + 0.5, 0.0, 0.9)
 			enemy.freeze_resist = clampf(enemy.freeze_resist + 0.5, 0.0, 0.9)
 			enemy.knockback_resist = clampf(enemy.knockback_resist + 0.5, 0.0, 0.9)
+		"frenzied":
+			var curve: Dictionary = DataDB.get_stage_curve()
+			_frenzy_hp_ratio = float(curve.get("frenzied_hp_ratio", 0.0))
+			_frenzy_attack_mult = float(curve.get("frenzied_attack_mult", 1.0))
+			enemy.damaged.connect(_on_frenzied_damaged)
 
 	_badge_label = Label.new()
 	_badge_label.name = "EliteBadge"
@@ -65,3 +73,12 @@ func intercept_hit() -> bool:
 			_badge_label.text = "★ KALKAN (%d)" % shield_hits_left if shield_hits_left > 0 else "★ ELİT"
 		return true
 	return false
+
+
+func _on_frenzied_damaged(_world_pos: Vector2, _amount: int, _is_crit: bool) -> void:
+	if enemy.current_hp <= 0 or float(enemy.current_hp) > float(enemy.max_hp) * _frenzy_hp_ratio:
+		return
+	enemy.damaged.disconnect(_on_frenzied_damaged)
+	enemy.atk = roundi(float(enemy.atk) * _frenzy_attack_mult)
+	_badge_label.text = "★ ÖFKELİ!"
+	_badge_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.26))

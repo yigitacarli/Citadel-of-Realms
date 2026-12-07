@@ -107,7 +107,8 @@ Mechanical & feel upgrades inspired by Defender II/III analysis (original number
 - [x] **C2** Snow, Volcano, Shadow (+ big boss 50). *Accept:* 10 encounters each (2 signature), 3 bosses with personalities/telegraphs/trophies, Big Boss 50 verified, `test_c2_content_pack.tscn` and `test_stage_engine.tscn` pass.
 - [x] **C3** Steampunk, Cyberpunk, Cosmic (cycle 1 complete). *Accept:* 10 encounters each (2 signature), all 8 Cycle 1 realms handcrafted (80 realm encounters total), 3 bosses & trophies valid, `test_c3_content_pack.tscn` and `test_stage_engine.tscn` pass.
 - [x] **C4** Cycles 2–3 rules & atmospheres, Siege 100, +10 mixed encounters. *Accept:* 10 C4 mixed encounters (`min_stage: 81`), Cycle 2 moonlight & Cycle 3 storm lightning atmospheres, Siege 100 pincer + 2 catapults + dual boss, `test_c4_cycles_and_siege100.tscn` and `test_stage_engine.tscn` pass.
-- [ ] **C5+** One cycle rule + 8–12 encounters + 1 elite affix each.
+- [x] **C5** Long Range cycle rule, Frenzied elite affix and 10 cross-realm encounters from stage 401. *Accept:* `test_c5_content_pack.tscn` and `test_stage_engine.tscn` pass.
+- [ ] **C6+** One cycle rule + 8–12 encounters + 1 elite affix per pack.
 
 ## Phase 6: Release
 - [x] **T6.1** Final name + logo + icon (replace the "Defender IV" placeholder everywhere; trademark risk) + remove temporary `# DEV:` unlocks. *Accept:* `project.godot`, `main.tscn`, `main_menu.tscn`, and `game/icon.svg` branded as **Citadel of Realms**; zero `# DEV:` hacks; `test_r51_main_menu.tscn` and `test_r04_dev_and_unlocks.tscn` pass.

@@ -5,8 +5,11 @@ const REALMS_PER_CYCLE: int = 8
 const STAGES_PER_REALM: int = 10
 const STAGES_PER_CYCLE: int = REALMS_PER_CYCLE * STAGES_PER_REALM
 const DEFAULT_DISPLAY_STAGES: int = 500
+const HIGH_CYCLE_START: int = 6
+const FIRST_HIGH_CYCLE_STAGE: int = (HIGH_CYCLE_START - 1) * STAGES_PER_CYCLE + 1
 const ELITE_AFFIXES: Array[String] = ["shielded", "fast", "regen", "resilient", "splitter"]
-const EXTRA_CYCLE_RULES: Array[String] = ["elites_in_pool", "cross_realm_mix", "boss_phase2_all", "shielded_variants", "fog", "haste", "regen_aura"]
+const HIGH_CYCLE_ELITE_AFFIXES: Array[String] = ["frenzied"]
+const EXTRA_CYCLE_RULES: Array[String] = ["elites_in_pool", "cross_realm_mix", "boss_phase2_all", "shielded_variants", "fog", "haste", "regen_aura", "long_range"]
 
 const LANE_Y: Dictionary = {
 	"top": 230.0,
@@ -104,6 +107,9 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 	var elite_quota: int = int(role.get("elites", 0))
 	if "elites_in_pool" in cycle_rules and not is_boss:
 		elite_quota = maxi(elite_quota, 1)
+	var elite_affixes: Array[String] = ELITE_AFFIXES
+	if cycle >= HIGH_CYCLE_START:
+		elite_affixes = ELITE_AFFIXES + HIGH_CYCLE_ELITE_AFFIXES
 
 	var pool: Array[Dictionary] = _build_encounter_pool(db, realm_id, slot, n, cycle_rules)
 	var recent_ids: Array[String] = []
@@ -137,7 +143,7 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 			for _e in range(assign_here):
 				var idx: int = rng.randi_range(0, timed_spawns.size() - 1)
 				timed_spawns[idx]["elite"] = true
-				timed_spawns[idx]["affix"] = ELITE_AFFIXES[rng.randi_range(0, ELITE_AFFIXES.size() - 1)]
+				timed_spawns[idx]["affix"] = elite_affixes[rng.randi_range(0, elite_affixes.size() - 1)]
 				elites_left -= 1
 
 		StageP2Helpers.fill_wave_gaps(timed_spawns, realm, n, per_wave_target_s, rng)
@@ -201,13 +207,15 @@ static func _build_encounter_pool(db: Node, realm_id: String, slot: int, stage_i
 	var exact: Array[Dictionary] = []
 	var realm_ok: Array[Dictionary] = []
 	var wildcard: Array[Dictionary] = []
+	var high_cycle: bool = stage_id >= FIRST_HIGH_CYCLE_STAGE
 	for enc in all_encs:
 		var realms_arr: Array = enc.get("realms", ["*"]) as Array
 		var slots_arr: Array = enc.get("slots", []) as Array
 		var min_st: int = int(enc.get("min_stage", 1))
 		var is_dedicated: bool = realm_id in realms_arr
 		var matches_realm: bool = is_dedicated or ("*" in realms_arr)
-		var matches_slot: bool = slots_arr.is_empty() or (slot in slots_arr)
+		# JSON slots are floats. Preserve the original encounter pools in cycles 1–5.
+		var matches_slot: bool = slots_arr.is_empty() or (slot in slots_arr) or (high_cycle and float(slot) in slots_arr)
 		if is_dedicated and matches_slot and min_st <= stage_id:
 			realm_exact.append(enc)
 		if stage_id >= 81 and ("*" in realms_arr) and min_st >= 81 and matches_slot and min_st <= stage_id:

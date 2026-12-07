@@ -320,7 +320,8 @@ func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.
 		enemy.add_child(arch_node)
 		arch_node.attach(enemy, eff_arch)
 	if not _endless_mode and not _cycle_rules.is_empty():
-		CycleRules.apply_on_enemy_spawn(enemy, _cycle_rules)
+		var uses_standard_attack: bool = not is_boss and not is_siege_engine and eff_arch != "seed_turret"
+		CycleRules.apply_on_enemy_spawn(enemy, _cycle_rules, uses_standard_attack)
 	_alive_count += 1
 	enemy.died.connect(_on_enemy_died)
 	enemy_spawned.emit(enemy)
@@ -340,11 +341,16 @@ func _on_enemy_died(enemy: EnemyBase, _gold: int) -> void:
 	if enemy != null and bool(enemy.get_meta("is_siege_engine", false)):
 		siege_engine_destroyed.emit(enemy)
 	if enemy != null and enemy.is_elite and enemy.elite_affix == "splitter" and _running:
-		for dy in [-36.0, 36.0]:
-			var copy: EnemyBase = _spawn_enemy(enemy.enemy_id, false, clampf(enemy.position.y + dy, 170.0, 910.0), 0.0, false, "", 0.45)
-			if copy != null:
-				copy.position.x = enemy.position.x + 24.0
-				_wave_total_enemies += 1
+		# Arrow hits can kill during a physics query. Spawn the copies on the next wave tick.
+		for dy in [36.0, -36.0]:
+			_spawn_queue.push_front({
+				"enemy": enemy.enemy_id,
+				"time": _wave_clock,
+				"y": clampf(enemy.position.y + dy, 170.0, 910.0),
+				"offset_x": enemy.position.x + 24.0 - SPAWN_X,
+				"hp_scale": 0.45,
+			})
+			_wave_total_enemies += 1
 	_wave_defeated_enemies += 1
 	wave_progress_changed.emit(get_stage_progress_ratio())
 	if enemy != null and enemy.has_sprite_animation():

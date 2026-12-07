@@ -11,6 +11,7 @@ const RULE_LABELS := {
 	"fog": "Sınırlı görüş",
 	"haste": "Hızlı düşmanlar",
 	"regen_aura": "Can yenileyen düşmanlar",
+	"long_range": "Uzun menzilli düşmanlar",
 }
 
 

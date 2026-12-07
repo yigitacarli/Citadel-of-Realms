@@ -7,7 +7,7 @@ const REGEN_AURA_RADIUS: float = 240.0
 const REGEN_AURA_INTERVAL: float = 2.0
 
 
-static func apply_on_enemy_spawn(enemy: EnemyBase, rules: Array) -> void:
+static func apply_on_enemy_spawn(enemy: EnemyBase, rules: Array, uses_standard_attack: bool = true) -> void:
 	if enemy == null or rules.is_empty():
 		return
 	if "shielded_variants" in rules:
@@ -19,6 +19,8 @@ static func apply_on_enemy_spawn(enemy: EnemyBase, rules: Array) -> void:
 		_apply_fog_alpha(enemy)
 	if "regen_aura" in rules and enemy.ranged:
 		enemy.set_meta("regen_aura_timer", REGEN_AURA_INTERVAL)
+	if "long_range" in rules and enemy.ranged and uses_standard_attack:
+		_extend_attack_range(enemy)
 
 
 static func tick_battle_rules(entities: Node2D, rules: Array, delta: float) -> void:
@@ -52,6 +54,12 @@ static func tick_battle_rules(entities: Node2D, rules: Array, delta: float) -> v
 						var heal: int = maxi(1, int(round(float(ally.max_hp) * 0.03)))
 						ally.current_hp = mini(ally.max_hp, ally.current_hp + heal)
 			healer.set_meta("regen_aura_timer", t)
+
+
+static func _extend_attack_range(enemy: EnemyBase) -> void:
+	var bonus_px: float = float(DataDB.get_stage_curve().get("long_range_bonus_px", 0.0))
+	enemy.attack_range += bonus_px
+	enemy.wall_stop_x += bonus_px
 
 
 static func _apply_fog_alpha(enemy: EnemyBase) -> void:

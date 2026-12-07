@@ -122,6 +122,8 @@ Her normal düşman elit olabilir: **can ×3, boyut ×1,25, altın renkli parlam
 `Kalkanlı` (ilk 3 isabeti yok sayar) · `Hızlı` (+%35 hız) · `Yenilenen` (saniyede %2 can) · `Dirençli` (durum etkileri yarı süre) · `Bölünen` (ölünce 2 küçük kopya).
 Özellik adı düşmanın can çubuğunun üstünde görünür.
 
+**C5, Döngü 6+ — Öfkeli:** Canı yarıya inen elitin saldırı hasarı kalan ömrü boyunca %35 artar. Etki bir kez tetiklenir ve can çubuğunun üstündeki `ÖFKELİ!` yazısı turuncuya döner.
+
 ## 8. Bosslar (`data/bosses.json`)
 ```json
 {
@@ -159,8 +161,9 @@ Her normal düşman elit olabilir: **can ×3, boyut ×1,25, altın renkli parlam
 | `fog` | Sağ %35'lik bölgede düşmanlar silik görünür |
 | `haste` | Tüm düşmanlar +%10 hız |
 | `regen_aura` | Destek düşmanları çevresini iyileştirir |
+| `long_range` | Normal menzilli düşmanlar surdan 110 tasarım pikseli daha uzakta durup ateş eder. Boss, mancınık ve tohum-kulelerin saldırı mesafesi değişmez. |
 
-**Takvim:** Döngü 2 Gece (`elites_in_pool`) · 3 Fırtına (`cross_realm_mix`) · 4 Kan Ayı (`boss_phase2_all`) · 5 Sis (`fog` + `shielded_variants`) · 6+: Atmosferler sırayla döner. Kurallardan 2'si tohumla birleştirilir, `haste` ve `regen_aura` da havuza girer.
+**Takvim:** Döngü 2 Gece (`elites_in_pool`) · 3 Fırtına (`cross_realm_mix`) · 4 Kan Ayı (`boss_phase2_all`) · 5 Sis (`fog` + `shielded_variants`) · 6+: Atmosferler sırayla döner. Bölüm tohumu havuzdan 2 farklı kural seçer. Bu havuzda `haste`, `regen_aura` ve C5'in `long_range` kuralı da bulunur.
 
 Diyar sur ve arka plan çizimleri döngülerde **aynen kullanılır**. Fark atmosfer katmanından gelir (`realm_atmosphere.gd`).
 
@@ -200,4 +203,5 @@ Her paket = 1 ROADMAP maddesi = 1 commit (`feat(C1): content pack 1 — forest &
 - **Paket 2 (C2):** Zirve, Volkan, Mezarlık: diyar başına 10 parça, 3 boss, Büyük Boss 50.
 - **Paket 3 (C3):** Buhar, Siber, Kozmik: diyar başına 10 parça, 3 boss. Döngü 1 tamam.
 - **Paket 4 (C4):** Döngü 2–3 kuralları ve atmosferleri, Kale Kuşatması (100), +10 karma parça.
-- **Paket 5+ (C5…):** Her biri 1 döngü kuralı + 8–12 yeni parça + 1 yeni elit özellik.
+- **Paket 5 (C5):** Bölüm 401'den itibaren 10 diyarlar arası karma parça, Uzun Menzil döngü kuralı ve Öfkeli elit özelliği. Bu bölümlerde seçilen kurallar sefer haritasındaki bölüm kartında gösterilir.
+- **Paket 6+ (C6…):** Her biri 1 döngü kuralı + 8–12 yeni parça + 1 yeni elit özellik.

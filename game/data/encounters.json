@@ -1579,5 +1579,161 @@
       { "unit": "flyer", "count": 3, "lane": "pincer", "shape": "arc", "t": 0.75 },
       { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 130, "archetype": "seed_turret" }
     ]
+  },
+  {
+    "id": "c5_glacial_switchback",
+    "name": "Buz Geçidi",
+    "question": "Önce alt geçitteki nişancıları vur, ardından üstten gelen akıncıları dondur.",
+    "realms": ["*"],
+    "slots": [1, 2, 3, 6, 8],
+    "min_stage": 401,
+    "cost": 5,
+    "duration_s": 11,
+    "tags": ["ranged", "rush", "signature"],
+    "spawns": [
+      { "unit": "snow_ranged", "count": 2, "lane": "lower", "shape": "column", "t": 0.0 },
+      { "unit": "shadow_runner", "count": 4, "lane": "upper", "shape": "wedge", "t": 1.8 }
+    ]
+  },
+  {
+    "id": "c5_forge_and_ash",
+    "name": "Ocak ve Kül",
+    "question": "Ağırların arkasındaki nişancıları alan büyüsüyle durdururken alt koridoru hendekle tut.",
+    "realms": ["*"],
+    "slots": [2, 4, 6, 8, 10],
+    "min_stage": 401,
+    "cost": 7,
+    "duration_s": 14,
+    "tags": ["armor", "ranged"],
+    "spawns": [
+      { "unit": "volcano_tank", "count": 2, "lane": "lower", "shape": "line", "t": 0.0 },
+      { "unit": "steampunk_ranged", "count": 3, "lane": "lower", "shape": "column", "t": 1.4, "offset_x": 140 },
+      { "unit": "volcano_grunt", "count": 2, "lane": "upper", "shape": "line", "t": 2.6 }
+    ]
+  },
+  {
+    "id": "c5_eclipse_flock",
+    "name": "Tutulma Sürüsü",
+    "question": "Yerdeki sürüyü sura bırakmadan gök akınını zincir şimşekle dağıt.",
+    "realms": ["*"],
+    "slots": [1, 3, 5, 7, 9],
+    "min_stage": 401,
+    "cost": 6,
+    "duration_s": 12,
+    "tags": ["swarm", "air", "signature"],
+    "spawns": [
+      { "unit": "shadow_grunt", "count": 5, "lane": "mid", "shape": "wedge", "t": 0.0 },
+      { "unit": "cosmic_flyer", "count": 4, "lane": "spread", "shape": "arc", "t": 1.7 }
+    ]
+  },
+  {
+    "id": "c5_mirror_battery",
+    "name": "Ayna Bataryası",
+    "question": "Karşı koridorlardaki iki bataryayı sırayla vur, tank için zırh delişini sakla.",
+    "realms": ["*"],
+    "slots": [3, 4, 7, 8, 10],
+    "min_stage": 401,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["pincer", "ranged", "armor"],
+    "spawns": [
+      { "unit": "cyberpunk_ranged", "count": 2, "lane": "top", "shape": "line", "t": 0.0, "offset_x": 95 },
+      { "unit": "steampunk_ranged", "count": 2, "lane": "bottom", "shape": "line", "t": 1.9, "offset_x": 95 },
+      { "unit": "snow_tank", "count": 2, "lane": "mid", "shape": "column", "t": 2.8 }
+    ]
+  },
+  {
+    "id": "c5_glass_corridor",
+    "name": "Cam Koridor",
+    "question": "Hendeği aşan öncülere buz kullanıp alt şeritteki ağırları yavaşlat.",
+    "realms": ["*"],
+    "slots": [2, 5, 6, 8, 9],
+    "min_stage": 401,
+    "cost": 6,
+    "duration_s": 12,
+    "tags": ["rush", "armor"],
+    "spawns": [
+      { "unit": "desert_runner", "count": 3, "lane": "upper", "shape": "scatter", "t": 0.0, "archetype": "hopper" },
+      { "unit": "cyberpunk_tank", "count": 2, "lane": "lower", "shape": "column", "t": 1.4 },
+      { "unit": "snow_runner", "count": 2, "lane": "mid", "shape": "line", "t": 2.5 }
+    ]
+  },
+  {
+    "id": "c5_canopy_ambush",
+    "name": "Gölgelik Baskını",
+    "question": "Üstteki uçanları koniyle yavaşlatıp alt hatta kısa aralıkla gelen akıncıları indir.",
+    "realms": ["*"],
+    "slots": [2, 3, 5, 6, 9],
+    "min_stage": 401,
+    "cost": 5,
+    "duration_s": 11,
+    "tags": ["air", "rush", "pincer"],
+    "spawns": [
+      { "unit": "volcano_flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "cosmic_runner", "count": 4, "lane": "bottom", "shape": "column", "t": 1.8 }
+    ]
+  },
+  {
+    "id": "c5_buried_beacon",
+    "name": "Gömülü Fener",
+    "question": "Merkezde kök salan tohum-kuleleri büyüyle kırarken kanatlardaki piyadeyi sırayla süpür.",
+    "realms": ["*"],
+    "slots": [4, 6, 7, 8, 10],
+    "min_stage": 401,
+    "cost": 7,
+    "duration_s": 14,
+    "tags": ["support", "swarm", "pincer"],
+    "spawns": [
+      { "unit": "snow_ranged", "count": 2, "lane": "mid", "shape": "line", "t": 0.0, "archetype": "seed_turret" },
+      { "unit": "desert_grunt", "count": 4, "lane": "top", "shape": "wedge", "t": 1.2 },
+      { "unit": "volcano_grunt", "count": 3, "lane": "bottom", "shape": "line", "t": 2.3 }
+    ]
+  },
+  {
+    "id": "c5_clockwork_tide",
+    "name": "Dişli Gelgiti",
+    "question": "İlk kalabalığı dağıtıp ikinci dalgadaki hızlıların gelişine buz konisi sakla.",
+    "realms": ["*"],
+    "slots": [2, 3, 5, 7, 9],
+    "min_stage": 401,
+    "cost": 6,
+    "duration_s": 13,
+    "tags": ["swarm", "rush"],
+    "spawns": [
+      { "unit": "steampunk_grunt", "count": 6, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "shadow_runner", "count": 4, "lane": "mid", "shape": "column", "t": 3.3 }
+    ]
+  },
+  {
+    "id": "c5_astral_rampart",
+    "name": "Yıldız Burcu",
+    "question": "Menzillileri öncelikleyip tankların arkasından gelen uçanları yayı çevirerek takip et.",
+    "realms": ["*"],
+    "slots": [4, 6, 8, 9, 10],
+    "min_stage": 401,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "air", "ranged"],
+    "spawns": [
+      { "unit": "cosmic_tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "desert_ranged", "count": 2, "lane": "mid", "shape": "column", "t": 1.3, "offset_x": 135 },
+      { "unit": "cyberpunk_flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 2.5 }
+    ]
+  },
+  {
+    "id": "c5_iron_comet",
+    "name": "Demir Kuyrukluyıldız",
+    "question": "Üstteki hızlı birimleri hemen durdur, alt koridordaki ağır ve tohum-kule için alan büyüsü ayır.",
+    "realms": ["*"],
+    "slots": [7, 8, 9, 10],
+    "min_stage": 401,
+    "cost": 8,
+    "duration_s": 17,
+    "tags": ["elite_host", "rush", "support"],
+    "spawns": [
+      { "unit": "cosmic_runner", "count": 4, "lane": "upper", "shape": "wedge", "t": 0.0 },
+      { "unit": "steampunk_tank", "count": 2, "lane": "lower", "shape": "line", "t": 1.5 },
+      { "unit": "shadow_ranged", "count": 2, "lane": "lower", "shape": "column", "t": 2.4, "offset_x": 110, "archetype": "seed_turret" }
+    ]
   }
 ]
