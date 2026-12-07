@@ -75,6 +75,8 @@ static func handle_stage_victory(battle: BattleScene) -> void:
 		"stage_gold": stage_bonus_gold,
 		"is_first_clear": bool(reward.get("is_first_clear", false)),
 		"gem_reasons": gem_reasons,
+		"damage_stats": battle._damage_stats.duplicate(),
+		"best_streak": battle._best_kill_streak,
 	}
 	battle.result_screen.show_result(true, stars, battle._kills, saved_gold_delta, true, bonus_gems, meta)
 
@@ -97,7 +99,12 @@ static func handle_defeat(battle: BattleScene) -> void:
 		var rewards: Dictionary = EndlessWaveGen.compute_endless_rewards(battle._endless_waves_cleared, battle._kills)
 		var total_gold: int = battle._gold_earned + int(rewards.get("gold", 0))
 		var bonus_gems: int = int(rewards.get("gems", 0))
-		var loot: Dictionary = {"materials": rewards.get("materials", {}), "relic_shards": {}}
+		var loot: Dictionary = {
+			"materials": rewards.get("materials", {}),
+			"relic_shards": {},
+			"damage_stats": battle._damage_stats.duplicate(),
+			"best_streak": battle._best_kill_streak,
+		}
 		var saved_gold_delta: int = commit_session_currencies(battle, total_gold, bonus_gems, false)
 		GameState.apply_loot_bundle(loot)
 		SaveManager.save_game()
@@ -114,6 +121,8 @@ static func handle_defeat(battle: BattleScene) -> void:
 		"kill_gold": defeat_saved_gold,
 		"stage_gold": 0,
 		"defeat_hint": pick_defeat_hint(battle),
+		"damage_stats": battle._damage_stats.duplicate(),
+		"best_streak": battle._best_kill_streak,
 	}
 	battle.result_screen.show_result(false, 0, battle._kills, defeat_saved_gold, false, 0, defeat_meta)
 

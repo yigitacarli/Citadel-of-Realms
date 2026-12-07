@@ -11,6 +11,11 @@ var _dev_tools_enabled: bool = false
 var _allow_reset: bool = true
 var _music_btn: Button = null
 var _sfx_btn: Button = null
+var _music_slider: HSlider = null
+var _music_vol_lbl: Label = null
+var _sfx_slider: HSlider = null
+var _sfx_vol_lbl: Label = null
+var _shake_btn: Button = null
 var _reset_frame: PanelContainer = null
 var _reset_start_btn: Button = null
 var _reset_step1_box: VBoxContainer = null
@@ -113,6 +118,8 @@ func _build_ui() -> void:
 	_sfx_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	audio_row.add_child(_sfx_btn)
 
+	_build_volume_and_feel_controls(vbox)
+
 	_build_reset_section(vbox)
 	_build_dev_section(vbox)
 
@@ -120,6 +127,50 @@ func _build_ui() -> void:
 	vbox.add_child(_status_lbl)
 	_sync_audio_buttons()
 	_sync_dev_section()
+
+
+func _build_volume_and_feel_controls(parent: VBoxContainer) -> void:
+	var box := PanelContainer.new()
+	FortressStyle.iron_strip(box, 18.0, 14.0)
+	parent.add_child(box)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	box.add_child(vb)
+
+	var m_row := HBoxContainer.new()
+	m_row.add_theme_constant_override("separation", 14)
+	_music_vol_lbl = FortressStyle.label("Müzik Ses: %100", 18, Color(0.92, 0.90, 0.84))
+	_music_vol_lbl.custom_minimum_size = Vector2(180, 0)
+	m_row.add_child(_music_vol_lbl)
+	_music_slider = HSlider.new()
+	_music_slider.name = "MusicVolumeSlider"
+	_music_slider.min_value = 0.0
+	_music_slider.max_value = 100.0
+	_music_slider.step = 5.0
+	_music_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_music_slider.custom_minimum_size = Vector2(0, 32)
+	_music_slider.value_changed.connect(_on_music_volume_changed)
+	m_row.add_child(_music_slider)
+	vb.add_child(m_row)
+
+	var s_row := HBoxContainer.new()
+	s_row.add_theme_constant_override("separation", 14)
+	_sfx_vol_lbl = FortressStyle.label("Efekt Ses: %100", 18, Color(0.92, 0.90, 0.84))
+	_sfx_vol_lbl.custom_minimum_size = Vector2(180, 0)
+	s_row.add_child(_sfx_vol_lbl)
+	_sfx_slider = HSlider.new()
+	_sfx_slider.name = "SfxVolumeSlider"
+	_sfx_slider.min_value = 0.0
+	_sfx_slider.max_value = 100.0
+	_sfx_slider.step = 5.0
+	_sfx_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sfx_slider.custom_minimum_size = Vector2(0, 32)
+	_sfx_slider.value_changed.connect(_on_sfx_volume_changed)
+	s_row.add_child(_sfx_slider)
+	vb.add_child(s_row)
+
+	_shake_btn = _make_btn("ScreenShakeToggleButton", "", false, Vector2(0, 54), 18, _on_toggle_screen_shake)
+	vb.add_child(_shake_btn)
 
 
 func _build_reset_section(parent: VBoxContainer) -> void:
@@ -208,6 +259,18 @@ func _sync_audio_buttons() -> void:
 		_music_btn.text = "Müzik: Açık" if AudioManager.music_enabled else "Müzik: Kapalı"
 	if _sfx_btn != null:
 		_sfx_btn.text = "Ses Efektleri: Açık" if AudioManager.sfx_enabled else "Ses Efektleri: Kapalı"
+	var m_pct: int = int(round(AudioManager.music_volume * 100.0))
+	var s_pct: int = int(round(AudioManager.sfx_volume * 100.0))
+	if _music_vol_lbl != null:
+		_music_vol_lbl.text = "Müzik Ses: %%%d" % m_pct
+	if _music_slider != null:
+		_music_slider.set_value_no_signal(float(m_pct))
+	if _sfx_vol_lbl != null:
+		_sfx_vol_lbl.text = "Efekt Ses: %%%d" % s_pct
+	if _sfx_slider != null:
+		_sfx_slider.set_value_no_signal(float(s_pct))
+	if _shake_btn != null:
+		_shake_btn.text = "Ekran Sarsıntısı: Açık" if GameState.is_screen_shake_enabled() else "Ekran Sarsıntısı: Kapalı"
 
 
 func _sync_dev_section() -> void:
@@ -233,14 +296,41 @@ func _reset_confirm_flow() -> void:
 
 func _on_toggle_music() -> void:
 	AudioManager.set_music_enabled(not AudioManager.music_enabled)
+	GameState.set_setting("music_enabled", AudioManager.music_enabled)
+	SaveManager.save_game()
 	AudioManager.play_sfx("ui_click", -4.0, 0.04)
 	_sync_audio_buttons()
 
 
 func _on_toggle_sfx() -> void:
 	AudioManager.set_sfx_enabled(not AudioManager.sfx_enabled)
+	GameState.set_setting("sfx_enabled", AudioManager.sfx_enabled)
+	SaveManager.save_game()
 	if AudioManager.sfx_enabled:
 		AudioManager.play_sfx("ui_click", -4.0, 0.04)
+	_sync_audio_buttons()
+
+
+func _on_music_volume_changed(val: float) -> void:
+	AudioManager.set_music_volume(val / 100.0)
+	GameState.set_setting("music_volume", AudioManager.music_volume)
+	SaveManager.save_game()
+	if _music_vol_lbl != null:
+		_music_vol_lbl.text = "Müzik Ses: %%%d" % int(round(val))
+
+
+func _on_sfx_volume_changed(val: float) -> void:
+	AudioManager.set_sfx_volume(val / 100.0)
+	GameState.set_setting("sfx_volume", AudioManager.sfx_volume)
+	SaveManager.save_game()
+	if _sfx_vol_lbl != null:
+		_sfx_vol_lbl.text = "Efekt Ses: %%%d" % int(round(val))
+
+
+func _on_toggle_screen_shake() -> void:
+	GameState.set_setting("screen_shake", not GameState.is_screen_shake_enabled())
+	SaveManager.save_game()
+	AudioManager.play_sfx("ui_click", -4.0, 0.04)
 	_sync_audio_buttons()
 
 

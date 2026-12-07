@@ -5,6 +5,8 @@ const SFX_DIR := "res://assets/audio/"
 
 var sfx_enabled: bool = true
 var music_enabled: bool = true
+var sfx_volume: float = 1.0
+var music_volume: float = 1.0
 
 var _players: Array[AudioStreamPlayer] = []
 var _streams: Dictionary = {}
@@ -12,6 +14,7 @@ var _last_played_ms: Dictionary = {}
 var _next_idx: int = 0
 var _music_player: AudioStreamPlayer = null
 var _current_music: String = ""
+var _base_music_db: float = -14.0
 
 
 func _ready() -> void:
@@ -60,7 +63,7 @@ func _preload_all() -> void:
 
 
 func play_sfx(sfx_name: String, volume_db: float = -4.0, pitch_jitter: float = 0.06) -> void:
-	if not sfx_enabled or not _streams.has(sfx_name):
+	if not sfx_enabled or sfx_volume <= 0.01 or not _streams.has(sfx_name):
 		return
 	var now_ms: int = Time.get_ticks_msec()
 	var min_gap_ms: int = 45 if sfx_name in ["hit", "bow_shot", "turret_shot"] else 25
@@ -70,7 +73,7 @@ func play_sfx(sfx_name: String, volume_db: float = -4.0, pitch_jitter: float = 0
 	var player: AudioStreamPlayer = _players[_next_idx]
 	_next_idx = (_next_idx + 1) % POOL_SIZE
 	player.stream = _streams[sfx_name] as AudioStream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + linear_to_db(clampf(sfx_volume, 0.01, 1.0))
 	player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter) if pitch_jitter > 0.0 else 1.0
 	player.play()
 
@@ -78,13 +81,15 @@ func play_sfx(sfx_name: String, volume_db: float = -4.0, pitch_jitter: float = 0
 func play_music(track_name: String, volume_db: float = -14.0) -> void:
 	if not _streams.has(track_name):
 		return
+	_base_music_db = volume_db
+	var eff_db: float = _effective_music_db()
 	if _current_music == track_name and _music_player.playing:
-		_music_player.volume_db = volume_db
+		_music_player.volume_db = eff_db
 		return
 	_current_music = track_name
 	_music_player.stream = _streams[track_name] as AudioStream
-	_music_player.volume_db = volume_db
-	if music_enabled:
+	_music_player.volume_db = eff_db
+	if music_enabled and music_volume > 0.01:
 		_music_player.play()
 
 
@@ -105,10 +110,38 @@ func set_sfx_enabled(enabled: bool) -> void:
 
 func set_music_enabled(enabled: bool) -> void:
 	music_enabled = enabled
-	if not music_enabled and _music_player != null:
+	if (not music_enabled or music_volume <= 0.01) and _music_player != null:
 		_music_player.stop()
-	elif music_enabled and not _current_music.is_empty() and _music_player != null and not _music_player.playing:
+	elif music_enabled and music_volume > 0.01 and not _current_music.is_empty() and _music_player != null and not _music_player.playing:
+		_music_player.volume_db = _effective_music_db()
 		_music_player.play()
+
+
+func set_music_volume(val: float) -> void:
+	music_volume = clampf(val, 0.0, 1.0)
+	if _music_player == null:
+		return
+	if music_volume <= 0.01:
+		_music_player.stop()
+	else:
+		_music_player.volume_db = _effective_music_db()
+		if music_enabled and not _current_music.is_empty() and not _music_player.playing:
+			_music_player.play()
+
+
+func set_sfx_volume(val: float) -> void:
+	sfx_volume = clampf(val, 0.0, 1.0)
+
+
+func apply_settings(cfg: Dictionary) -> void:
+	set_sfx_enabled(bool(cfg.get("sfx_enabled", true)))
+	set_sfx_volume(float(cfg.get("sfx_volume", 1.0)))
+	set_music_volume(float(cfg.get("music_volume", 1.0)))
+	set_music_enabled(bool(cfg.get("music_enabled", true)))
+
+
+func _effective_music_db() -> float:
+	return _base_music_db + linear_to_db(clampf(music_volume, 0.01, 1.0))
 
 
 func _on_music_finished() -> void:

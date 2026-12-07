@@ -5,11 +5,19 @@ signal battle_requested(stage_id: int)
 signal shop_requested
 signal closed
 
+const PERSONALITY_BADGES: Dictionary = {
+	"barrier": "🛡 Boss: Bariyer (Büyüyle Kır)",
+	"dasher": "⚡ Boss: Atılgan (Buz/Rüzgâr)",
+	"summoner": "☠ Boss: Çağırıcı (Alan Büyüsü)",
+	"barrage": "💣 Boss: Topçu (Salvo Kes)",
+}
+
 var active_stage_id: int = 1
 var _title_lbl: Label
 var _badges_lbl: Label
 var _stars_lbl: Label
 var _enemies_row: HBoxContainer
+var _threat_tags_lbl: Label
 var _reward_lbl: Label
 var _start_btn: Button
 
@@ -113,6 +121,11 @@ func _build_ui() -> void:
 	_enemies_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_enemies_row.add_theme_constant_override("separation", 14)
 	ev.add_child(_enemies_row)
+	_threat_tags_lbl = FortressStyle.label("", 20, Color(1.0, 0.84, 0.46), true)
+	_threat_tags_lbl.name = "ThreatTagsLabel"
+	_threat_tags_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_threat_tags_lbl.visible = false
+	ev.add_child(_threat_tags_lbl)
 	vbox.add_child(enemy_box)
 
 	_reward_lbl = FortressStyle.label("", 27, Color(0.96, 0.92, 0.78), true)
@@ -185,6 +198,48 @@ func _populate_enemy_preview(st: Dictionary) -> void:
 		var lbl := FortressStyle.label(("☠ " if is_b else "• ") + str(edef.get("name", eid)), 22, Color(1.0, 0.72, 0.52) if is_b else Color(0.94, 0.92, 0.86))
 		chip.add_child(lbl)
 		_enemies_row.add_child(chip)
+
+	_populate_threat_badges(st)
+
+
+func _populate_threat_badges(st: Dictionary) -> void:
+	if _threat_tags_lbl == null:
+		return
+	var tags: PackedStringArray = []
+	var bcfg: Dictionary = st.get("boss_config", {}) as Dictionary if st.get("boss_config") is Dictionary else {}
+	var pers: String = str(bcfg.get("personality", ""))
+	if not pers.is_empty() and PERSONALITY_BADGES.has(pers):
+		tags.append(str(PERSONALITY_BADGES[pers]))
+	if st.get("escort_boss", null) != null and not str(st.get("escort_boss", "")).is_empty():
+		tags.append("⚔ Çift Boss")
+
+	var has_siege: bool = bool(st.get("is_siege", false))
+	var has_hopper: bool = false
+	var has_seed: bool = false
+	var has_elite: bool = false
+	for w in (st.get("waves", []) as Array):
+		for sp in ((w as Dictionary).get("timed_spawns", []) as Array):
+			var d: Dictionary = sp as Dictionary
+			if bool(d.get("is_siege_engine", false)):
+				has_siege = true
+			if bool(d.get("elite", false)):
+				has_elite = true
+			var arch: String = str(d.get("archetype", ""))
+			if arch == "hopper":
+				has_hopper = true
+			elif arch == "seed_turret":
+				has_seed = true
+	if has_siege:
+		tags.append("⚙ Mancınık")
+	if has_hopper:
+		tags.append("⤴ Zıplayan")
+	if has_seed:
+		tags.append("◉ Kule-Tohum")
+	if has_elite:
+		tags.append("★ Elit")
+
+	_threat_tags_lbl.text = "   •   ".join(tags)
+	_threat_tags_lbl.visible = not tags.is_empty()
 
 
 func _populate_reward_preview(stage_id: int, _st: Dictionary) -> void:

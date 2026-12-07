@@ -87,6 +87,7 @@ static func apply_tier_effects(
 			for i in range(mini(tier, candidates.size())):
 				var t: EnemyBase = candidates[i]
 				if t.state != EnemyBase.State.DEAD:
+					t.set_meta("dmg_src", "spell")
 					t.take_hit(chain_dmg, 6.0, "wind", false)
 					extra_hits += 1
 					if projectiles_container != null:
@@ -101,8 +102,9 @@ static func apply_tier_effects(
 					VfxHelper.spawn_skill_vfx(projectiles_container, center, sat_r * 0.75, "fire_rain")
 				for e in enemies:
 					if is_instance_valid(e) and e.state != EnemyBase.State.DEAD and e.position.distance_to(center) <= sat_r:
+						e.set_meta("dmg_src", "spell")
 						e.take_hit(sat_dmg, 4.0, "fire", false)
-						e.apply_burn(burn_dps, 2.5)
+						e.apply_burn(burn_dps, 2.5, "spell")
 						extra_hits += 1
 		"frost_nova", "glacial_wall":
 			var outer_r: float = radius * (1.28 + 0.10 * float(tier))
@@ -116,6 +118,7 @@ static func apply_tier_effects(
 			var pulse_dmg: int = maxi(1, int(round(float(dmg) * 0.16 * float(tier))))
 			for e in enemies:
 				if is_instance_valid(e) and e.state != EnemyBase.State.DEAD and e.position.distance_to(impact_pos) <= radius * 0.72:
+					e.set_meta("dmg_src", "spell")
 					e.take_hit(pulse_dmg, 0.0, "fire", false, 0.65)
 					extra_hits += 1
 	return extra_hits

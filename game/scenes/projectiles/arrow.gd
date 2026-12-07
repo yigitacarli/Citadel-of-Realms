@@ -122,6 +122,7 @@ func _on_area_entered(area: Area2D) -> void:
 		if eb.is_elite or eb.enemy_id.begins_with("boss_"):
 			hit_dmg = int(round(float(hit_dmg) * (1.0 + card_boss_slayer)))
 
+	area.set_meta("dmg_src", "bow")
 	var accepted: bool = bool(area.call("take_hit", hit_dmg, knockback, atk_element, _is_crit, armor_pierce, crit_mult, hit_scale))
 	if not accepted:
 		return
@@ -142,7 +143,7 @@ func _apply_card_effects(primary: Area2D) -> void:
 	if card_chill > 0.0 and primary.has_method("apply_chill"):
 		primary.call("apply_chill", card_chill, 1.8)
 	if _is_crit and card_crit_burn > 0.0 and primary.has_method("apply_burn"):
-		primary.call("apply_burn", maxi(2, int(round(float(damage) * card_crit_burn))), 2.5)
+		primary.call("apply_burn", maxi(2, int(round(float(damage) * card_crit_burn))), 2.5, "bow")
 	if _is_crit and card_crit_chain > 0.0 and entities_container != null:
 		var best: EnemyBase = null
 		var best_d2: float = 220.0 * 220.0
@@ -156,6 +157,7 @@ func _apply_card_effects(primary: Area2D) -> void:
 						best = e
 		if best != null:
 			var spark_dmg: int = maxi(1, int(round(float(damage) * card_crit_chain)))
+			best.set_meta("dmg_src", "bow")
 			best.take_hit(spark_dmg, 2.0, "wind", false, 0.0, Combat.CRIT_MULT, 0.0)
 			if get_parent() is Node2D:
 				VfxHelper.spawn_hit_sparks(get_parent() as Node2D, best.global_position + Vector2(0.0, -35.0), Color(0.55, 0.96, 1.0, 1.0))
@@ -192,6 +194,7 @@ func _trigger_chain_spark(primary: Area2D) -> void:
 	)
 	for i in range(mini(max_jumps, candidates.size())):
 		var target: EnemyBase = candidates[i]
+		target.set_meta("dmg_src", "bow")
 		target.take_hit(arc_dmg, 2.0, "wind", false, 0.0, Combat.CRIT_MULT)
 		if get_parent() is Node2D:
 			VfxHelper.spawn_hit_sparks(get_parent() as Node2D, target.global_position + Vector2(0.0, -35.0), Color(0.55, 0.95, 1.0, 1.0))
@@ -209,8 +212,9 @@ func _trigger_explosive_burn(primary: Area2D) -> void:
 				continue
 			if e.global_position.distance_to(primary.global_position) <= 85.0:
 				if e != primary:
+					e.set_meta("dmg_src", "bow")
 					e.take_hit(splash_dmg, 2.0, "fire", false, 0.0, Combat.CRIT_MULT)
-				e.apply_burn(burn_dps, 2.5)
+				e.apply_burn(burn_dps, 2.5, "bow")
 
 
 func _trigger_void_vortex(center: Vector2) -> void:

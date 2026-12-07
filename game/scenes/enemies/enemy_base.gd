@@ -10,6 +10,7 @@ signal died(enemy: EnemyBase, gold_reward: int)
 signal attacked_wall(damage: int, is_heavy: bool, attacker: EnemyBase)
 signal fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool)
 signal damaged(world_pos: Vector2, amount: int, is_crit: bool)
+signal damage_attributed(source: String, amount: int)
 
 @export var enemy_id: String = "grunt"
 @export var max_hp: int = 30
@@ -58,6 +59,7 @@ var _freeze_timer: float = 0.0
 var _burn_timer: float = 0.0
 var _burn_tick_timer: float = 0.0
 var _burn_dps: int = 0
+var _burn_source: String = "other"
 var _is_targeted: bool = false
 var _flash_timer: float = 0.0
 var _hp_bar_timer: float = 0.0
@@ -195,6 +197,7 @@ func _physics_process(delta: float) -> void:
 		_burn_tick_timer += delta
 		if _burn_tick_timer >= 0.5:
 			_burn_tick_timer -= 0.5
+			set_meta("dmg_src", _burn_source)
 			take_hit(maxi(1, int(round(float(_burn_dps) * 0.5))), 0.0, "fire", false, 0.0, Combat.CRIT_MULT, 0.0)
 			if state == State.DEAD:
 				return
@@ -328,6 +331,11 @@ func take_hit(
 	var eff_pierce: float = clampf(maxf(armor_pierce, _armor_shred_ratio), 0.0, 1.0)
 	var final_damage: int = Combat.calculate_damage(eff_raw, atk_element, element, res_val, float(def_val), is_crit, eff_pierce, crit_mult)
 	current_hp = maxi(0, current_hp - final_damage)
+	var dmg_src: String = str(get_meta("dmg_src", "other"))
+	if has_meta("dmg_src"):
+		remove_meta("dmg_src")
+	if final_damage > 0:
+		damage_attributed.emit(dmg_src, final_damage)
 	if hit_scale > 0.0:
 		var current_eff_slow: float = 1.0 - CombatFeel.current_hit_slow_mult(_hit_slow_timer, _hit_slow_peak)
 		var slow_red: float = CombatFeel.compute_hit_slow_reduction(_hit_slow_dr_stacks, hit_scale)
@@ -414,13 +422,15 @@ func set_targeted(active: bool) -> void:
 	_is_targeted = active
 
 
-func apply_burn(dps: int, duration: float) -> void:
+func apply_burn(dps: int, duration: float, src: String = "other") -> void:
 	if state == State.DEAD:
 		return
 	var effective: float = duration * (1.0 - burn_resist)
 	if effective > 0.1:
 		_burn_dps = maxi(_burn_dps, dps) if _burn_timer > 0.0 else dps
 		_burn_timer = maxf(_burn_timer, effective)
+		if src != "other" or _burn_source == "other":
+			_burn_source = src
 
 
 func _die() -> void:

@@ -217,6 +217,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 			continue
 		hit_ids[e.get_instance_id()] = true
 		var core_mult: float = CombatFeel.POINT_CORE_DAMAGE_MULT if SpellGeometry.is_point_core(e.position, impact_pos, radius, aim_type) else 1.0
+		e.set_meta("dmg_src", "spell")
 		match sid:
 			"lightning_strike", "chain_tempest":
 				var was_frozen: bool = e.is_frozen()
@@ -232,7 +233,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 				var mult: float = ((1.35 + _combo_mult_bonus) if was_frozen else 1.0) * core_mult
 				var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * mult)))
 				e.take_hit(hit_dmg, 6.0, "fire", false)
-				e.apply_burn(int(params.get("burn_dps", 10)), float(params.get("burn_duration", 3.5)))
+				e.apply_burn(int(params.get("burn_dps", 10)), float(params.get("burn_duration", 3.5)), "spell")
 				_notify_boss_spell_hit(e, hit_dmg)
 				if was_frozen and projectiles_container != null:
 					VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "BUHAR!")

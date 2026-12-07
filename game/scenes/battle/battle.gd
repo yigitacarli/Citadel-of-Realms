@@ -47,6 +47,7 @@ var _active_boss: EnemyBase = null
 var _active_boss_behavior: BossBehavior = null
 var _siege_bonus_gems: int = 0
 var _defeat_stats: Dictionary = {"boss_hits": 0, "flyer_hits": 0, "ranged_hits": 0, "spells_cast": 0}
+var _damage_stats: Dictionary = {"bow": 0, "turret": 0, "spell": 0, "moat": 0}
 
 @onready var castle: Castle = $Castle
 @onready var archer: Archer = $Archer
@@ -152,6 +153,8 @@ func _process(delta: float) -> void:
 
 
 func trigger_shake(strength: float) -> void:
+	if not GameState.is_screen_shake_enabled():
+		return
 	_shake_strength = maxf(_shake_strength, strength)
 
 
@@ -202,8 +205,16 @@ func _on_enemy_spawned(enemy: EnemyBase) -> void:
 	enemy.attacked_wall.connect(_on_enemy_attacked_wall)
 	enemy.fired_projectile.connect(_on_enemy_fired_projectile)
 	enemy.damaged.connect(_on_enemy_damaged)
+	enemy.damage_attributed.connect(_on_enemy_damage_attributed)
 	enemy.died.connect(_on_enemy_died)
 	BattleFlow.attach_boss_if_needed(self, enemy)
+
+
+func _on_enemy_damage_attributed(source: String, amount: int) -> void:
+	if _is_battle_over or amount <= 0:
+		return
+	if _damage_stats.has(source):
+		_damage_stats[source] = int(_damage_stats[source]) + amount
 
 
 func _on_enemy_attacked_wall(amount: int, is_heavy: bool, attacker: EnemyBase = null) -> void:

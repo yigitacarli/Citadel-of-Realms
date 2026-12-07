@@ -26,6 +26,7 @@ var last_shown_gems: int = 0
 var last_card_title: String = ""
 var last_card_text: String = ""
 var last_defeat_hint: String = ""
+var last_damage_summary: String = ""
 
 
 func _ready() -> void:
@@ -141,7 +142,41 @@ func _build_reward_lines(kills: int, gold: int, gems: int, loot: Dictionary) -> 
 			lines.append("💎 +%s  (%s)" % [FortressStyle.format_int(gems), " + ".join(reasons)])
 		else:
 			lines.append("💎 +%s Elmas" % FortressStyle.format_int(gems))
+
+	last_damage_summary = _format_damage_breakdown(loot)
+	if not last_damage_summary.is_empty():
+		lines.append(last_damage_summary)
 	return "\n".join(lines)
+
+
+func _format_damage_breakdown(loot: Dictionary) -> String:
+	var raw_stats: Variant = loot.get("damage_stats", {})
+	var best_streak: int = int(loot.get("best_streak", 0))
+	var parts: PackedStringArray = []
+	if raw_stats is Dictionary:
+		var ds: Dictionary = raw_stats as Dictionary
+		var bow_d: int = maxi(0, int(ds.get("bow", 0)))
+		var tur_d: int = maxi(0, int(ds.get("turret", 0)))
+		var spl_d: int = maxi(0, int(ds.get("spell", 0)))
+		var moat_d: int = maxi(0, int(ds.get("moat", 0)))
+		var total: int = bow_d + tur_d + spl_d + moat_d
+		if total > 0:
+			var pairs: Array = [
+				["Arbalet", bow_d],
+				["Kule", tur_d],
+				["Büyü", spl_d],
+				["Hendek", moat_d],
+			]
+			for item in pairs:
+				var amt: int = int(item[1])
+				if amt > 0:
+					var pct: int = maxi(1, int(round(float(amt) * 100.0 / float(total))))
+					parts.append("%s %%%d" % [str(item[0]), pct])
+	var prefix: String = ("Hasar: " + " • ".join(parts)) if not parts.is_empty() else ""
+	if best_streak >= 5:
+		var streak_part: String = "En İyi Seri: ×%d" % best_streak
+		prefix = (prefix + "  |  " + streak_part) if not prefix.is_empty() else streak_part
+	return prefix
 
 
 func _apply_button_hierarchy(won: bool, has_next_stage: bool) -> void:

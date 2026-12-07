@@ -245,6 +245,14 @@ func get_spell_power_mult() -> float:
 	return maxf(1.0, (get_upgrade_value("spell_power", 100.0, 15.0) / 100.0) * (1.0 + float(b["spell_pct"]) + float(b["all_dmg_pct"])))
 
 
+func is_screen_shake_enabled() -> bool:
+	return bool(settings.get("screen_shake", true))
+
+
+func set_setting(key: String, value: Variant) -> void:
+	settings[key] = value
+
+
 func get_stage_stars(stage_id: int) -> int:
 	return int(stage_stars.get(str(stage_id), 0))
 
@@ -383,6 +391,8 @@ func load_from_dict(data: Dictionary) -> void:
 	trophies = _str_array_any(data.get("trophies"))
 	seen_flags = _str_array_any(data.get("seen_flags"))
 	settings = _dict_or_default(data.get("settings"), {})
+	if AudioManager != null and AudioManager.has_method("apply_settings"):
+		AudioManager.apply_settings(settings)
 	relics = {}
 	equipped_relics = ["", "", "", ""]
 	materials = {}

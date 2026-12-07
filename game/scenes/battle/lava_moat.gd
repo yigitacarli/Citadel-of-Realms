@@ -106,10 +106,11 @@ func _process(delta: float) -> void:
 				var is_armored_heavy: bool = e.is_heavy or e.def_val >= CombatFeel.MOAT_HEAVY_DEF_THRESHOLD
 				var eff_dmg: int = int(round(float(tick_dmg) * CombatFeel.MOAT_ANTI_TANK_MULT)) if is_armored_heavy else tick_dmg
 				var pierce: float = 0.25 if is_armored_heavy else 0.0
+				e.set_meta("dmg_src", "moat")
 				e.take_hit(eff_dmg, 0.0, element, false, pierce, Combat.CRIT_MULT, 0.0)
 				if moat_id == "lava_moat":
 					var b_dps: int = maxi(2, int(round(float(dps) * (0.48 if is_armored_heavy else 0.33))))
-					e.apply_burn(b_dps, 1.4)
+					e.apply_burn(b_dps, 1.4, "moat")
 					if is_armored_heavy:
 						e.apply_armor_shred(0.15, 1.6)
 				elif moat_id == "frost_moat":

@@ -191,9 +191,11 @@ func _resolve_hit(primary: EnemyBase, impact_pos: Vector2) -> void:
 		"rapid_strafe":
 			if is_instance_valid(resolved) and resolved.state != EnemyBase.State.DEAD:
 				var is_crit: bool = randf() < 0.15
+				resolved.set_meta("dmg_src", "turret")
 				resolved.take_hit(damage, 4.0, element, is_crit)
 		"frost_chill":
 			for e in _enemies_in_radius(hit_pos, maxf(65.0, splash_radius)):
+				e.set_meta("dmg_src", "turret")
 				e.take_hit(damage, 2.0, "water")
 				e.apply_chill(0.45, 2.2)
 		"chain_lightning":
@@ -201,18 +203,22 @@ func _resolve_hit(primary: EnemyBase, impact_pos: Vector2) -> void:
 			for i in range(mini(3, targets.size())):
 				var e: EnemyBase = targets[i]
 				var hit_dmg: int = int(round(float(damage) * 1.5)) if e.is_frozen() else damage
+				e.set_meta("dmg_src", "turret")
 				e.take_hit(hit_dmg, 4.0, "wind")
 		"burning_mortar":
 			for e in _enemies_in_radius(hit_pos, maxf(105.0, splash_radius)):
+				e.set_meta("dmg_src", "turret")
 				e.take_hit(damage, 6.0, "fire")
-				e.apply_burn(maxi(3, damage / 3), 3.0)
+				e.apply_burn(maxi(3, damage / 3), 3.0, "turret")
 		"armor_melt":
 			for e in _enemies_in_radius(hit_pos, maxf(45.0, splash_radius)):
 				var hit_dmg: int = int(round(float(damage) * 1.25)) if e.is_heavy else damage
+				e.set_meta("dmg_src", "turret")
 				e.take_hit(hit_dmg, 2.0, element, false, 1.0)
 		_:
 			var r: float = maxf(60.0, splash_radius)
 			for e in _enemies_in_radius(hit_pos, r):
+				e.set_meta("dmg_src", "turret")
 				e.take_hit(damage, 5.0, element)
 
 	if projectiles_container != null:
