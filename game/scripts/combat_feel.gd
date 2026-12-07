@@ -30,6 +30,11 @@ const WAVE_BREATHER_S: float = 1.0
 const SIEGE_SPELL_DAMAGE_MULT: float = 1.9
 const ENDLESS_ENRAGE_START_WAVE: int = 15
 
+# P3 Spell & Moat tuning
+const POINT_CORE_DAMAGE_MULT: float = 1.15
+const MOAT_ANTI_TANK_MULT: float = 1.65
+const MOAT_HEAVY_DEF_THRESHOLD: int = 5
+
 
 static func compute_hit_slow_reduction(dr_stacks: int, hit_scale: float = 1.0) -> float:
 	if hit_scale <= 0.0:

@@ -16,6 +16,8 @@ var _buttons: Array[Button] = []
 var _cooldowns: Dictionary = {}
 var _aiming_slot: int = -1
 var _aiming_radius: float = 230.0
+var _aiming_type: String = "circle"
+var _aiming_tier: int = 0
 var _aim_ring: SpellAimRing = null
 var _enabled: bool = true
 var _current_mana: float = 100.0
@@ -154,9 +156,11 @@ func commit_slot_at(slot_idx: int, impact_pos: Vector2) -> bool:
 	var dmg: int = int(params.get("damage", 40))
 	var radius: float = float(params.get("radius", 230.0))
 	var element: String = str(skill.get("element", "wind"))
+	var aim_type: String = str(skill.get("aim_type", "circle"))
+	var tier: int = int(skill.get("tier", SpellGeometry.get_tier(int(skill.get("level", 1)))))
 	var enemies: Array[EnemyBase] = _get_living_enemies()
 
-	_execute_skill(sid, element, impact_pos, dmg, radius, params, enemies)
+	_execute_skill(sid, element, impact_pos, dmg, radius, params, enemies, aim_type, tier)
 	sync_buttons(_current_mana, false)
 	return true
 
@@ -177,7 +181,9 @@ func _begin_aim(slot_idx: int) -> void:
 	_aiming_slot = slot_idx
 	var params: Dictionary = skill.get("params", {}) as Dictionary
 	_aiming_radius = float(params.get("radius", 230.0))
-	_aim_ring.configure(_aiming_radius, str(skill.get("element", "wind")))
+	_aiming_type = str(skill.get("aim_type", "circle"))
+	_aiming_tier = int(skill.get("tier", SpellGeometry.get_tier(int(skill.get("level", 1)))))
+	_aim_ring.configure(_aiming_radius, str(skill.get("element", "wind")), _aiming_type, _aiming_tier)
 	_aim_ring.visible = true
 	aiming_changed.emit(true)
 	_update_aim_pos(battle_node.get_viewport().get_mouse_position())
@@ -187,89 +193,68 @@ func _update_aim_pos(screen_pos: Vector2) -> void:
 	var world_pos: Vector2 = _screen_to_world(screen_pos)
 	_aim_ring.position = world_pos
 	for e in _get_living_enemies():
-		e.set_targeted(e.position.distance_to(world_pos) <= _aiming_radius)
+		e.set_targeted(SpellGeometry.is_in_area(e.position, world_pos, _aiming_radius, _aiming_type))
 
 
-func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int, radius: float, params: Dictionary, enemies: Array[EnemyBase]) -> void:
+func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int, radius: float, params: Dictionary, enemies: Array[EnemyBase], aim_type: String = "circle", tier: int = 0) -> void:
 	var vfx_key: String = sid
 	var sfx_key: String = "lightning"
-	var shake: float = 10.0
+	var shake: float = 10.0 + float(tier) * 1.5
+	var hit_ids: Dictionary = {}
 
-	match sid:
-		"lightning_strike", "chain_tempest":
-			var stun_dur: float = float(params.get("stun_duration", 1.4))
-			for e in enemies:
-				if e.position.distance_to(impact_pos) <= radius:
-					var was_frozen: bool = e.is_frozen()
-					var mult: float = (1.5 + _combo_mult_bonus) if was_frozen else 1.0
-					var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * mult)))
-					e.take_hit(hit_dmg, 12.0, "wind", false)
-					e.apply_stun(stun_dur)
-					_notify_boss_spell_hit(e, hit_dmg)
-					if was_frozen and projectiles_container != null:
-						VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "KIRILMA!")
-			sfx_key = "lightning" if sid == "lightning_strike" else "chain_tempest"
-			shake = 12.0 if sid == "lightning_strike" else 15.0
-		"fire_rain", "meteor_storm":
-			var burn_dps: int = int(params.get("burn_dps", 10))
-			var burn_dur: float = float(params.get("burn_duration", 3.5))
-			for e in enemies:
-				if e.position.distance_to(impact_pos) <= radius:
-					var was_frozen: bool = e.is_frozen()
-					var mult: float = (1.35 + _combo_mult_bonus) if was_frozen else 1.0
-					var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * mult)))
-					e.take_hit(hit_dmg, 6.0, "fire", false)
-					e.apply_burn(burn_dps, burn_dur)
-					_notify_boss_spell_hit(e, hit_dmg)
-					if was_frozen and projectiles_container != null:
-						VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "BUHAR!")
-			sfx_key = "fire_rain" if sid == "fire_rain" else "meteor_storm"
-			shake = 14.0 if sid == "fire_rain" else 17.0
-		"frost_nova", "glacial_wall":
-			var freeze_dur: float = float(params.get("freeze_duration", 3.2))
-			for e in enemies:
-				if e.position.distance_to(impact_pos) <= radius:
-					var hit_dmg: int = _apply_siege_spell_bonus(e, dmg)
-					e.take_hit(hit_dmg, 4.0, "water", false)
-					e.apply_freeze(freeze_dur)
-					_notify_boss_spell_hit(e, hit_dmg)
-			sfx_key = "frost_nova"
-			shake = 9.0 if sid == "frost_nova" else 12.0
-		"wind_blade":
-			var kb: float = float(params.get("knockback", 120.0))
-			for e in enemies:
-				if e.position.distance_to(impact_pos) <= radius:
-					var hit_dmg: int = _apply_siege_spell_bonus(e, dmg)
-					e.take_hit(hit_dmg, kb, "wind", false)
-					_notify_boss_spell_hit(e, hit_dmg)
-			sfx_key = "wind_blade"
-			shake = 10.0
-		"earth_quake":
-			var stun_dur: float = float(params.get("stun_duration", 1.6))
-			for e in enemies:
-				if e.position.distance_to(impact_pos) <= radius:
-					var hit_dmg: int = _apply_siege_spell_bonus(e, dmg)
-					e.apply_armor_shred(0.45, 5.0)
-					e.take_hit(hit_dmg, 10.0, "earth", false, 0.35)
-					e.apply_stun(stun_dur)
-					_notify_boss_spell_hit(e, hit_dmg)
-			sfx_key = "earth_quake"
-			shake = 15.0
-		"void_rift":
-			var stun_dur: float = float(params.get("stun_duration", 2.2))
-			for e in enemies:
-				if e.position.distance_to(impact_pos) <= radius:
-					var hit_dmg: int = _apply_siege_spell_bonus(e, dmg)
-					e.global_position = e.global_position.lerp(impact_pos, 0.55 * (1.0 - e.knockback_resist))
-					e.take_hit(hit_dmg, 0.0, element, false, 0.5)
-					e.apply_stun(stun_dur)
-					_notify_boss_spell_hit(e, hit_dmg)
-			sfx_key = "void_rift"
-			shake = 16.0
-		_:
-			for e in enemies:
-				if e.position.distance_to(impact_pos) <= radius:
-					e.take_hit(_apply_siege_spell_bonus(e, dmg), 8.0, element, false)
+	for e in enemies:
+		if not SpellGeometry.is_in_area(e.position, impact_pos, radius, aim_type):
+			continue
+		hit_ids[e.get_instance_id()] = true
+		var core_mult: float = CombatFeel.POINT_CORE_DAMAGE_MULT if SpellGeometry.is_point_core(e.position, impact_pos, radius, aim_type) else 1.0
+		match sid:
+			"lightning_strike", "chain_tempest":
+				var was_frozen: bool = e.is_frozen()
+				var mult: float = ((1.5 + _combo_mult_bonus) if was_frozen else 1.0) * core_mult
+				var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * mult)))
+				e.take_hit(hit_dmg, 12.0, "wind", false)
+				e.apply_stun(float(params.get("stun_duration", 1.4)))
+				_notify_boss_spell_hit(e, hit_dmg)
+				if was_frozen and projectiles_container != null:
+					VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "KIRILMA!")
+			"fire_rain", "meteor_storm":
+				var was_frozen: bool = e.is_frozen()
+				var mult: float = ((1.35 + _combo_mult_bonus) if was_frozen else 1.0) * core_mult
+				var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * mult)))
+				e.take_hit(hit_dmg, 6.0, "fire", false)
+				e.apply_burn(int(params.get("burn_dps", 10)), float(params.get("burn_duration", 3.5)))
+				_notify_boss_spell_hit(e, hit_dmg)
+				if was_frozen and projectiles_container != null:
+					VfxHelper.spawn_damage_number(projectiles_container, e.position + Vector2(0, -130), hit_dmg, true, "BUHAR!")
+			"frost_nova", "glacial_wall":
+				var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * core_mult)))
+				e.take_hit(hit_dmg, 4.0, "water", false)
+				e.apply_freeze(float(params.get("freeze_duration", 3.2)))
+				_notify_boss_spell_hit(e, hit_dmg)
+			"wind_blade":
+				var kb: float = float(params.get("knockback", 120.0)) * (1.0 + 0.18 * float(tier))
+				var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * core_mult)))
+				e.take_hit(hit_dmg, kb, "wind", false)
+				_notify_boss_spell_hit(e, hit_dmg)
+			"earth_quake":
+				var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * core_mult)))
+				e.apply_armor_shred(minf(0.72, 0.45 + 0.08 * float(tier)), 5.0)
+				e.take_hit(hit_dmg, 10.0, "earth", false, 0.35)
+				e.apply_stun(float(params.get("stun_duration", 1.6)))
+				_notify_boss_spell_hit(e, hit_dmg)
+			"void_rift":
+				var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * core_mult)))
+				var pull: float = minf(0.75, 0.55 + 0.06 * float(tier)) * (1.0 - e.knockback_resist)
+				e.global_position = e.global_position.lerp(impact_pos, pull)
+				e.take_hit(hit_dmg, 0.0, element, false, 0.5)
+				e.apply_stun(float(params.get("stun_duration", 2.2)))
+				_notify_boss_spell_hit(e, hit_dmg)
+			_:
+				e.take_hit(_apply_siege_spell_bonus(e, int(round(float(dmg) * core_mult))), 8.0, element, false)
+
+	SpellGeometry.apply_tier_effects(sid, tier, impact_pos, dmg, radius, params, enemies, hit_ids, projectiles_container)
+	sfx_key = sid if sid in ["chain_tempest", "fire_rain", "meteor_storm", "frost_nova", "wind_blade", "earth_quake", "void_rift"] else ("frost_nova" if sid == "glacial_wall" else "lightning")
+	shake += 4.0 if sid in ["meteor_storm", "void_rift", "earth_quake", "chain_tempest"] else 2.0
 
 	if projectiles_container != null:
 		VfxHelper.spawn_skill_vfx(projectiles_container, impact_pos, radius, vfx_key)

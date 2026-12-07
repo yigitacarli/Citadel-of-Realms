@@ -103,10 +103,20 @@ func _process(delta: float) -> void:
 			if e.state == EnemyBase.State.DEAD or e.flying:
 				continue
 			if e.position.x <= moat_max_x + 16.0:
-				e.take_hit(tick_dmg, 0.0, element)
+				var is_armored_heavy: bool = e.is_heavy or e.def_val >= CombatFeel.MOAT_HEAVY_DEF_THRESHOLD
+				var eff_dmg: int = int(round(float(tick_dmg) * CombatFeel.MOAT_ANTI_TANK_MULT)) if is_armored_heavy else tick_dmg
+				var pierce: float = 0.25 if is_armored_heavy else 0.0
+				e.take_hit(eff_dmg, 0.0, element, false, pierce, Combat.CRIT_MULT, 0.0)
 				if moat_id == "lava_moat":
-					e.apply_burn(maxi(2, dps / 3), 1.2)
+					var b_dps: int = maxi(2, int(round(float(dps) * (0.48 if is_armored_heavy else 0.33))))
+					e.apply_burn(b_dps, 1.4)
+					if is_armored_heavy:
+						e.apply_armor_shred(0.15, 1.6)
 				elif moat_id == "frost_moat":
-					e.apply_chill(slow_ratio, 1.4)
+					var eff_chill: float = minf(0.75, slow_ratio + (0.10 if is_armored_heavy else 0.0))
+					e.apply_chill(eff_chill, 1.6 if is_armored_heavy else 1.4)
+					if is_armored_heavy:
+						e.apply_armor_shred(0.15, 1.6)
 				elif moat_id == "acid_moat" and armor_shred > 0.0:
-					e.apply_armor_shred(armor_shred, 2.0)
+					var eff_shred: float = minf(0.75, armor_shred + (0.20 if is_armored_heavy else 0.0))
+					e.apply_armor_shred(eff_shred, 2.4)

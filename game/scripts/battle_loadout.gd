@@ -58,10 +58,13 @@ static func build(gs: Node, db: Node) -> Dictionary:
 		if sdef.is_empty():
 			continue
 		var slvl: int = maxi(1, int(gs.owned_skills.get(sid, 1)))
+		var stier: int = SpellGeometry.get_tier(slvl)
 		var lvl_mult: float = 1.0 + 0.12 * float(slvl - 1)
 		var base_params: Dictionary = (sdef.get("params", {}) as Dictionary).duplicate(true)
 		if base_params.has("damage"):
 			base_params["damage"] = maxi(1, int(round(float(base_params["damage"]) * lvl_mult * spell_power)))
+		if base_params.has("radius"):
+			base_params["radius"] = snappedf(SpellGeometry.get_scaled_radius(float(base_params["radius"]), slvl), 1.0)
 		if base_params.has("burn_dps"):
 			base_params["burn_dps"] = maxi(1, int(round(float(base_params["burn_dps"]) * lvl_mult * spell_power)))
 		if base_params.has("freeze_duration"):
@@ -76,6 +79,7 @@ static func build(gs: Node, db: Node) -> Dictionary:
 			"mana": float(sdef.get("mana", 30.0)),
 			"cooldown": maxf(1.5, float(sdef.get("cooldown", 8.0)) * (1.0 - cd_reduce)),
 			"level": slvl,
+			"tier": stier,
 			"params": base_params,
 		})
 
