@@ -40,6 +40,14 @@ var front_shield_ratio: float = 0.0
 
 var _attack_timer: float = 0.0
 var _hit_slow_timer: float = 0.0
+var _hit_slow_peak: float = 0.0
+var _hit_slow_dr_stacks: int = 0
+var _hit_slow_dr_reset_timer: float = 0.0
+var _knockback_remaining: float = 0.0
+var _knockback_total_time: float = 0.0
+var _knockback_cancel_immunity: float = 0.0
+var _shield_flash_timer: float = 0.0
+var _shield_fx: Node2D = null
 var _chill_timer: float = 0.0
 var _chill_ratio: float = 0.0
 var _moat_slow_ratio: float = 0.0
@@ -79,6 +87,12 @@ func _ready() -> void:
 	_hp_bar.value = float(current_hp)
 	_hp_bar.visible = false
 	_attack_timer = attack_interval * 0.4
+	_shield_fx = Node2D.new()
+	_shield_fx.name = "ShieldFlashFx"
+	_shield_fx.z_index = 12
+	_shield_fx.visible = false
+	_shield_fx.draw.connect(_draw_shield_flash)
+	add_child(_shield_fx)
 
 
 func setup_from_dict(data: Dictionary, wall_x: float) -> void:
@@ -140,6 +154,33 @@ func _physics_process(delta: float) -> void:
 
 	if _hit_slow_timer > 0.0:
 		_hit_slow_timer = maxf(0.0, _hit_slow_timer - delta)
+		if _hit_slow_timer <= 0.0:
+			_hit_slow_peak = 0.0
+	if _hit_slow_dr_reset_timer > 0.0:
+		_hit_slow_dr_reset_timer = maxf(0.0, _hit_slow_dr_reset_timer - delta)
+		if _hit_slow_dr_reset_timer <= 0.0:
+			_hit_slow_dr_stacks = 0
+	if _knockback_cancel_immunity > 0.0:
+		_knockback_cancel_immunity = maxf(0.0, _knockback_cancel_immunity - delta)
+	if _shield_flash_timer > 0.0:
+		_shield_flash_timer = maxf(0.0, _shield_flash_timer - delta)
+		if _shield_fx != null:
+			_shield_fx.visible = _shield_flash_timer > 0.0
+			_shield_fx.queue_redraw()
+	if _knockback_remaining > 0.1:
+		var kb_speed: float = maxf(180.0, _knockback_remaining / maxf(0.04, _knockback_total_time))
+		var kb_step: float = minf(_knockback_remaining, kb_speed * delta)
+		position.x += kb_step
+		_knockback_remaining = maxf(0.0, _knockback_remaining - kb_step)
+		_knockback_total_time = maxf(0.02, _knockback_total_time - delta)
+		if state == State.ATTACK:
+			if _knockback_cancel_immunity > 0.0:
+				position.x = minf(position.x, wall_stop_x + CombatFeel.ATTACK_CANCEL_PUSH_PX * 0.5)
+				_knockback_remaining = 0.0
+			elif position.x > wall_stop_x + CombatFeel.ATTACK_CANCEL_PUSH_PX:
+				state = State.WALK
+				_attack_timer = attack_interval * 0.65
+				_knockback_cancel_immunity = CombatFeel.KNOCKBACK_CANCEL_IMMUNITY_S
 	if _chill_timer > 0.0:
 		_chill_timer = maxf(0.0, _chill_timer - delta)
 		if _chill_timer <= 0.0:
@@ -154,7 +195,7 @@ func _physics_process(delta: float) -> void:
 		_burn_tick_timer += delta
 		if _burn_tick_timer >= 0.5:
 			_burn_tick_timer -= 0.5
-			take_hit(maxi(1, int(round(float(_burn_dps) * 0.5))), 0.0, "fire")
+			take_hit(maxi(1, int(round(float(_burn_dps) * 0.5))), 0.0, "fire", false, 0.0, Combat.CRIT_MULT, 0.0)
 			if state == State.DEAD:
 				return
 		if _burn_timer <= 0.0:
@@ -193,12 +234,11 @@ func _physics_process(delta: float) -> void:
 	if _lunge_x < 0.0:
 		_lunge_x = minf(0.0, _lunge_x + 140.0 * delta)
 
+	var hit_slow_mult: float = CombatFeel.current_hit_slow_mult(_hit_slow_timer, _hit_slow_peak)
 	match state:
 		State.WALK:
 			var slow_pct: float = maxf(_moat_slow_ratio, _chill_ratio)
-			var speed_mult: float = clampf(1.0 - slow_pct, 0.25, 1.0)
-			if _hit_slow_timer > 0.0:
-				speed_mult *= 0.75
+			var speed_mult: float = clampf(1.0 - slow_pct, 0.25, 1.0) * hit_slow_mult
 			position.x -= move_speed * speed_mult * delta
 			_walk_time += delta * speed_mult * (1.2 if move_speed > 140.0 else 1.0)
 			if not flying:
@@ -234,10 +274,12 @@ func _physics_process(delta: float) -> void:
 				_visual.position = Vector2(_lunge_x * 0.55 + hit_recoil_a, 0.0)
 				_visual.rotation = _lunge_x * 0.003
 				_visual.scale = Vector2(1.0 - hit_sq_a, 1.0 + hit_sq_a)
-			if position.x > wall_stop_x + 8.0:
+			if _knockback_cancel_immunity <= 0.0 and position.x > wall_stop_x + CombatFeel.ATTACK_CANCEL_PUSH_PX:
 				state = State.WALK
+				_attack_timer = attack_interval * 0.65
+				_knockback_cancel_immunity = CombatFeel.KNOCKBACK_CANCEL_IMMUNITY_S
 				return
-			_attack_timer -= delta
+			_attack_timer -= delta * hit_slow_mult
 			if _attack_timer <= 0.0:
 				_attack_timer = attack_interval
 				_lunge_x = -18.0
@@ -268,21 +310,32 @@ func take_hit(
 	atk_element: String = "none",
 	is_crit: bool = false,
 	armor_pierce: float = 0.0,
-	crit_mult: float = Combat.CRIT_MULT
+	crit_mult: float = Combat.CRIT_MULT,
+	hit_scale: float = 1.0
 ) -> bool:
 	if state == State.DEAD or battle_frozen:
 		return false
 	if elite_component != null and elite_component.intercept_hit():
 		_flash_timer = 0.08
+		_trigger_shield_flash()
 		damaged.emit(global_position + Vector2(0.0, -90.0), 0, false)
 		return true
 
 	var eff_raw: float = float(raw_damage) * (1.0 - clampf(front_shield_ratio, 0.0, 0.75))
 	var res_val: float = float(element_resist.get(atk_element.to_lower(), 0.0))
+	if res_val >= 0.35 or front_shield_ratio >= 0.35:
+		_trigger_shield_flash()
 	var eff_pierce: float = clampf(maxf(armor_pierce, _armor_shred_ratio), 0.0, 1.0)
 	var final_damage: int = Combat.calculate_damage(eff_raw, atk_element, element, res_val, float(def_val), is_crit, eff_pierce, crit_mult)
 	current_hp = maxi(0, current_hp - final_damage)
-	_hit_slow_timer = 0.12
+	if hit_scale > 0.0:
+		var current_eff_slow: float = 1.0 - CombatFeel.current_hit_slow_mult(_hit_slow_timer, _hit_slow_peak)
+		var slow_red: float = CombatFeel.compute_hit_slow_reduction(_hit_slow_dr_stacks, hit_scale)
+		_hit_slow_dr_stacks = mini(_hit_slow_dr_stacks + 1, CombatFeel.HIT_SLOW_DECAY_FACTORS.size() - 1)
+		_hit_slow_dr_reset_timer = CombatFeel.HIT_SLOW_DR_RESET_S
+		if slow_red > 0.01 and slow_red >= current_eff_slow:
+			_hit_slow_peak = slow_red
+			_hit_slow_timer = CombatFeel.HIT_SLOW_DURATION_S
 	_flash_timer = 0.09
 	_hp_bar_timer = 1.2
 	_hp_bar.value = float(current_hp)
@@ -291,13 +344,30 @@ func take_hit(
 
 	var push: float = knockback * (1.0 - knockback_resist)
 	if push > 0.0:
-		position.x += push
-		if state == State.ATTACK and position.x > wall_stop_x + 8.0:
-			state = State.WALK
+		if state == State.ATTACK and _knockback_cancel_immunity > 0.0:
+			push = minf(push, 4.0)
+		_knockback_remaining = minf(_knockback_remaining + push, CombatFeel.KNOCKBACK_MAX_BUFFER_PX)
+		_knockback_total_time = CombatFeel.KNOCKBACK_EASE_DURATION_S
 
 	if current_hp <= 0:
 		_die()
 	return true
+
+
+func _trigger_shield_flash() -> void:
+	_shield_flash_timer = CombatFeel.SHIELD_FLASH_DURATION_S
+	if _shield_fx != null:
+		_shield_fx.visible = true
+		_shield_fx.queue_redraw()
+
+
+func _draw_shield_flash() -> void:
+	if _shield_fx == null or _shield_flash_timer <= 0.0:
+		return
+	var a: float = clampf(_shield_flash_timer / CombatFeel.SHIELD_FLASH_DURATION_S, 0.0, 1.0)
+	var r: float = 54.0 if is_heavy else 38.0
+	_shield_fx.draw_arc(Vector2(-12.0, -48.0), r, deg_to_rad(118.0), deg_to_rad(242.0), 16, Color(0.52, 0.88, 1.0, 0.85 * a), 5.0, true)
+	_shield_fx.draw_arc(Vector2(-12.0, -48.0), r - 5.0, deg_to_rad(124.0), deg_to_rad(236.0), 14, Color(0.92, 0.98, 1.0, 0.60 * a), 2.5, true)
 
 
 func set_moat_slow(ratio: float) -> void:

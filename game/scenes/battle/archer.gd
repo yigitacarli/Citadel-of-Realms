@@ -6,7 +6,6 @@ signal crit_landed
 const ARROW_SCENE: PackedScene = preload("res://scenes/projectiles/arrow.tscn")
 const MIN_AIM_ANGLE_DEG: float = -65.0
 const MAX_AIM_ANGLE_DEG: float = 65.0
-const MULTISHOT_SPREAD_DEG: float = 3.2
 
 @export var fire_interval: float = 0.57
 @export var arrow_damage: int = 12
@@ -37,9 +36,24 @@ var _cooldown: float = 0.0
 var _recoil: float = 0.0
 var _hold_time: float = 0.0
 var _shot_counter: int = 0
+var _nocked_bolt: Polygon2D = null
 
 @onready var _bow_pivot: Node2D = $BowPivot
 @onready var _muzzle: Marker2D = $BowPivot/Muzzle
+
+
+func _ready() -> void:
+	_nocked_bolt = Polygon2D.new()
+	_nocked_bolt.name = "NockedBoltCue"
+	_nocked_bolt.polygon = PackedVector2Array([
+		Vector2(-24.0, -2.5),
+		Vector2(6.0, -2.5),
+		Vector2(14.0, 0.0),
+		Vector2(6.0, 2.5),
+		Vector2(-24.0, 2.5),
+	])
+	_nocked_bolt.color = Color(1.0, 0.90, 0.56, 0.92)
+	_muzzle.add_child(_nocked_bolt)
 
 
 func configure_from_loadout(bow_cfg: Dictionary) -> void:
@@ -108,6 +122,8 @@ func _process(delta: float) -> void:
 	if _recoil > 0.0:
 		_recoil = maxf(0.0, _recoil - 75.0 * delta)
 		_bow_pivot.position.x = -_recoil
+	if _nocked_bolt != null:
+		_nocked_bolt.visible = firing_enabled and _cooldown <= 0.02
 
 	if not firing_enabled:
 		_hold_time = 0.0
@@ -165,9 +181,10 @@ func _fire_volley() -> void:
 	var count: int = clampi(arrow_count, 1, 5)
 	var per_arrow_dmg: int = maxi(1, int(round(float(arrow_damage) * multishot_scale)))
 	var per_arrow_kb: float = arrow_knockback * multishot_scale
-	var half_span: float = (float(count - 1) * 0.5) * deg_to_rad(MULTISHOT_SPREAD_DEG)
+	var spread_rad: float = deg_to_rad(CombatFeel.MULTISHOT_SPREAD_DEG)
+	var half_span: float = (float(count - 1) * 0.5) * spread_rad
 	for i in range(count):
-		var offset: float = float(i) * deg_to_rad(MULTISHOT_SPREAD_DEG) - half_span
+		var offset: float = float(i) * spread_rad - half_span
 		var arrow: Arrow = ARROW_SCENE.instantiate() as Arrow
 		parent_node.add_child(arrow)
 		var is_crit: bool = randf() < crit_chance
@@ -185,11 +202,14 @@ func _fire_volley() -> void:
 			crit_mult,
 			entities_container,
 			is_fifth and i == count / 2,
-			_bolt_texture
+			_bolt_texture,
+			multishot_scale
 		)
 		if is_crit:
 			arrow.crit_hit.connect(func() -> void: crit_landed.emit())
 
 	_recoil = 10.0
 	_bow_pivot.position.x = -_recoil
+	if _nocked_bolt != null:
+		_nocked_bolt.visible = false
 	AudioManager.play_sfx("bow_shot", -6.0, 0.08)

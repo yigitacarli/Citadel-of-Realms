@@ -12,6 +12,7 @@ var weapon_special: String = "steady_aim"
 var weapon_tier: int = 1
 var armor_pierce: float = 0.0
 var crit_mult: float = Combat.CRIT_MULT
+var hit_scale: float = 1.0
 var entities_container: Node2D = null
 var trigger_vortex: bool = false
 var frozen: bool = false
@@ -40,7 +41,8 @@ func setup(
 	crit_multiplier: float = Combat.CRIT_MULT,
 	entities: Node2D = null,
 	is_vortex_shot: bool = false,
-	bolt_texture: Texture2D = null
+	bolt_texture: Texture2D = null,
+	scale_hit_cc: float = 1.0
 ) -> void:
 	global_position = start_pos
 	rotation = angle_rad
@@ -53,6 +55,7 @@ func setup(
 	weapon_tier = maxi(1, tier)
 	armor_pierce = clampf(pierce_ratio, 0.0, 1.0)
 	crit_mult = crit_multiplier
+	hit_scale = clampf(scale_hit_cc, 0.25, 1.0)
 	entities_container = entities
 	trigger_vortex = is_vortex_shot
 	_pierce_left = (1 + weapon_tier) if special_id == "pierce_beam" else 1
@@ -111,7 +114,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if weapon_special == "frost_chill" and area.has_method("is_frozen") and bool(area.call("is_frozen")):
 		hit_dmg = int(round(float(damage) * 1.30))
 
-	var accepted: bool = bool(area.call("take_hit", hit_dmg, knockback, atk_element, _is_crit, armor_pierce, crit_mult))
+	var accepted: bool = bool(area.call("take_hit", hit_dmg, knockback, atk_element, _is_crit, armor_pierce, crit_mult, hit_scale))
 	if not accepted:
 		return
 

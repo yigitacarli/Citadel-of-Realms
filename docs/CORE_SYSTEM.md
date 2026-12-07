@@ -8,9 +8,11 @@ Bu belge, Defender II ve Defender III'ün ortak savaş/ilerleme omurgasını tem
 
 ## 1. Ok, Nişan ve Çoklu Atış Ritmi
 - **Başlangıç ritmi:** Seviye 0 arbalet **1,85 ok/sn** (`~0,54 sn` aralık) ile ateş eder. Makineli tüfek hissi yerine her atışın ağırlığı hissedilir; `fire_rate` araştırması ve hızlı arbaletler bu ritmi anlamlı biçimde hızlandırır.
-- **Atış sayacı doğruluğu:** Artan delta süresi sonraki atışa taşınır (kare hızından bağımsız tutarlı atış sıklığı).
-- **İtme ve isabet yavaşlatması:** Başlangıç ok itmesi düşüktür (`8 px`), isabet yavaşlatması kısadır (`0,12 sn`, `%25` yavaşlama). Kalabalığı geri tutmak için `knockback` araştırması, özel arbaletler, hendek veya büyüler gerçek bir yatırım haline gelir.
-- **Çoklu ok (Multishot) ölçeği:** Simetrik yayılım korunur; tek hedefte 5× kontrolsüz hasar/itme patlamasını önlemek için ok başına güç katsayısı uygulanır:
+- **Atış sayacı doğruluğu ve dolum işareti:** Artan delta süresi sonraki atışa taşınır (kare hızından bağımsız tutarlı atış sıklığı); namluda hazır ok göstergesi (`NockedBoltCue`) yalnızca atış hazır olduğunda görünür.
+- **Azalan isabet yavaşlatması (Diminishing Hit-Slow):** Tüm savaş hissi sabitleri `game/scripts/combat_feel.gd` (`CombatFeel`) içinde toplanır. İlk isabet `0,22 sn` boyunca azalan `%34` yavaşlatma uygular (hem yürüyüş hem saldırı bekleme süresine işler); hızlı ardışık okların düşmanı kilitlememesi için her vuruşta etki kademeli düşer (`1.0 → 0.55 → 0.25 → 0.0`, `0,90 sn` vuruşsuz kalınca sıfırlanır) ve çoklu ok katsayısıyla (`hit_scale`) ölçeklenir.
+- **Yumuşatılmış itme ve saldırı iptal bağışıklığı:** İtme anlık ışınlanma yerine `0,16 sn` içinde akıcı geri kayma olarak uygulanır. Sur saldırısı sırasında `18 px` üzeri itme saldırıyı kesip düşmanı yürüyüşe döndürür; sonsuz hokkabazlığı önlemek için düşman `1,60 sn` saldırı-iptal bağışıklığı kazanır.
+- **Kalkan/direnç görsel geribildirimi:** Elit kalkanı bir oku engellediğinde veya düşmanın ilgili elemente `≥ %35` direnci / ön kalkanı bulunduğunda hedef önünde kısa mavi yay parlaması (`ShieldFlashFx`) görünür.
+- **Çoklu ok (Multishot) ölçeği:** Sıkı simetrik yelpaze (`2,6°` ok arası) kullanılır; tek hedefte 5× kontrolsüz hasar/itme patlamasını önlemek için ok başına güç katsayısı uygulanır:
   - `1 ok`: `%100`
   - `2 ok`: `%78`
   - `3 ok`: `%68`
@@ -35,6 +37,7 @@ Savaş başında `BattleLoadout.build(GameState, DataDB)` tek bir değişmez öz
 6. **Aktif Tılsımlar:** 4 yuvadan gelen savaş olay kancaları (dalga sonu iyileştirme, öldürme iyileştirmesi, kritik mana iadesi, boss hasarı, soğuma indirimi, ikinci şans).
 
 ## 4. Bağımsız Kuleler ve Bölgesel Hendek
+- **Akıllı hedefleme ve havada hedef değişimi:** Kuleler kalkanlı elitlere veya kendi elementine `≥ %35` dirençli hedeflere mesafe cezası (`CombatFeel.TURRET_SHIELD_PENALTY_X`) uygulayarak önce kırılabilir hedefleri seçer. Kule mermisi havadayken birincil hedef ölürse mermi boşa gitmez; `CombatFeel.TURRET_RETARGET_RADIUS_PX` yarıçapındaki en yakın canlı düşmana yönelir.
 - **Ok Kulesi (`arrow_turret`):** Hızlı, tekil hedef, doğrudan mermi, `+%15` kritik ihtimali (hızlı kurt ve uçan düşman avcısı).
 - **Büyü/Element Kulesi (`arcane_turret`, `frost_turret`, `lightning_turret`, `flame_turret`, `laser_turret`):** Kendi hız, alan, element ve durum etkisi profiliyle çalışır; hareketli hedeflerde öngörülü/isabetli patlama uygular.
 - **Hendek (`LavaMoat` / bölgesel hendek):** Düşman hendek bandına girdiğinde sürekli yavaşlatma uygular, çıktığında yavaşlatma kalkar; uçan düşmanlar hendekten etkilenmez.

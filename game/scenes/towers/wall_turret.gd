@@ -12,6 +12,7 @@ extends Node2D
 var entities_container: Node2D = null
 var projectiles_container: Node2D = null
 var active: bool = true
+var retarget_count: int = 0
 
 var _accent_color: Color = Color(0.55, 0.92, 1.0, 1.0)
 var _cooldown: float = 0.5
@@ -99,14 +100,36 @@ func _process(delta: float) -> void:
 
 func _find_target() -> EnemyBase:
 	var best: EnemyBase = null
-	var best_x: float = 99999.0
+	var best_score: float = 99999.0
 	for child in entities_container.get_children():
 		if child is EnemyBase:
 			var e: EnemyBase = child as EnemyBase
 			if e.state == EnemyBase.State.DEAD:
 				continue
-			if global_position.distance_to(e.global_position) <= attack_range and e.position.x < best_x:
-				best_x = e.position.x
+			if global_position.distance_to(e.global_position) <= attack_range:
+				var res: float = float(e.element_resist.get(element.to_lower(), 0.0))
+				var shielded: bool = e.elite_component != null and e.elite_affix == "shielded" and e.elite_component.shield_hits_left > 0
+				var penalty: float = CombatFeel.TURRET_SHIELD_PENALTY_X if (res >= 0.35 or shielded) else 0.0
+				var score: float = e.position.x + penalty
+				if score < best_score:
+					best_score = score
+					best = e
+	return best
+
+
+func _find_retarget(near_pos: Vector2) -> EnemyBase:
+	if entities_container == null:
+		return null
+	var best: EnemyBase = null
+	var best_dist: float = CombatFeel.TURRET_RETARGET_RADIUS_PX
+	for child in entities_container.get_children():
+		if child is EnemyBase:
+			var e: EnemyBase = child as EnemyBase
+			if e.state == EnemyBase.State.DEAD:
+				continue
+			var d: float = e.global_position.distance_to(near_pos)
+			if d <= best_dist:
+				best_dist = d
 				best = e
 	return best
 
@@ -156,13 +179,19 @@ func _fire_at(target: EnemyBase) -> void:
 func _resolve_hit(primary: EnemyBase, impact_pos: Vector2) -> void:
 	if not active or entities_container == null:
 		return
-	var hit_pos: Vector2 = primary.global_position if (is_instance_valid(primary) and primary.state != EnemyBase.State.DEAD) else impact_pos
+	var resolved: EnemyBase = primary
+	if not (is_instance_valid(resolved) and resolved.state != EnemyBase.State.DEAD):
+		var fallback: EnemyBase = _find_retarget(impact_pos)
+		if fallback != null:
+			resolved = fallback
+			retarget_count += 1
+	var hit_pos: Vector2 = resolved.global_position if (is_instance_valid(resolved) and resolved.state != EnemyBase.State.DEAD) else impact_pos
 
 	match special_id:
 		"rapid_strafe":
-			if is_instance_valid(primary) and primary.state != EnemyBase.State.DEAD:
+			if is_instance_valid(resolved) and resolved.state != EnemyBase.State.DEAD:
 				var is_crit: bool = randf() < 0.15
-				primary.take_hit(damage, 4.0, element, is_crit)
+				resolved.take_hit(damage, 4.0, element, is_crit)
 		"frost_chill":
 			for e in _enemies_in_radius(hit_pos, maxf(65.0, splash_radius)):
 				e.take_hit(damage, 2.0, "water")
