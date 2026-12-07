@@ -10,7 +10,7 @@ const REPLAY_FACTOR_PER_REALM: float = 0.15  # ~1.5 replays per 10-stage realm
 
 func _ready() -> void:
 	var original: Dictionary = GameState.to_save_dict()
-	print("=== DEFENDER IV R9.1 1->1000 BALANCE SIMULATION ===")
+	print("=== CITADEL OF REALMS 1->1000 BALANCE SIMULATION ===")
 	print("Stage | Role       | Result  | Time(s) | WallHP% | Kills | BowDmg | Rate/s | Arr | Upgr/Win | StageHP    | StageGold | EstDur")
 
 	# Baseline check: Stage 1 fresh save (0 upgrades, 0 spells)

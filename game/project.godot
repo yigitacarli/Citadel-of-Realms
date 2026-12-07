@@ -5,9 +5,10 @@ config_version=5
 
 [application]
 
-config/name="Defender IV"
+config/name="Citadel of Realms"
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.4", "Mobile")
+config/icon="res://icon.svg"
 
 [autoload]
 

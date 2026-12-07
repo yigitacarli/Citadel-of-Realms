@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#273259"/>
+      <stop offset="55%" stop-color="#12172b"/>
+      <stop offset="100%" stop-color="#070912"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe799"/>
+      <stop offset="48%" stop-color="#d49b35"/>
+      <stop offset="100%" stop-color="#7c5215"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5d6882"/>
+      <stop offset="60%" stop-color="#343b4d"/>
+      <stop offset="100%" stop-color="#1b1f2c"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#ff5a1f"/>
+      <stop offset="55%" stop-color="#ffaa33"/>
+      <stop offset="100%" stop-color="#fff0a6"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="50%" cy="52%" r="42%">
+      <stop offset="0%" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#ff6e24" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded dark obsidian backdrop -->
+  <rect x="16" y="16" width="480" height="480" rx="92" fill="url(#sky)" stroke="url(#gold)" stroke-width="14"/>
+
+  <!-- Ornate heater shield silhouette -->
+  <path d="M256 58 L412 106 L412 248 C412 346 346 418 256 458 C166 418 100 346 100 248 L100 106 Z"
+        fill="#0d111f" stroke="url(#gold)" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M256 76 L394 118 L394 246 C394 333 336 398 256 436 C176 398 118 333 118 246 L118 118 Z"
+        fill="url(#aura)"/>
+
+  <!-- Side rampart towers -->
+  <path d="M144 342 L144 202 L162 202 L162 218 L178 218 L178 202 L196 202 L196 218 L210 218 L210 342 Z"
+        fill="url(#stone)" stroke="#0d1018" stroke-width="5"/>
+  <path d="M302 342 L302 218 L316 218 L316 202 L334 202 L334 218 L350 218 L350 202 L368 202 L368 342 Z"
+        fill="url(#stone)" stroke="#0d1018" stroke-width="5"/>
+
+  <!-- Central Citadel Keep -->
+  <path d="M196 364 L196 154 L218 154 L218 174 L240 174 L240 144 L272 144 L272 174 L294 174 L294 154 L316 154 L316 364 Z"
+        fill="url(#stone)" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- Glowing citadel gate & arrow slits -->
+  <path d="M230 364 L230 304 C230 286 282 286 282 304 L282 364 Z" fill="url(#ember)"/>
+  <rect x="249" y="198" width="14" height="44" rx="5" fill="#7beeff"/>
+  <rect x="168" y="246" width="10" height="32" rx="4" fill="#ffad42"/>
+  <rect x="334" y="246" width="10" height="32" rx="4" fill="#ffad42"/>
+
+  <!-- Mounted golden crossbow crest across the keep -->
+  <path d="M168 250 Q256 196 344 250" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round"/>
+  <line x1="172" y1="252" x2="256" y2="278" stroke="#d8f6ff" stroke-width="4"/>
+  <line x1="340" y1="252" x2="256" y2="278" stroke="#d8f6ff" stroke-width="4"/>
+  <line x1="256" y1="292" x2="256" y2="112" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+  <polygon points="256,88 238,128 256,118 274,128" fill="#88f2ff" stroke="url(#gold)" stroke-width="3"/>
+
+  <!-- Subtle elemental sparks -->
+  <circle cx="152" cy="148" r="7" fill="#5ce1ff"/>
+  <circle cx="360" cy="148" r="7" fill="#ff7a2b"/>
+  <circle cx="378" cy="182" r="4" fill="#ffe082"/>
+  <circle cx="134" cy="182" r="4" fill="#9cf5ff"/>
+</svg>
