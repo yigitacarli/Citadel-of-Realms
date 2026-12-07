@@ -1425,5 +1425,159 @@
       { "enemy": "flyer", "y": 240, "delay": 0.8 },
       { "enemy": "flyer", "y": 840, "delay": 0.8 }
     ]
+  },
+  {
+    "id": "c4_night_pincer_assault",
+    "name": "Gece Kıskacı Taarruzu",
+    "question": "İki kanattan sıçrayan akıncılar ile uçanları aynı anda kontrol et",
+    "realms": ["*"],
+    "slots": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "min_stage": 81,
+    "cost": 6,
+    "duration_s": 12,
+    "tags": ["pincer", "rush", "air"],
+    "spawns": [
+      { "unit": "runner", "count": 3, "lane": "pincer", "shape": "line", "t": 0.0, "archetype": "hopper" },
+      { "unit": "flyer", "count": 3, "lane": "pincer", "shape": "arc", "t": 0.65 }
+    ]
+  },
+  {
+    "id": "c4_storm_artillery_line",
+    "name": "Fırtına Topçu Hattı",
+    "question": "Zırhlı cephe gerisinde konuşlanan tohum-kuleleri büyüyle hemen sök",
+    "realms": ["*"],
+    "slots": [2, 3, 4, 6, 7, 8, 9, 10],
+    "min_stage": 81,
+    "cost": 7,
+    "duration_s": 14,
+    "tags": ["armor", "ranged", "support"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "c4_dual_front_siege",
+    "name": "Çift Cephe Kuşatması",
+    "question": "Üst ve alt kanattan zırhlı-hava kıskacını kırarken arka menzillileri sustur",
+    "realms": ["*"],
+    "slots": [5, 6, 7, 8, 9, 10],
+    "min_stage": 81,
+    "cost": 8,
+    "duration_s": 15,
+    "tags": ["pincer", "armor", "air", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "flyer", "count": 3, "lane": "pincer", "shape": "arc", "t": 0.5 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 140 }
+    ]
+  },
+  {
+    "id": "c4_phantom_blitz",
+    "name": "Hayalet Sıçrayış Baskını",
+    "question": "Hendeği aşan sıçrayan dalgaya buz konisi veya zincir şimşekle karşılık ver",
+    "realms": ["*"],
+    "slots": [1, 2, 3, 5, 7, 8, 9],
+    "min_stage": 81,
+    "cost": 6,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 6, "lane": "spread", "shape": "scatter", "t": 0.0, "archetype": "hopper" }
+    ]
+  },
+  {
+    "id": "c4_iron_citadel_breaker",
+    "name": "Kale Kıran Kama",
+    "question": "Ağır zırhlı kama duvarını zırh kırıcı büyü ve anti-tank hendekle dağıt",
+    "realms": ["*"],
+    "slots": [4, 6, 7, 8, 9, 10],
+    "min_stage": 81,
+    "cost": 8,
+    "duration_s": 15,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "mid", "shape": "wedge", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "column", "t": 0.9, "offset_x": 140, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "c4_skyfall_barrage",
+    "name": "Gökyüzü Sağanağı",
+    "question": "Üst ve alt gökyüzü akıncılarını indirirken arka menzillileri kaçırma",
+    "realms": ["*"],
+    "slots": [2, 3, 4, 5, 6, 7, 8, 9],
+    "min_stage": 81,
+    "cost": 6,
+    "duration_s": 13,
+    "tags": ["air", "ranged"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "pincer", "shape": "arc", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "line", "t": 0.75, "offset_x": 130 }
+    ]
+  },
+  {
+    "id": "c4_eclipse_vanguard",
+    "name": "Tutulma Öncü Alayı",
+    "question": "Elit öncü tankı ve kanatlardan sıçrayan tazıları doğru büyü sırasıyla erit",
+    "realms": ["*"],
+    "slots": [3, 4, 6, 7, 8, 9, 10],
+    "min_stage": 81,
+    "cost": 7,
+    "duration_s": 14,
+    "tags": ["elite_host", "armor", "rush"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "spread", "shape": "wedge", "t": 0.5 },
+      { "unit": "runner", "count": 3, "lane": "pincer", "shape": "line", "t": 0.9, "archetype": "hopper" }
+    ]
+  },
+  {
+    "id": "c4_rift_convergence",
+    "name": "Yarık Buluşması",
+    "question": "İki kanat sıçrayıcı, orta tohum-kule ve hava desteği tek dalgada birleşir",
+    "realms": ["*"],
+    "slots": [4, 5, 6, 7, 8, 9, 10],
+    "min_stage": 81,
+    "cost": 8,
+    "duration_s": 15,
+    "tags": ["pincer", "ranged", "air"],
+    "spawns": [
+      { "unit": "runner", "count": 3, "lane": "pincer", "shape": "line", "t": 0.0, "archetype": "hopper" },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 0.6, "offset_x": 110, "archetype": "seed_turret" },
+      { "unit": "flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 0.9 }
+    ]
+  },
+  {
+    "id": "c4_bastion_crusher",
+    "name": "Burç Ezici Bölük",
+    "question": "Üç şeritli tank duvarı ve üçlü tohum-kule baskısına tam güçle karşılık ver",
+    "realms": ["*"],
+    "slots": [6, 7, 8, 9, 10],
+    "min_stage": 81,
+    "cost": 9,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 0.9, "offset_x": 130, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "c4_centurion_siege_wave",
+    "name": "Yüzüncü Bölüm Kuşatması",
+    "question": "Kale Kuşatması zirvesi: iki kanat kıskacı, zırhlı merkez ve kule-tohum ateşi",
+    "realms": ["*"],
+    "slots": [8, 9, 10],
+    "min_stage": 81,
+    "cost": 9,
+    "duration_s": 16,
+    "tags": ["pincer", "armor", "rush", "air", "ranged", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.45, "archetype": "hopper" },
+      { "unit": "flyer", "count": 3, "lane": "pincer", "shape": "arc", "t": 0.75 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 130, "archetype": "seed_turret" }
+    ]
   }
 ]

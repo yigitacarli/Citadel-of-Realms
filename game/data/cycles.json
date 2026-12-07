@@ -13,6 +13,7 @@
   {
     "cycle": 2,
     "name": "Gece",
+    "desc": "Ay ışığı altında karışım bölümlerinde de elit düşmanlar ortaya çıkar.",
     "atmosphere": {
       "tint": "#5a6a9a",
       "particles": "fireflies",
@@ -24,6 +25,7 @@
   {
     "cycle": 3,
     "name": "Fırtına",
+    "desc": "Şimşekli sağanak altında karşılaşmaların %25'i diğer diyarların ordularından gelir.",
     "atmosphere": {
       "tint": "#6d88a8",
       "particles": "rain",

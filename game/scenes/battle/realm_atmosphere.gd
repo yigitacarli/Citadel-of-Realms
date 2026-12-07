@@ -9,6 +9,9 @@ var active_cycle_name: String = "Gündüz"
 var active_cycle_particles: String = "none"
 var active_darkness: float = 0.0
 var active_tint: Color = Color.WHITE
+var _lightning_flash: ColorRect = null
+var _lightning_timer: float = 6.5
+var _flash_alpha: float = 0.0
 
 
 func setup(realm_id: String, wall_front_x: float) -> void:
@@ -39,6 +42,54 @@ func apply_cycle_atmosphere(cycle_num: int, cycle_name: String, atmosphere: Dict
 		_add_cycle_particles(active_cycle_particles)
 	if active_cycle_particles == "fog":
 		_add_right_fog_bank()
+	elif active_cycle_particles == "rain":
+		_add_storm_lightning_overlay()
+	elif active_cycle_particles == "fireflies":
+		_add_moonlight_wash()
+
+
+func _process(delta: float) -> void:
+	if _lightning_flash == null:
+		return
+	if _flash_alpha > 0.0:
+		_flash_alpha = maxf(0.0, _flash_alpha - delta * 1.8)
+		_lightning_flash.color.a = _flash_alpha
+	_lightning_timer -= delta
+	if _lightning_timer <= 0.0:
+		_lightning_timer = randf_range(6.5, 11.5)
+		_flash_alpha = 0.24
+		_lightning_flash.color.a = _flash_alpha
+
+
+func _add_storm_lightning_overlay() -> void:
+	_lightning_flash = ColorRect.new()
+	_lightning_flash.name = "StormLightningFlash"
+	_lightning_flash.position = Vector2.ZERO
+	_lightning_flash.size = Vector2(1920.0, 1080.0)
+	_lightning_flash.color = Color(0.84, 0.94, 1.0, 0.0)
+	_lightning_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lightning_flash.z_index = 27
+	add_child(_lightning_flash)
+
+
+func _add_moonlight_wash() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 1.0])
+	g.colors = PackedColorArray([Color(0.55, 0.72, 1.0, 0.16), Color(0.20, 0.30, 0.55, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.82, 0.14)
+	tex.fill_to = Vector2(0.20, 0.85)
+	tex.width = 128
+	tex.height = 72
+	var spr := Sprite2D.new()
+	spr.name = "MoonlightWash"
+	spr.texture = tex
+	spr.centered = false
+	spr.scale = Vector2(1920.0 / 128.0, 1080.0 / 72.0)
+	spr.z_index = 24
+	add_child(spr)
 
 
 func _add_cycle_particles(kind: String) -> void:

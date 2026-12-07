@@ -197,6 +197,7 @@ static func build_stage(stage_id: int, _realms: Array[Dictionary]) -> Dictionary
 static func _build_encounter_pool(db: Node, realm_id: String, slot: int, stage_id: int, _rules: Array) -> Array[Dictionary]:
 	var all_encs: Array[Dictionary] = db.get_all_encounters()
 	var realm_exact: Array[Dictionary] = []
+	var mixed_c2: Array[Dictionary] = []
 	var exact: Array[Dictionary] = []
 	var realm_ok: Array[Dictionary] = []
 	var wildcard: Array[Dictionary] = []
@@ -209,12 +210,21 @@ static func _build_encounter_pool(db: Node, realm_id: String, slot: int, stage_i
 		var matches_slot: bool = slots_arr.is_empty() or (slot in slots_arr)
 		if is_dedicated and matches_slot and min_st <= stage_id:
 			realm_exact.append(enc)
+		if stage_id >= 81 and ("*" in realms_arr) and min_st >= 81 and matches_slot and min_st <= stage_id:
+			mixed_c2.append(enc)
 		if matches_realm and matches_slot and min_st <= stage_id:
 			exact.append(enc)
 		if matches_realm and min_st <= stage_id:
 			realm_ok.append(enc)
 		if "*" in realms_arr:
 			wildcard.append(enc)
+	if not mixed_c2.is_empty():
+		var blended: Array[Dictionary] = realm_exact.duplicate()
+		for me in mixed_c2:
+			if not (me in blended):
+				blended.append(me)
+		if blended.size() >= 2:
+			return blended
 	if realm_exact.size() >= 2:
 		return realm_exact
 	if not realm_exact.is_empty():
@@ -271,6 +281,12 @@ static func _pick_wave_encounters(
 				if "signature" in (c.get("tags", []) as Array) or int(c.get("min_stage", 1)) == stage_id:
 					sigs.append(c)
 			chosen = sigs[rng.randi_range(0, sigs.size() - 1)] if not sigs.is_empty() else candidates[rng.randi_range(0, candidates.size() - 1)]
+		elif stage_id % 100 == 0 and picked.is_empty():
+			var pincers: Array[Dictionary] = []
+			for c in candidates:
+				if "pincer" in (c.get("tags", []) as Array):
+					pincers.append(c)
+			chosen = pincers[rng.randi_range(0, pincers.size() - 1)] if not pincers.is_empty() else candidates[rng.randi_range(0, candidates.size() - 1)]
 		else:
 			chosen = candidates[rng.randi_range(0, candidates.size() - 1)]
 
