@@ -212,6 +212,8 @@ static func attach_boss_if_needed(battle: BattleScene, enemy: EnemyBase) -> void
 	bb.slam_unleashed.connect(func(d: int, p: Vector2) -> void: on_boss_slam_unleashed(battle, d, p))
 	bb.adds_requested.connect(battle.wave_spawner.spawn_boss_adds)
 	bb.phase2_entered.connect(func(n: String) -> void: on_boss_phase2_entered(battle, n))
+	bb.barrage_requested.connect(func(orig: Vector2, d: int, cnt: int) -> void: on_boss_barrage(battle, orig, d, cnt))
+	bb.barrier_broken.connect(func(pos: Vector2) -> void: on_boss_barrier_broken(battle, pos))
 	var has_live_primary: bool = battle._active_boss != null and is_instance_valid(battle._active_boss) and battle._active_boss.state != EnemyBase.State.DEAD
 	if not has_live_primary or not is_escort:
 		battle._active_boss = enemy
@@ -267,3 +269,21 @@ static func on_boss_slam_unleashed(battle: BattleScene, damage: int, world_pos: 
 	battle.castle.take_damage(damage, true)
 	battle.trigger_shake(18.0)
 	sync_boss_hud(battle)
+
+
+static func on_boss_barrage(battle: BattleScene, origin: Vector2, damage: int, count: int) -> void:
+	if battle._is_battle_over:
+		return
+	for i in range(maxi(1, count)):
+		var y_off: float = (float(i) - float(count - 1) * 0.5) * 95.0
+		var pos := Vector2(origin.x + float(i) * 45.0, clampf(origin.y + y_off, 180.0, 890.0))
+		battle._on_enemy_fired_projectile(pos, damage, true)
+	battle.trigger_shake(10.0)
+
+
+static func on_boss_barrier_broken(battle: BattleScene, world_pos: Vector2) -> void:
+	if battle._is_battle_over:
+		return
+	AudioManager.play_sfx("boss_interrupt", -2.0, 0.06)
+	VfxHelper.spawn_damage_number(battle.projectiles, world_pos + Vector2(0.0, -145.0), 0, true, "BARİYER KIRILDI!")
+	battle.trigger_shake(10.0)

@@ -135,7 +135,8 @@ Her normal düşman elit olabilir: **can ×3, boyut ×1,25, altın renkli parlam
   "trophy": "trophy_forest"
 }
 ```
-- **Her bossun** en az 1 okunur saldırı hazırlığı ve 1 zayıf anı vardır.
+- **Her bossun** en az 1 okunur saldırı hazırlığı, 1 zayıf anı ve `bosses.json` içinde tanımlı **4 kişilikten biri (P4)** vardır: `barrier` (büyüyle kırılan `%55` ön kalkan), `dasher` (ani ileri atılım), `summoner` (sık takviye çağrısı) ve `barrage` (3'lü parabolik topçu salvosu).
+- **Özel Düşman Arketipleri (P4):** Karşılaşma kayıtları (`encounters.json`) isteğe bağlı `"archetype"` alanı taşıyabilir: `hopper` (zıplayarak hendeğin üstünden atlayan akıncı) ve `seed_turret` (orta sahada kök salıp mermi atan tohum-kule).
 - **Büyük Boss** (`n % 50 == 0`): `phase2` etkinleşir, can ×1,6.
 - **Döngü 2+ Çift Boss (P2):** Döngü 2 ve sonrası tüm boss bölümlerinde (`n ≥ 90`, `slot == 10`) ana bossun yanında başka bir diyardan tohumla seçilen `0,55×` canlı bir **Muhafız Boss** (`escort_boss`) çıkar; ana boss düşünce Boss Can Çubuğu kesintisiz olarak hayattaki muhafıza geçer.
 - **Kale Kuşatması (`n % 100 == 0`) ve Bölüm 30+ Sürpriz Mancınıklar (P2):**

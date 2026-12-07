@@ -142,7 +142,8 @@ func _process(delta: float) -> void:
 		var hp_scale: float = float(entry.get("hp_scale", 1.0))
 		var siege_reward: String = str(entry.get("siege_reward", "gems"))
 		var is_escort: bool = bool(entry.get("is_escort_boss", false))
-		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y, off_x, is_elite, affix, hp_scale, is_siege_eng, siege_reward, is_escort)
+		var arch: String = str(entry.get("archetype", ""))
+		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y, off_x, is_elite, affix, hp_scale, is_siege_eng, siege_reward, is_escort, arch)
 
 	if _spawn_queue.is_empty() and _alive_count <= 0:
 		if _endless_mode:
@@ -264,7 +265,7 @@ func spawn_boss_adds(unit_token: String, count: int) -> void:
 	wave_progress_changed.emit(get_stage_progress_ratio())
 
 
-func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0, offset_x: float = 0.0, is_elite: bool = false, affix: String = "", mini_scale: float = 1.0, is_siege_engine: bool = false, siege_reward: String = "gems", is_escort_boss: bool = false) -> EnemyBase:
+func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0, offset_x: float = 0.0, is_elite: bool = false, affix: String = "", mini_scale: float = 1.0, is_siege_engine: bool = false, siege_reward: String = "gems", is_escort_boss: bool = false, archetype: String = "") -> EnemyBase:
 	if entities_container == null:
 		return null
 	var data: Dictionary = DataDB.get_enemy(enemy_id)
@@ -313,6 +314,11 @@ func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.
 		enemy.add_child(lbl)
 	elif is_elite and not is_boss:
 		enemy.apply_elite(affix)
+	var eff_arch: String = archetype if not archetype.is_empty() else str(data.get("archetype", ""))
+	if not eff_arch.is_empty() and not is_boss and not is_siege_engine:
+		var arch_node := EnemyArchetype.new()
+		enemy.add_child(arch_node)
+		arch_node.attach(enemy, eff_arch)
 	if not _endless_mode and not _cycle_rules.is_empty():
 		CycleRules.apply_on_enemy_spawn(enemy, _cycle_rules)
 	_alive_count += 1

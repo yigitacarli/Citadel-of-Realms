@@ -101,7 +101,7 @@ Mechanical & feel upgrades inspired by Defender II/III analysis (original number
 - [x] **P1** [Code] Combat feel & smart turrets (`CombatFeel` constants): diminishing hit-slow (applied to walk & attack cooldown), eased knockback with attack-cancel immunity, tighter multishot fan (`2.6°`) + nocked-bolt reload cue, shield/resist visual flash, and smart turrets (shield-aware targeting + mid-flight retarget). *Accept:* `test_p1_combat_feel.tscn` and core regression tests pass.
 - [x] **P2** [Code] Battle flow & threat variety: deterministic seeded gap-fill trickle in `StageGenerator` + tighter wave breather (`1.0s`), Stage 30+ surprise Siege Catapults (`1.9×` spell vulnerability + parabolic boulder arc), Cycle 2+ dual-boss escalation, and Endless Wave 15+ enrage. *Accept:* `test_p2_flow_and_siege.tscn`, `test_stage_engine.tscn` (1…2000), and `sim_balance_curve.tscn` (1…1000) all pass.
 - [x] **P3** [Code + Art] Spell geometry tiers at Lv 10/25/50 (extra meteors/chains/ice radius) + 4 drag-aim target guides (point, lane, circle, cone) + anti-tank moat interaction. *Accept:* `test_p3_spells_and_moat.tscn` passes.
-- [ ] **P4** [Code + Design] *(queued after R9.2)* 4 distinct boss personalities (dasher, barrier, summoner, barrage) + hop/seed-turret enemy archetypes in C2+ content packs.
+- [x] **P4** [Code + Design] 4 distinct boss personalities (dasher, barrier, summoner, barrage) + hop/seed-turret enemy archetypes in C2+ content packs. *Accept:* `test_p4_bosses_and_archetypes.tscn` passes.
 
 ### Content packs (after R9, repeatable)
 - [ ] **C2** Snow, Volcano, Shadow (+ big boss 50).

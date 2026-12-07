@@ -6,6 +6,8 @@ signal charge_interrupted(world_pos: Vector2)
 signal slam_unleashed(damage: int, world_pos: Vector2)
 signal adds_requested(unit_token: String, count: int)
 signal phase2_entered(boss_name: String)
+signal barrage_requested(origin: Vector2, damage: int, count: int)
+signal barrier_broken(world_pos: Vector2)
 
 const CHARGE_COOLDOWN: float = 7.5
 const DEFAULT_CHARGE_DURATION: float = 2.2
@@ -14,7 +16,9 @@ const SLAM_DAMAGE_MULT: float = 2.2
 
 var boss: EnemyBase = null
 var boss_name: String = "BOSS"
+var personality: String = "barrier"
 var is_charging: bool = false
+var barrier_active: bool = false
 var phase: int = 1
 var allow_phase2: bool = false
 var charge_duration: float = DEFAULT_CHARGE_DURATION
@@ -35,14 +39,22 @@ var _adds_timer: float = 0.0
 var _phase2_at_hp: float = 0.5
 var _phase2_atk_speed: float = 1.3
 var _phase2_adds_interval: float = 8.0
+var _personality_timer: float = 6.5
+var _barrier_timer: float = 0.0
+var _dash_remaining: float = 0.0
 
 
 func attach(target_boss: EnemyBase, display_name: String, boss_cfg: Dictionary = {}, enable_phase2: bool = false) -> void:
 	name = "BossBehavior"
 	boss = target_boss
 	boss_name = display_name
+	personality = str(boss_cfg.get("personality", "barrier"))
 	phase = 1
 	allow_phase2 = enable_phase2
+	barrier_active = false
+	_barrier_timer = 0.0
+	_dash_remaining = 0.0
+	_personality_timer = 5.5 if personality == "dasher" else 7.0
 
 	var tele: Dictionary = boss_cfg.get("telegraph", {}) as Dictionary
 	telegraph_attack = str(tele.get("attack", "slam"))
@@ -58,6 +70,8 @@ func attach(target_boss: EnemyBase, display_name: String, boss_cfg: Dictionary =
 		_adds_unit = str(a0.get("unit", "runner"))
 		_adds_count = maxi(1, int(a0.get("count", 2)))
 		_adds_interval = maxf(5.0, float(a0.get("every_s", 14.0)))
+		if personality == "summoner":
+			_adds_interval = maxf(4.5, _adds_interval * 0.78)
 		_adds_timer = _adds_interval * 0.75
 
 	var p2: Dictionary = boss_cfg.get("phase2", {}) as Dictionary
@@ -92,16 +106,52 @@ func trigger_charge_now() -> void:
 		_begin_charge()
 
 
-func on_spell_hit(spell_damage: int) -> bool:
-	if not is_charging or boss == null or not is_instance_valid(boss) or boss.state == EnemyBase.State.DEAD:
+func trigger_personality_action_now() -> bool:
+	if boss == null or not is_instance_valid(boss) or boss.state == EnemyBase.State.DEAD:
 		return false
-	if weak_effect == "interrupt_by_spell":
+	match personality:
+		"barrier":
+			barrier_active = true
+			_barrier_timer = 4.0
+			boss.front_shield_ratio = maxf(boss.front_shield_ratio, 0.55)
+			queue_redraw()
+			return true
+		"dasher":
+			if boss.position.x > boss.wall_stop_x + 80.0:
+				_dash_remaining = minf(220.0, boss.position.x - boss.wall_stop_x)
+				return true
+			return false
+		"summoner":
+			var u: String = _adds_unit if not _adds_unit.is_empty() else "runner"
+			adds_requested.emit(u, maxi(2, _adds_count))
+			return true
+		"barrage":
+			var b_dmg: int = maxi(8, int(round(float(boss.atk) * 0.85)))
+			barrage_requested.emit(boss.global_position + Vector2(-42.0, -72.0), b_dmg, 3)
+			return true
+	return false
+
+
+func on_spell_hit(spell_damage: int) -> bool:
+	if boss == null or not is_instance_valid(boss) or boss.state == EnemyBase.State.DEAD:
+		return false
+	var handled: bool = false
+	if barrier_active:
+		barrier_active = false
+		_barrier_timer = 0.0
+		boss.front_shield_ratio = 0.0
+		queue_redraw()
+		var shatter_bonus: int = maxi(1, int(round(float(spell_damage) * 0.35)))
+		boss.take_hit(shatter_bonus, 0.0, "none", true, 0.65)
+		barrier_broken.emit(boss.global_position)
+		handled = true
+	if is_charging and weak_effect == "interrupt_by_spell":
 		var extra: int = maxi(0, int(round(float(spell_damage) * (weak_bonus_damage - 1.0))))
 		_interrupt_charge()
 		if extra > 0 and boss.state != EnemyBase.State.DEAD:
 			boss.take_hit(extra, 0.0, "none", true, 0.5)
 		return true
-	return false
+	return handled
 
 
 func _process(delta: float) -> void:
@@ -112,6 +162,7 @@ func _process(delta: float) -> void:
 		return
 
 	_check_phase2()
+	_tick_personality(delta)
 
 	if _adds_interval > 0.0 and not _adds_unit.is_empty():
 		_adds_timer -= delta
@@ -192,9 +243,36 @@ func _complete_slam() -> void:
 		var mult: float = SLAM_DAMAGE_MULT * (1.2 if phase >= 2 else 1.0)
 		var slam_dmg: int = maxi(10, int(round(float(boss.atk) * mult)))
 		slam_unleashed.emit(slam_dmg, boss.global_position)
+		if personality == "summoner":
+			adds_requested.emit(_adds_unit if not _adds_unit.is_empty() else "runner", 2)
+		elif personality == "barrage":
+			barrage_requested.emit(boss.global_position + Vector2(-42.0, -72.0), maxi(8, int(round(float(boss.atk) * 0.75))), 3)
+
+
+func _tick_personality(delta: float) -> void:
+	if _barrier_timer > 0.0:
+		_barrier_timer -= delta
+		queue_redraw()
+		if _barrier_timer <= 0.0:
+			barrier_active = false
+			boss.front_shield_ratio = 0.0
+	if _dash_remaining > 0.5:
+		if boss.is_frozen() or boss._stun_timer > 0.0:
+			_dash_remaining = 0.0
+		else:
+			var step: float = minf(_dash_remaining, 480.0 * delta)
+			boss.position.x = maxf(boss.wall_stop_x, boss.position.x - step)
+			_dash_remaining -= step
+	_personality_timer -= delta
+	if _personality_timer <= 0.0:
+		_personality_timer = 8.5 if phase >= 2 else 10.5
+		trigger_personality_action_now()
 
 
 func _draw() -> void:
+	if barrier_active:
+		draw_arc(Vector2(-24.0, -64.0), 86.0, deg_to_rad(115.0), deg_to_rad(245.0), 20, Color(0.45, 0.90, 1.0, 0.88), 7.0, true)
+		draw_arc(Vector2(-24.0, -64.0), 78.0, deg_to_rad(120.0), deg_to_rad(240.0), 16, Color(0.90, 0.98, 1.0, 0.55), 3.0, true)
 	if phase >= 2:
 		var p_pulse: float = 0.55 + 0.35 * sin(_pulse_time)
 		var p_pts := PackedVector2Array()

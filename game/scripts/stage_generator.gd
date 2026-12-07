@@ -314,6 +314,7 @@ static func _expand_encounter(enc: Dictionary, realm: Dictionary, base_t: float,
 		var shape: String = str(s.get("shape", "line"))
 		var t0: float = base_t + float(s.get("t", 0.0))
 		var off_x: float = float(s.get("offset_x", 0.0))
+		var arch: String = str(s.get("archetype", ""))
 
 		for i in range(count):
 			var y: float = _resolve_lane_y(lane, shape, i, count, rng)
@@ -326,14 +327,17 @@ static func _expand_encounter(enc: Dictionary, realm: Dictionary, base_t: float,
 				dt = rng.randf_range(0.0, 1.4)
 			else:
 				dt = float(i) * 0.14
-			out.append({
+			var entry: Dictionary = {
 				"enemy": resolved,
 				"time": snappedf(t0 + dt, 0.02),
 				"y": clampf(y, 170.0, 910.0),
 				"offset_x": off_x,
 				"elite": false,
 				"affix": "",
-			})
+			}
+			if not arch.is_empty():
+				entry["archetype"] = arch
+			out.append(entry)
 
 
 static func _resolve_lane_y(lane: String, shape: String, idx: int, count: int, rng: RandomNumberGenerator) -> float:
