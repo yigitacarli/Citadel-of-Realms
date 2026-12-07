@@ -3,6 +3,7 @@ extends Control
 
 signal menu_requested
 signal audio_toggled(enabled: bool)
+signal speed_toggled(speed_mult: float)
 
 const GOLD_ICON_PATH := "res://assets/icons/materials/currency_gold.png"
 const GEM_ICON_PATH := "res://assets/icons/materials/currency_gems.png"
@@ -33,6 +34,8 @@ var _mana_max: float = 100.0
 var _bars_canvas: Control = null
 
 var _sound_btn: Button = null
+var _speed_btn: Button = null
+var _speed_mult: float = 1.0
 var _boss_emblem_tex: Texture2D = null
 var _crest_orb_tex: Texture2D = null
 var _boss_bar_canvas: Control = null
@@ -145,6 +148,13 @@ func _draw_boss_hp_bar() -> void:
 	_draw_sleek_bar(c, r, ratio, ratio, fill_col, hi_col, "%d / %d" % [int(round(_boss_bar_hp)), int(round(_boss_bar_max))], 25)
 
 
+func set_speed_indicator(mult: float) -> void:
+	_speed_mult = 2.0 if mult >= 1.5 else 1.0
+	if _speed_btn != null:
+		_speed_btn.text = "2×" if _speed_mult >= 1.5 else "1×"
+		_speed_btn.add_theme_color_override("font_color", Color(1.0, 0.86, 0.30) if _speed_mult >= 1.5 else Color(0.95, 0.90, 0.78))
+
+
 func set_hp_values(cur_hp: float, max_hp_val: float) -> void:
 	_hp_max = maxf(1.0, max_hp_val)
 	if cur_hp > _hp_cur:
@@ -239,6 +249,23 @@ func _build_top_bar() -> void:
 	_wave_sub_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.95))
 	_wave_sub_lbl.add_theme_constant_override("outline_size", 5)
 	right_box.add_child(_wave_sub_lbl)
+
+	# 1x / 2x fast-forward toggle directly beneath top-right wave bar (touch-safe 96x96)
+	_speed_btn = _make_circle_icon_btn(96, "", "1×")
+	_speed_btn.name = "SpeedButton"
+	_speed_btn.tooltip_text = "Savaş hızı (1× / 2×)"
+	_speed_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_speed_btn.offset_left = -120
+	_speed_btn.offset_right = -24
+	_speed_btn.offset_top = 98
+	_speed_btn.offset_bottom = 194
+	_speed_btn.pressed.connect(func() -> void:
+		var next_speed: float = 1.0 if _speed_mult >= 1.5 else 2.0
+		set_speed_indicator(next_speed)
+		AudioManager.play_sfx("ui_click", -4.0, 0.06)
+		speed_toggled.emit(next_speed)
+	)
+	add_child(_speed_btn)
 
 
 func _build_bottom_left_status() -> void:

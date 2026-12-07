@@ -35,6 +35,12 @@ const POINT_CORE_DAMAGE_MULT: float = 1.15
 const MOAT_ANTI_TANK_MULT: float = 1.65
 const MOAT_HEAVY_DEF_THRESHOLD: int = 5
 
+# Q1 Battle Juice & Pacing
+const STREAK_TIMEOUT_S: float = 3.2
+const STREAK_SURGE_THRESHOLD: int = 12
+const STREAK_MANA_REGEN_BONUS: float = 0.20
+const LOW_HP_VIGNETTE_RATIO: float = 0.30
+
 
 static func compute_hit_slow_reduction(dr_stacks: int, hit_scale: float = 1.0) -> float:
 	if hit_scale <= 0.0:

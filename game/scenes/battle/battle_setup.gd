@@ -2,6 +2,7 @@ class_name BattleSetup
 extends RefCounted
 
 const BattleHudScript = preload("res://scenes/battle/battle_hud.gd")
+const BattleFeedbackScript = preload("res://scenes/battle/battle_feedback_layer.gd")
 const RealmAtmosphereScript = preload("res://scenes/battle/realm_atmosphere.gd")
 const BattleTipBannerScript = preload("res://scenes/battle/battle_tip_banner.gd")
 const BattlePauseOverlayScript = preload("res://scenes/battle/battle_pause_overlay.gd")
@@ -64,6 +65,11 @@ static func _setup_hud_and_overlays(battle: BattleScene) -> void:
 	hud_root.add_child(battle._battle_hud)
 	hud_root.move_child(battle._battle_hud, 0)
 	battle._battle_hud.connect("menu_requested", func() -> void: battle.set_battle_paused(true))
+	battle._battle_hud.connect("speed_toggled", func(mult: float) -> void: battle.set_battle_speed(mult))
+
+	battle._feedback_layer = BattleFeedbackScript.new() as Control
+	hud_root.add_child(battle._feedback_layer)
+	hud_root.move_child(battle._feedback_layer, 0)
 
 	battle._card_picker = WaveCardPicker.new()
 	hud_root.add_child(battle._card_picker)

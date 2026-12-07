@@ -2,9 +2,38 @@ class_name BattleFlow
 extends RefCounted
 
 
+static func set_battle_speed(battle: BattleScene, mult: float) -> void:
+	battle._battle_speed = 2.0 if mult >= 1.5 else 1.0
+	if battle._battle_hud != null and battle._battle_hud.has_method("set_speed_indicator"):
+		battle._battle_hud.call("set_speed_indicator", battle._battle_speed)
+	sync_time_scale(battle)
+
+
+static func sync_time_scale(battle: BattleScene) -> void:
+	if battle._is_battle_over or battle._is_paused or battle._is_card_picking:
+		Engine.time_scale = 1.0
+	else:
+		Engine.time_scale = battle._battle_speed
+
+
+static func tick_kill_streak(battle: BattleScene, delta: float) -> float:
+	if battle._kill_streak > 0:
+		battle._streak_timer = maxf(0.0, battle._streak_timer - delta)
+		if battle._streak_timer <= 0.0:
+			battle._kill_streak = 0
+		if battle._feedback_layer != null:
+			var ratio: float = battle._streak_timer / maxf(0.1, CombatFeel.STREAK_TIMEOUT_S)
+			var is_surge: bool = battle._kill_streak >= CombatFeel.STREAK_SURGE_THRESHOLD
+			battle._feedback_layer.call("set_streak", battle._kill_streak, ratio, is_surge, false)
+	return (1.0 + CombatFeel.STREAK_MANA_REGEN_BONUS) if battle._kill_streak >= CombatFeel.STREAK_SURGE_THRESHOLD else 1.0
+
+
 static func freeze_battle(battle: BattleScene) -> void:
 	battle._is_battle_over = true
 	battle._is_card_picking = false
+	Engine.time_scale = 1.0
+	if battle._feedback_layer != null:
+		battle._feedback_layer.call("clear_for_battle_end")
 	if battle._is_paused:
 		set_battle_paused(battle, false)
 	if battle._card_picker != null and is_instance_valid(battle._card_picker):
@@ -50,6 +79,7 @@ static func set_battle_paused(battle: BattleScene, paused: bool) -> void:
 			battle.archer.set_firing_enabled(true)
 	if battle.get_tree() != null:
 		battle.get_tree().paused = paused
+	sync_time_scale(battle)
 
 
 static func show_initial_tip(battle: BattleScene) -> void:
@@ -97,6 +127,16 @@ static func on_enemy_died(battle: BattleScene, enemy: EnemyBase, gold: int) -> v
 	if battle._is_battle_over:
 		return
 	battle._kills += 1
+	battle._kill_streak += 1
+	battle._best_kill_streak = maxi(battle._best_kill_streak, battle._kill_streak)
+	battle._streak_timer = CombatFeel.STREAK_TIMEOUT_S
+	var is_surge: bool = battle._kill_streak >= CombatFeel.STREAK_SURGE_THRESHOLD
+	if battle._feedback_layer != null:
+		battle._feedback_layer.call("set_streak", battle._kill_streak, 1.0, is_surge, true)
+	if battle._kill_streak in [10, 25, 50, 100] and enemy != null:
+		var tag: String = "🔥 ×%d SERİ!" % battle._kill_streak if battle._kill_streak < 25 else ("⚡ ×%d DURDURULAMAZ!" % battle._kill_streak if battle._kill_streak < 50 else "👑 ×%d EFSANE!" % battle._kill_streak)
+		VfxHelper.spawn_damage_number(battle.projectiles, enemy.global_position + Vector2(0.0, -145.0), 0, true, tag)
+		AudioManager.play_sfx("crit_hit", -6.0, 0.02)
 	GameState.record_stat("total_kills", 1)
 	var was_boss: bool = enemy != null and enemy.enemy_id.begins_with("boss_")
 	if was_boss:
@@ -135,6 +175,7 @@ static func on_wave_cleared(battle: BattleScene, completed_wave: int, total_wave
 	if pool.is_empty():
 		return
 	battle._is_card_picking = true
+	sync_time_scale(battle)
 	battle.wave_spawner.set_intermission_paused(true)
 	battle.archer.set_firing_enabled(false)
 	if battle._skill_controller != null:
@@ -154,6 +195,7 @@ static func on_wave_card_selected(battle: BattleScene, card: Dictionary) -> void
 	apply_wave_card(battle, card)
 	battle._is_card_picking = false
 	if not battle._is_battle_over:
+		sync_time_scale(battle)
 		battle.wave_spawner.set_intermission_paused(false)
 		battle.archer.set_firing_enabled(true)
 		if battle._skill_controller != null:
@@ -218,6 +260,8 @@ static func attach_boss_if_needed(battle: BattleScene, enemy: EnemyBase) -> void
 	if not has_live_primary or not is_escort:
 		battle._active_boss = enemy
 		battle._active_boss_behavior = bb
+	if not is_escort and battle._feedback_layer != null:
+		battle._feedback_layer.call("show_boss_banner", bname, bb.personality, false)
 	sync_boss_hud(battle)
 
 
@@ -237,6 +281,8 @@ static func on_boss_phase2_entered(battle: BattleScene, boss_name: String) -> vo
 	if battle._is_battle_over:
 		return
 	battle.set_wave_text("🔥 %s — AŞAMA 2!" % boss_name)
+	if battle._feedback_layer != null:
+		battle._feedback_layer.call("show_boss_banner", boss_name, "", true)
 	AudioManager.play_sfx("boss_warn", -1.0, 0.03)
 	battle.trigger_shake(16.0)
 	sync_boss_hud(battle)

@@ -110,6 +110,13 @@ Mechanical & feel upgrades inspired by Defender II/III analysis (original number
 - [x] **C5** Long Range cycle rule, Frenzied elite affix and 10 cross-realm encounters from stage 401. *Accept:* `test_c5_content_pack.tscn` and `test_stage_engine.tscn` pass.
 - [ ] **C6+** One cycle rule + 8–12 encounters + 1 elite affix per pack.
 
+## Phase Q: Depth, Game Juice & Replayability (Pre-Release Expansion)
+Deepening combat presentation, roguelite build variety, tactical readability, and audio/localization polish while preserving GDD v2 simplicity (2 currencies, 1 shop screen).
+- [x] **Q1** [Code + UI] Battle speed toggle (`1× / 2×` with `Engine.time_scale` safety), Kill-Streak Combo Surge (`+20%` mana regen at 12+ streak + milestone callouts), Wall low-HP crimson heartbeat vignette, and cinematic Boss entrance / Phase 2 personality banner. *Accept:* `test_q1_battle_juice.tscn`, `test_r61_pause_and_hud.tscn`, and `test_r81_visuals.tscn` pass.
+- [ ] **Q2** [Code + Design] Roguelite Wave Card Expansion (`8 → 18` build-defining cards: temporary +1 arrow, chill/burn arrows, spell cooldown echo, vampiric wall, boss slayer, crit chain, moat boil) + 1 free Reroll per stage + active-cards build chip strip in Pause menu.
+- [ ] **Q3** [Code + UI] Post-battle Damage Breakdown (Crossbow / Turrets / Spells / Moat + best streak on Result Screen), pre-battle Threat & Boss Personality preview badges on `StageCardPopup`, and Settings volume sliders + Screen Shake toggle.
+- [ ] **Q4** [Audio + Code] Expanded procedural CC0 combat SFX (shield clang, catapult launch, combo chime, wave horn, boss roar), distinct Boss Battle music feel, and TR/EN localization table foundation (`TranslationServer` / `LocalizationService`).
+
 ## Phase 6: Release
 - [x] **T6.1** Final name + logo + icon (replace the "Defender IV" placeholder everywhere; trademark risk) + remove temporary `# DEV:` unlocks. *Accept:* `project.godot`, `main.tscn`, `main_menu.tscn`, and `game/icon.svg` branded as **Citadel of Realms**; zero `# DEV:` hacks; `test_r51_main_menu.tscn` and `test_r04_dev_and_unlocks.tscn` pass.
   - [x] Painted branding polish. The main menu uses a transparent 1920×1080 title emblem and the project uses a 1024×1024 app icon. `test_r51_main_menu.tscn` and `test_r81_visuals.tscn` pass.

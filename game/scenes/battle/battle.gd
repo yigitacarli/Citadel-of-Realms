@@ -29,7 +29,12 @@ var _moat: LavaMoat = null
 var _skill_controller: SkillController = null
 var _card_picker: WaveCardPicker = null
 var _battle_hud: Control = null
+var _feedback_layer: Control = null
 var _atmosphere: Node2D = null
+var _battle_speed: float = 1.0
+var _kill_streak: int = 0
+var _best_kill_streak: int = 0
+var _streak_timer: float = 0.0
 var _tip_banner: CanvasLayer = null
 var _pause_overlay: CanvasLayer = null
 var _settings_overlay: CanvasLayer = null
@@ -75,9 +80,18 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 	if _is_paused and get_tree() != null:
 		get_tree().paused = false
 		_is_paused = false
+
+
+func set_battle_speed(mult: float) -> void:
+	BattleFlow.set_battle_speed(self, mult)
+
+
+func toggle_battle_speed() -> void:
+	set_battle_speed(1.0 if _battle_speed >= 1.5 else 2.0)
 
 
 func _notification(what: int) -> void:
@@ -103,6 +117,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE and not _is_battle_over and not _is_card_picking:
 		set_battle_paused(true)
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_F and not _is_battle_over and not _is_card_picking:
+		toggle_battle_speed()
+		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -111,7 +128,8 @@ func _process(delta: float) -> void:
 		_display_hp = move_toward(_display_hp, target_hp, maxf(60.0, absf(target_hp - _display_hp) * 6.0) * delta)
 		hp_bar.value = _display_hp
 	if not _is_battle_over and not _is_card_picking:
-		_mana = minf(_max_mana, _mana + _mana_regen * delta)
+		var mana_mult: float = BattleFlow.tick_kill_streak(self, delta)
+		_mana = minf(_max_mana, _mana + _mana_regen * mana_mult * delta)
 		if _skill_controller != null:
 			_skill_controller.tick(delta, _mana, false)
 		if not _is_endless:
@@ -148,6 +166,8 @@ func _update_hp_text() -> void:
 	hp_label.text = "Kale Canı: %d / %d" % [castle.current_hp, castle.max_hp]
 	if _battle_hud != null:
 		_battle_hud.call("set_hp_values", float(castle.current_hp), float(castle.max_hp))
+	if _feedback_layer != null:
+		_feedback_layer.call("set_wall_hp_ratio", castle.get_hp_ratio())
 
 
 func _update_mana_text() -> void:
