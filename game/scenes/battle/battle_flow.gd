@@ -181,6 +181,8 @@ static func on_wave_cleared(battle: BattleScene, completed_wave: int, total_wave
 	if pool.is_empty():
 		return
 	battle._is_card_picking = true
+	if battle._feedback_layer != null:
+		battle._feedback_layer.visible = false
 	sync_time_scale(battle)
 	battle.wave_spawner.set_intermission_paused(true)
 	battle.archer.set_firing_enabled(false)
@@ -202,6 +204,8 @@ static func on_wave_card_selected(battle: BattleScene, card: Dictionary) -> void
 	apply_wave_card(battle, card)
 	battle._is_card_picking = false
 	if not battle._is_battle_over:
+		if battle._feedback_layer != null:
+			battle._feedback_layer.visible = true
 		sync_time_scale(battle)
 		battle.wave_spawner.set_intermission_paused(false)
 		battle.archer.set_firing_enabled(true)

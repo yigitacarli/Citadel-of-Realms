@@ -152,7 +152,27 @@ func set_speed_indicator(mult: float) -> void:
 	_speed_mult = 2.0 if mult >= 1.5 else 1.0
 	if _speed_btn != null:
 		_speed_btn.text = "2×" if _speed_mult >= 1.5 else "1×"
-		_speed_btn.add_theme_color_override("font_color", Color(1.0, 0.86, 0.30) if _speed_mult >= 1.5 else Color(0.95, 0.90, 0.78))
+		var active_2x: bool = _speed_mult >= 1.5
+		_speed_btn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.34) if active_2x else Color(0.95, 0.90, 0.78))
+		_apply_speed_btn_style(active_2x)
+
+
+func _apply_speed_btn_style(active_2x: bool) -> void:
+	if _speed_btn == null:
+		return
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.18, 0.12, 0.05, 0.90) if active_2x else Color(0.08, 0.09, 0.13, 0.86)
+	normal.border_color = Color(1.0, 0.78, 0.28, 0.96) if active_2x else Color(0.68, 0.56, 0.36, 0.92)
+	normal.set_border_width_all(3)
+	normal.set_corner_radius_all(48)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = normal.bg_color.lightened(0.12)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = normal.bg_color.darkened(0.15)
+	_speed_btn.add_theme_stylebox_override("normal", normal)
+	_speed_btn.add_theme_stylebox_override("hover", hover)
+	_speed_btn.add_theme_stylebox_override("pressed", pressed)
+	_speed_btn.add_theme_stylebox_override("focus", hover)
 
 
 func set_hp_values(cur_hp: float, max_hp_val: float) -> void:
@@ -259,6 +279,9 @@ func _build_top_bar() -> void:
 	_speed_btn.offset_right = -24
 	_speed_btn.offset_top = 98
 	_speed_btn.offset_bottom = 194
+	_speed_btn.add_theme_font_override("font", FortressStyle.title_font())
+	_speed_btn.add_theme_font_size_override("font_size", 32)
+	_apply_speed_btn_style(false)
 	_speed_btn.pressed.connect(func() -> void:
 		var next_speed: float = 1.0 if _speed_mult >= 1.5 else 2.0
 		set_speed_indicator(next_speed)

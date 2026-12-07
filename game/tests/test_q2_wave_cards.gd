@@ -31,6 +31,7 @@ func _test_pool_and_picker_metadata() -> void:
 	for c in pool:
 		var eff: String = str(c.get("effect", ""))
 		_check(WaveCardPicker.EFFECT_ICONS.has(eff), "WaveCardPicker has icon mapping for '%s'" % eff)
+		_check(ResourceLoader.exists(str(WaveCardPicker.EFFECT_ICONS.get(eff, ""))), "WaveCardPicker icon exists on disk for '%s'" % eff)
 		_check(WaveCardPicker.EFFECT_TAGS.has(eff), "WaveCardPicker has tag mapping for '%s'" % eff)
 
 

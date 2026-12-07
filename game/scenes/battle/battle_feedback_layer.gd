@@ -33,7 +33,7 @@ func _ready() -> void:
 	name = "BattleFeedbackLayer"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	z_index = 28
+	z_index = 0
 
 
 func set_streak(count: int, time_left_ratio: float, is_surge: bool, popped: bool = false) -> void:

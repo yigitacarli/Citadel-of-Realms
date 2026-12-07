@@ -294,4 +294,11 @@ func _draw() -> void:
 		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
 	draw_colored_polygon(pts, Color(1.0, 0.35, 0.10, (0.16 + 0.18 * progress) * pulse))
 	draw_polyline(pts, Color(1.0, 0.68, 0.16, 0.96 * pulse), 5.0, true)
-	draw_circle(Vector2(0.0, -165.0), 18.0 + 4.0 * pulse, Color(1.0, 0.26, 0.12, 0.88))
+	var wy: float = -168.0
+	var s: float = 20.0 + 3.0 * pulse
+	var tri := PackedVector2Array([Vector2(0.0, wy - s), Vector2(s * 0.95, wy + s * 0.75), Vector2(-s * 0.95, wy + s * 0.75)])
+	draw_colored_polygon(tri, Color(0.96, 0.24, 0.12, 0.92))
+	tri.append(tri[0])
+	draw_polyline(tri, Color(1.0, 0.88, 0.38, 0.98), 3.0, true)
+	draw_line(Vector2(0.0, wy - s * 0.42), Vector2(0.0, wy + s * 0.18), Color(1.0, 0.98, 0.88), 4.0)
+	draw_circle(Vector2(0.0, wy + s * 0.44), 2.8, Color(1.0, 0.98, 0.88))
