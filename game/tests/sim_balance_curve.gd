@@ -190,11 +190,14 @@ func _setup_reasonable_profile(cleared_up_to: int, replay_rate: float) -> float:
 	_equip_best_unlocked("moat", cleared_up_to + 1)
 	_equip_best_unlocked("skill", cleared_up_to + 1)
 
-	# Spend gold evenly like a reasonable player (multishot priority, then balanced stats + weapon/turrets/skills)
+	# Spend gold evenly like a reasonable player (multishot when affordable without starving damage, then balanced stats + gear)
 	var upgrades_bought: int = 0
 	for _m in range(4):
-		if ShopService.buy_stat_upgrade(GameState, DataDB, "multishot"):
+		var m_cost: int = ShopService.get_stat_upgrade_cost(GameState, DataDB, "multishot")
+		if m_cost > 0 and m_cost <= int(float(GameState.gold) * 0.55) and ShopService.buy_stat_upgrade(GameState, DataDB, "multishot"):
 			upgrades_bought += 1
+		else:
+			break
 
 	var stat_cycle: Array[String] = ["bow_damage", "fire_rate", "wall_hp", "bow_damage", "crit_chance", "mana_regen", "bonus_gold", "mana_max"]
 	var safety: int = 0

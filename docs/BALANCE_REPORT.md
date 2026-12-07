@@ -59,8 +59,8 @@ Komut: `godot --headless --fixed-fps 60 --path game res://tests/sim_balance_curv
 - `test_stage_engine.tscn` (Bölüm 1–2000 kesin artan `hp_mult` / `atk_mult`, belirlenim ve C1 paket kapsamı): **38/38 geçti**.
 - R9.2 sırasında Bölüm 1–20 elle oynandıktan sonra oyuncu hissine göre `hp_linear` veya `gold_base` ince ayarları tek JSON satırıyla güncellenebilir.
 
-## 5. Phase P (P1 + P2) Sonrası Doğrulama (Bölüm 1–1000)
-Azalan isabet yavaşlatması (P1), deterministik boşluk doldurma akışı, Bölüm 30+ sürpriz mancınıklar ve Döngü 2+ çift boss (P2) eklendikten sonra `sim_balance_curve.tscn` yeniden çalıştırıldı:
-- **Tüm 11 çapa noktası (`1, 5, 10, 11, 20, 40, 80, 100, 200, 500, 1000`) + 5 sıfır-tekrar testi: %100 `WIN`, 0 `TIMEOUT`.**
-- Öne çıkan süreler: Bölüm 1 `52,6 sn`, Bölüm 5 `40,4 sn`, Bölüm 10 `51,4 sn`, Bölüm 11 `59,7 sn`, Bölüm 40 `81,9 sn`, Bölüm 80 `71,0 sn`, Bölüm 100 (Kuşatma + Çift Boss) `65,9 sn`, Bölüm 500 `79,0 sn`, Bölüm 1000 `115,1 sn`.
-- Tüm otomatik testler yeşil: `test_p1_combat_feel` (32/32), `test_p2_flow_and_siege` (31/31), `test_stage_engine` (38/38), `test_r42_boss_and_siege` (19/19), `test_endless_and_achievements` (25/25), `test_battle_end_lock` (20/20), `test_battle_loadout_loop` (51/51).
+## 5. Phase P (P1–P4) + İçerik Paketleri (C2–C4) Son Doğrulama (Bölüm 1–1000)
+Tüm Phase P mekanikleri (P1 savaş hissi & akıllı kuleler, P2 deterministik akış & Bölüm 30+ mancınıklar & Döngü 2+ çift boss, P3 büyü geometri kademeleri & 4 nişan kılavuzu & anti-tank hendek, P4 4 boss kişiliği & zıplayan/tohum-kule arketipleri) ve tüm Döngü 1 + C4 içerik paketleri (102 karşılaşma) aktifken `sim_balance_curve.tscn` yeniden çalıştırıldı:
+- **Tüm 11 ana çapa noktası (`1, 5, 10, 11, 20, 40, 80, 100, 200, 500, 1000`): %100 `WIN`, 0 `TIMEOUT`.**
+- Öne çıkan süreler: Bölüm 1 `51,8 sn`, Bölüm 5 `40,1 sn`, Bölüm 10 `53,4 sn`, Bölüm 11 `61,3 sn`, Bölüm 20 (`summoner` boss) `81,6 sn`, Bölüm 40 (`dasher` boss) `74,6 sn`, Bölüm 80 (`barrage` boss) `68,2 sn` (%60 sur canı), Bölüm 100 (Kuşatma + Çift Boss + Kıskaç) `67,9 sn`, Bölüm 200 `69,1 sn`, Bölüm 500 `73,3 sn`, Bölüm 1000 `136,6 sn` (%67 sur canı; sıfır tekrarda `LOSE` ile anlamlı ilerleme baskısı).
+- **Tüm 39 otomatik test sahnesi (`test_*.tscn`, 2.000+ doğrulama + `R8.1` 761/761 görsel QA): %100 yeşil, 0 hata.**

@@ -71,7 +71,7 @@ func attach(target_boss: EnemyBase, display_name: String, boss_cfg: Dictionary =
 		_adds_count = maxi(1, int(a0.get("count", 2)))
 		_adds_interval = maxf(5.0, float(a0.get("every_s", 14.0)))
 		if personality == "summoner":
-			_adds_interval = maxf(4.5, _adds_interval * 0.78)
+			_adds_interval = maxf(6.5, _adds_interval * 0.85)
 		_adds_timer = _adds_interval * 0.75
 
 	var p2: Dictionary = boss_cfg.get("phase2", {}) as Dictionary
@@ -123,10 +123,10 @@ func trigger_personality_action_now() -> bool:
 			return false
 		"summoner":
 			var u: String = _adds_unit if not _adds_unit.is_empty() else "runner"
-			adds_requested.emit(u, maxi(2, _adds_count))
+			adds_requested.emit(u, 2)
 			return true
 		"barrage":
-			var b_dmg: int = maxi(8, int(round(float(boss.atk) * 0.85)))
+			var b_dmg: int = maxi(8, int(round(float(boss.atk) * 0.62)))
 			barrage_requested.emit(boss.global_position + Vector2(-42.0, -72.0), b_dmg, 3)
 			return true
 	return false
@@ -265,7 +265,8 @@ func _tick_personality(delta: float) -> void:
 			_dash_remaining -= step
 	_personality_timer -= delta
 	if _personality_timer <= 0.0:
-		_personality_timer = 8.5 if phase >= 2 else 10.5
+		var base_cd: float = 13.0 if personality in ["summoner", "barrage"] else 10.5
+		_personality_timer = (base_cd * 0.78) if phase >= 2 else base_cd
 		trigger_personality_action_now()
 
 
