@@ -218,10 +218,20 @@ func _on_enemy_died(enemy: EnemyBase, gold: int) -> void:
 
 
 func _on_siege_engine_destroyed(enemy: EnemyBase) -> void:
-	if not _is_battle_over:
+	if _is_battle_over:
+		return
+	var reward_kind: String = str(enemy.get_meta("siege_reward", "gems")) if enemy != null else "gems"
+	if bool(_stage_def.get("is_siege", false)) or reward_kind == "gems":
 		_siege_bonus_gems += 2
 		if enemy != null:
 			VfxHelper.spawn_damage_number(projectiles, enemy.global_position + Vector2(0.0, -120.0), 0, true, "💎 +2 MANCINIK!")
+	else:
+		var stage_gold: float = float((_stage_def.get("reward", {}) as Dictionary).get("gold", 120))
+		var bonus: int = maxi(80, int(round(stage_gold * 0.25)))
+		_gold_earned += bonus
+		_update_gold_text()
+		if enemy != null:
+			VfxHelper.spawn_damage_number(projectiles, enemy.global_position + Vector2(0.0, -120.0), bonus, true, "⚙ +%d ALTIN!" % bonus)
 
 
 func _on_archer_crit_landed() -> void:

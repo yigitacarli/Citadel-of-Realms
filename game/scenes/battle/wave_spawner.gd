@@ -16,13 +16,14 @@ const GROUND_Y_MIN: float = 155.0
 const GROUND_Y_MAX: float = 930.0
 const FLYER_Y_MIN: float = 165.0
 const FLYER_Y_MAX: float = 900.0
-const WAVE_BREATHER_SEC: float = 1.6
 
 var entities_container: Node2D = null
 var wall_front_x: float = 260.0
 
 var _waves: Array = []
 var _boss_id: String = ""
+var _escort_boss_id: String = ""
+var _escort_boss_hp_scale: float = 0.55
 var _hp_mult: float = 1.0
 var _boss_hp_mult: float = 1.0
 var _atk_mult: float = 1.0
@@ -58,6 +59,9 @@ func start_stage(stage_id: int) -> void:
 	_formation_enemy_map = realm.get("formation_enemy_map", {})
 	var raw_boss: Variant = stage.get("boss", null)
 	_boss_id = str(raw_boss) if raw_boss != null else ""
+	var raw_escort: Variant = stage.get("escort_boss", null)
+	_escort_boss_id = str(raw_escort) if raw_escort != null else ""
+	_escort_boss_hp_scale = clampf(float(stage.get("escort_boss_hp_scale", 0.55)), 0.35, 1.0)
 	_hp_mult = float(stage.get("hp_mult", 1.0))
 	_boss_hp_mult = float(stage.get("boss_hp_mult", _hp_mult))
 	_atk_mult = float(stage.get("atk_mult", 1.0))
@@ -82,6 +86,7 @@ func start_endless() -> void:
 	_waves = []
 	_formation_enemy_map = {}
 	_boss_id = ""
+	_escort_boss_id = ""
 	_hp_mult = 1.0
 	_atk_mult = 1.0
 	_def_bonus = 0
@@ -134,17 +139,20 @@ func _process(delta: float) -> void:
 		var is_elite: bool = bool(entry.get("elite", false))
 		var affix: String = str(entry.get("affix", ""))
 		var is_siege_eng: bool = bool(entry.get("is_siege_engine", false))
-		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y, off_x, is_elite, affix, 1.0, is_siege_eng)
+		var hp_scale: float = float(entry.get("hp_scale", 1.0))
+		var siege_reward: String = str(entry.get("siege_reward", "gems"))
+		var is_escort: bool = bool(entry.get("is_escort_boss", false))
+		_spawn_enemy(str(entry["enemy"]), bool(entry.get("is_boss", false)), forced_y, off_x, is_elite, affix, hp_scale, is_siege_eng, siege_reward, is_escort)
 
 	if _spawn_queue.is_empty() and _alive_count <= 0:
 		if _endless_mode:
-			_breather_timer = WAVE_BREATHER_SEC
+			_breather_timer = CombatFeel.WAVE_BREATHER_S
 			wave_cleared.emit(_current_wave, 0)
 		elif _current_wave + 1 >= _waves.size():
 			_running = false
 			all_waves_cleared.emit()
 		else:
-			_breather_timer = WAVE_BREATHER_SEC
+			_breather_timer = CombatFeel.WAVE_BREATHER_S
 			wave_cleared.emit(_current_wave + 1, _waves.size())
 
 
@@ -214,6 +222,15 @@ func _begin_next_wave() -> void:
 			"time": 2.2,
 			"is_boss": true,
 		})
+		if not _endless_mode and not _escort_boss_id.is_empty():
+			_spawn_queue.append({
+				"enemy": _escort_boss_id,
+				"time": 4.6,
+				"y": 330.0,
+				"is_boss": true,
+				"is_escort_boss": true,
+				"hp_scale": _escort_boss_hp_scale,
+			})
 	if _is_siege and not _endless_mode and _current_wave == _waves.size() - 1:
 		var siege_ranged: String = str(_formation_enemy_map.get("ranged", "ranged"))
 		for sy in [250.0, 830.0]:
@@ -222,6 +239,7 @@ func _begin_next_wave() -> void:
 				"time": 1.4,
 				"y": sy,
 				"is_siege_engine": true,
+				"siege_reward": "gems",
 			})
 
 	_spawn_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -246,7 +264,7 @@ func spawn_boss_adds(unit_token: String, count: int) -> void:
 	wave_progress_changed.emit(get_stage_progress_ratio())
 
 
-func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0, offset_x: float = 0.0, is_elite: bool = false, affix: String = "", mini_scale: float = 1.0, is_siege_engine: bool = false) -> EnemyBase:
+func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.0, offset_x: float = 0.0, is_elite: bool = false, affix: String = "", mini_scale: float = 1.0, is_siege_engine: bool = false, siege_reward: String = "gems", is_escort_boss: bool = false) -> EnemyBase:
 	if entities_container == null:
 		return null
 	var data: Dictionary = DataDB.get_enemy(enemy_id)
@@ -270,9 +288,12 @@ func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.
 
 	var enemy: EnemyBase = packed.instantiate() as EnemyBase
 	var is_flying: bool = bool(data.get("flying", false))
-	var spawn_y: float = 760.0 if is_boss else (forced_y if forced_y > 0.0 else (randf_range(FLYER_Y_MIN, FLYER_Y_MAX) if is_flying else randf_range(GROUND_Y_MIN, GROUND_Y_MAX)))
+	var spawn_y: float = forced_y if forced_y > 0.0 else (760.0 if is_boss else (randf_range(FLYER_Y_MIN, FLYER_Y_MAX) if is_flying else randf_range(GROUND_Y_MIN, GROUND_Y_MAX)))
 	enemy.position = Vector2(SPAWN_X + offset_x, spawn_y)
-	if mini_scale < 0.99:
+	if is_escort_boss:
+		enemy.scale *= 0.86
+		enemy.set_meta("is_escort_boss", true)
+	elif mini_scale < 0.99:
 		enemy.scale *= 0.72
 	elif is_siege_engine:
 		enemy.scale *= 1.32
@@ -280,6 +301,7 @@ func _spawn_enemy(enemy_id: String, is_boss: bool = false, forced_y: float = -1.
 	enemy.setup_from_dict(data, wall_front_x)
 	if is_siege_engine:
 		enemy.set_meta("is_siege_engine", true)
+		enemy.set_meta("siege_reward", siege_reward)
 		var lbl := Label.new()
 		lbl.name = "SiegeBadge"
 		lbl.text = "⚙ MANCINIK"

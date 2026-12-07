@@ -79,9 +79,11 @@ static func on_wave_started(battle: BattleScene, wave_index: int, total_waves: i
 			battle.castle.heal(maxi(1, int(round(float(battle.castle.max_hp) * heal_pct))))
 			battle._update_hp_text()
 	if battle._is_endless:
-		battle.set_wave_text("SONSUZ MOD • DALGA %d" % wave_index)
+		var enrage_tag: String = " (ÖFKE)" if wave_index > CombatFeel.ENDLESS_ENRAGE_START_WAVE else ""
+		var title_e: String = "%sSONSUZ MOD • DALGA %d%s" % ["🔥 " if not enrage_tag.is_empty() else "", wave_index, enrage_tag]
+		battle.set_wave_text(title_e)
 		if battle._battle_hud != null:
-			battle._battle_hud.call("set_stage_title", "SONSUZ MOD • DALGA %d" % wave_index, "Rekor: Dalga %d" % maxi(GameState.endless_best_wave, battle._endless_waves_cleared))
+			battle._battle_hud.call("set_stage_title", title_e, "Rekor: Dalga %d" % maxi(GameState.endless_best_wave, battle._endless_waves_cleared))
 	else:
 		var cn: int = int(battle._stage_def.get("cycle", 1))
 		var ctag: String = ("DÖNGÜ %d (%s) • " % [cn, str(battle._stage_def.get("cycle_name", ""))]) if cn > 1 else ""
@@ -102,6 +104,13 @@ static func on_enemy_died(battle: BattleScene, enemy: EnemyBase, gold: int) -> v
 		if enemy == battle._active_boss:
 			battle._active_boss = null
 			battle._active_boss_behavior = null
+			for child in battle.entities.get_children():
+				if child is EnemyBase:
+					var other: EnemyBase = child as EnemyBase
+					if other != enemy and other.state != EnemyBase.State.DEAD and other.enemy_id.begins_with("boss_"):
+						battle._active_boss = other
+						battle._active_boss_behavior = other.get_node_or_null("BossBehavior") as BossBehavior
+						break
 			sync_boss_hud(battle)
 	if enemy != null:
 		VfxHelper.spawn_death_burst(battle.projectiles, enemy.global_position, was_boss)
@@ -187,11 +196,14 @@ static func apply_wave_card(battle: BattleScene, card: Dictionary) -> void:
 static func attach_boss_if_needed(battle: BattleScene, enemy: EnemyBase) -> void:
 	if not enemy.enemy_id.begins_with("boss_"):
 		return
+	var is_escort: bool = bool(enemy.get_meta("is_escort_boss", false))
 	var bdata: Dictionary = DataDB.get_enemy(enemy.enemy_id)
 	var bname: String = str(bdata.get("name", "BOSS"))
+	if is_escort:
+		bname = "MUHAFIZ %s" % bname
 	var bcfg: Dictionary = DataDB.get_boss(enemy.enemy_id)
 	var rules: Array = battle._stage_def.get("cycle_rules", []) as Array
-	var allow_p2: bool = bool(battle._stage_def.get("is_big_boss", false)) or bool(battle._stage_def.get("is_siege", false)) or ("boss_phase2_all" in rules)
+	var allow_p2: bool = (not is_escort) and (bool(battle._stage_def.get("is_big_boss", false)) or bool(battle._stage_def.get("is_siege", false)) or ("boss_phase2_all" in rules))
 	var bb := BossBehavior.new()
 	enemy.add_child(bb)
 	bb.attach(enemy, bname, bcfg, allow_p2)
@@ -200,8 +212,10 @@ static func attach_boss_if_needed(battle: BattleScene, enemy: EnemyBase) -> void
 	bb.slam_unleashed.connect(func(d: int, p: Vector2) -> void: on_boss_slam_unleashed(battle, d, p))
 	bb.adds_requested.connect(battle.wave_spawner.spawn_boss_adds)
 	bb.phase2_entered.connect(func(n: String) -> void: on_boss_phase2_entered(battle, n))
-	battle._active_boss = enemy
-	battle._active_boss_behavior = bb
+	var has_live_primary: bool = battle._active_boss != null and is_instance_valid(battle._active_boss) and battle._active_boss.state != EnemyBase.State.DEAD
+	if not has_live_primary or not is_escort:
+		battle._active_boss = enemy
+		battle._active_boss_behavior = bb
 	sync_boss_hud(battle)
 
 

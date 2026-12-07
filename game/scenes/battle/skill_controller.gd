@@ -202,7 +202,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 				if e.position.distance_to(impact_pos) <= radius:
 					var was_frozen: bool = e.is_frozen()
 					var mult: float = (1.5 + _combo_mult_bonus) if was_frozen else 1.0
-					var hit_dmg: int = int(round(float(dmg) * mult))
+					var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * mult)))
 					e.take_hit(hit_dmg, 12.0, "wind", false)
 					e.apply_stun(stun_dur)
 					_notify_boss_spell_hit(e, hit_dmg)
@@ -217,7 +217,7 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 				if e.position.distance_to(impact_pos) <= radius:
 					var was_frozen: bool = e.is_frozen()
 					var mult: float = (1.35 + _combo_mult_bonus) if was_frozen else 1.0
-					var hit_dmg: int = int(round(float(dmg) * mult))
+					var hit_dmg: int = _apply_siege_spell_bonus(e, int(round(float(dmg) * mult)))
 					e.take_hit(hit_dmg, 6.0, "fire", false)
 					e.apply_burn(burn_dps, burn_dur)
 					_notify_boss_spell_hit(e, hit_dmg)
@@ -229,48 +229,61 @@ func _execute_skill(sid: String, element: String, impact_pos: Vector2, dmg: int,
 			var freeze_dur: float = float(params.get("freeze_duration", 3.2))
 			for e in enemies:
 				if e.position.distance_to(impact_pos) <= radius:
-					e.take_hit(dmg, 4.0, "water", false)
+					var hit_dmg: int = _apply_siege_spell_bonus(e, dmg)
+					e.take_hit(hit_dmg, 4.0, "water", false)
 					e.apply_freeze(freeze_dur)
-					_notify_boss_spell_hit(e, dmg)
+					_notify_boss_spell_hit(e, hit_dmg)
 			sfx_key = "frost_nova"
 			shake = 9.0 if sid == "frost_nova" else 12.0
 		"wind_blade":
 			var kb: float = float(params.get("knockback", 120.0))
 			for e in enemies:
 				if e.position.distance_to(impact_pos) <= radius:
-					e.take_hit(dmg, kb, "wind", false)
-					_notify_boss_spell_hit(e, dmg)
+					var hit_dmg: int = _apply_siege_spell_bonus(e, dmg)
+					e.take_hit(hit_dmg, kb, "wind", false)
+					_notify_boss_spell_hit(e, hit_dmg)
 			sfx_key = "wind_blade"
 			shake = 10.0
 		"earth_quake":
 			var stun_dur: float = float(params.get("stun_duration", 1.6))
 			for e in enemies:
 				if e.position.distance_to(impact_pos) <= radius:
+					var hit_dmg: int = _apply_siege_spell_bonus(e, dmg)
 					e.apply_armor_shred(0.45, 5.0)
-					e.take_hit(dmg, 10.0, "earth", false, 0.35)
+					e.take_hit(hit_dmg, 10.0, "earth", false, 0.35)
 					e.apply_stun(stun_dur)
-					_notify_boss_spell_hit(e, dmg)
+					_notify_boss_spell_hit(e, hit_dmg)
 			sfx_key = "earth_quake"
 			shake = 15.0
 		"void_rift":
 			var stun_dur: float = float(params.get("stun_duration", 2.2))
 			for e in enemies:
 				if e.position.distance_to(impact_pos) <= radius:
+					var hit_dmg: int = _apply_siege_spell_bonus(e, dmg)
 					e.global_position = e.global_position.lerp(impact_pos, 0.55 * (1.0 - e.knockback_resist))
-					e.take_hit(dmg, 0.0, element, false, 0.5)
+					e.take_hit(hit_dmg, 0.0, element, false, 0.5)
 					e.apply_stun(stun_dur)
-					_notify_boss_spell_hit(e, dmg)
+					_notify_boss_spell_hit(e, hit_dmg)
 			sfx_key = "void_rift"
 			shake = 16.0
 		_:
 			for e in enemies:
 				if e.position.distance_to(impact_pos) <= radius:
-					e.take_hit(dmg, 8.0, element, false)
+					e.take_hit(_apply_siege_spell_bonus(e, dmg), 8.0, element, false)
 
 	if projectiles_container != null:
 		VfxHelper.spawn_skill_vfx(projectiles_container, impact_pos, radius, vfx_key)
 	AudioManager.play_sfx(sfx_key, -2.0, 0.06)
 	screen_shake_requested.emit(shake)
+
+
+func _apply_siege_spell_bonus(enemy: EnemyBase, base_dmg: int) -> int:
+	if enemy == null or not bool(enemy.get_meta("is_siege_engine", false)):
+		return base_dmg
+	var boosted: int = maxi(base_dmg + 1, int(round(float(base_dmg) * CombatFeel.SIEGE_SPELL_DAMAGE_MULT)))
+	if projectiles_container != null:
+		VfxHelper.spawn_damage_number(projectiles_container, enemy.position + Vector2(0.0, -145.0), boosted, true, "KUŞATMA KIRILDI!")
+	return boosted
 
 
 func _notify_boss_spell_hit(enemy: EnemyBase, spell_dmg: int) -> void:

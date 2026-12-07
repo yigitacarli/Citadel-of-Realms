@@ -140,6 +140,9 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 				timed_spawns[idx]["affix"] = ELITE_AFFIXES[rng.randi_range(0, ELITE_AFFIXES.size() - 1)]
 				elites_left -= 1
 
+		StageP2Helpers.fill_wave_gaps(timed_spawns, realm, n, per_wave_target_s, rng)
+		StageP2Helpers.inject_surprise_siege_catapults(timed_spawns, realm, n, slot, w, wave_count, is_siege)
+
 		var wave_est: float = clampf(cursor_t + 6.0, per_wave_target_s * 0.85, per_wave_target_s * 1.15)
 		total_est_s += wave_est + (gap_s if w < wave_count - 1 else 0.0)
 		waves.append({
@@ -151,6 +154,7 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 		})
 
 	var boss_id: String = str(realm.get("boss", "boss_forest")) if is_boss else ""
+	var escort_boss_id: String = StageP2Helpers.pick_escort_boss(cycle, is_boss, boss_id, realms, db, rng)
 	var boss_def: Dictionary = db.get_boss(boss_id) if is_boss else {}
 	var boss_hp_mult: float = hp_mult * (float(curve.get("big_boss_hp_mult", 1.6)) if is_big_boss else 1.0)
 	if is_boss:
@@ -176,6 +180,8 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 		"encounters_used": encounter_ids_used,
 		"estimated_duration_s": snappedf(total_est_s, 0.1),
 		"boss": boss_id if is_boss else null,
+		"escort_boss": escort_boss_id if not escort_boss_id.is_empty() else null,
+		"escort_boss_hp_scale": 0.55,
 		"boss_config": boss_def,
 		"is_big_boss": is_big_boss,
 		"is_siege": is_siege,

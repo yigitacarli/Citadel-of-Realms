@@ -108,10 +108,14 @@ func build(n) -> StageDef:
             - bölümde aynı etiketten en fazla 2 parça (Baskın'da rush hariç)
             - slot 1 ilk dalgası: "signature" veya yeni min_stage'li parça
         apply elites (role.elites), cycle rules
-        gap_after = 3–5 s (dayanıklılıkta 2 s)
+        fill_wave_gaps(timed_spawns, realm, n, rng)        # belirlenimci tohumlu boşluk doldurma (P2)
+        inject_surprise_siege_catapults(n, slot, w)        # Bölüm 30+ sürpriz mancınık (P2)
+        gap_after = 3–5 s (dayanıklılıkta 2 s; dalga arası nefes 1,0 sn)
     return StageDef(waves, hp_mult, atk_mult, gold, atmosphere)
 ```
 Havuz boşsa (eksik içerik) motor `realms: ["*"]` parçalarına düşer. O da boşsa en yakın diyarın parçalarını kullanır ve uyarı loglar. Bölüm asla boş kalmaz.
+
+**Belirlenimci boşluk doldurma (Trickle Flow — P2):** Karşılaşma paketleri arasındaki ölü zaman boşlukları (`> 1,9–2,7 sn`), `StageP2Helpers.fill_wave_gaps()` ile diyarın kendi düşman havuzundan tohumlu tekil birimlerle doldurulur (`stage_id`'ye göre kademeli açılır; Bölüm 1'de yalnızca `grunt`, dalga başına tavanlı). Aynı bölüm numarası her zaman birebir aynı akışı üretir; dalgalar ve Bölüm 6+ kart seçimi korunur, dalgalar arası nefes `1,0 sn`'ye sıkılaştırılır.
 
 ## 7. Elitler
 Her normal düşman elit olabilir: **can ×3, boyut ×1,25, altın renkli parlama, altın ×4** ve tohumla seçilen **1 ek özellik**:
@@ -133,7 +137,10 @@ Her normal düşman elit olabilir: **can ×3, boyut ×1,25, altın renkli parlam
 ```
 - **Her bossun** en az 1 okunur saldırı hazırlığı ve 1 zayıf anı vardır.
 - **Büyük Boss** (`n % 50 == 0`): `phase2` etkinleşir, can ×1,6.
-- **Kale Kuşatması** (`n % 100 == 0`): sahnenin gerisinde 2 mancınık + iki cepheden (`pincer`) saldırı + bölüm diyarının bossu. Mancınıkları yıkmak elmas verir.
+- **Döngü 2+ Çift Boss (P2):** Döngü 2 ve sonrası tüm boss bölümlerinde (`n ≥ 90`, `slot == 10`) ana bossun yanında başka bir diyardan tohumla seçilen `0,55×` canlı bir **Muhafız Boss** (`escort_boss`) çıkar; ana boss düşünce Boss Can Çubuğu kesintisiz olarak hayattaki muhafıza geçer.
+- **Kale Kuşatması (`n % 100 == 0`) ve Bölüm 30+ Sürpriz Mancınıklar (P2):**
+  - `n % 100 == 0`: sahnenin gerisinde 2 mancınık + iki cepheden (`pincer`) saldırı + bölüm diyarının bossu; mancınıkları yıkmak `+2 elmas` verir.
+  - Bölüm 30 ve sonrası (100'ün katı olmayan bölümlerde): Bölüm 30 açılışında, Slot 8 (`n ≥ 38`) ve Slot 9 (`n ≥ 39`, `n ≥ 70` için 2 adet) son dalgalarında sürpriz **Kuşatma Mancınıkları** çıkar. Mancınıklar parabolik ateşli kaya fırlatır, büyülere karşı **`1,9×` kırılgan**dır (`KUŞATMA KIRILDI!`) ve yıkıldıklarında bonus altın verir.
 - Diyar bossu ilk kez yenilince kupası kazanılır (`trophies.json`).
 
 ## 9. Döngüler (`data/cycles.json`)
@@ -157,7 +164,7 @@ Her normal düşman elit olabilir: **can ×3, boyut ×1,25, altın renkli parlam
 Diyar sur ve arka plan çizimleri döngülerde **aynen kullanılır**. Fark atmosfer katmanından gelir (`realm_atmosphere.gd`).
 
 ## 10. Sonsuz Mod
-Aynı kütüphaneyi kullanır. Bölüm yerine süre vardır: her 30 saniyede bütçe ve stat bir kademe artar, diyar her 3 dakikada değişir. Kart seçimi her 5 dalgada bir yapılır. Rekor yereldir.
+Aynı kütüphaneyi kullanır. Her 5 dalgada bir diyar ve boss döner, her 2 dalgada bir kart seçimi sunulur. **Dalga 15 sonrası Öfke (Enrage — P2):** 15. dalgadan sonra düşman canı ve saldırısı belirgin biçimde dikleşir (`enrage: true`, HUD başlığında `ÖFKE` uyarısı) böylece koşular sonsuza dek sürüklenmek yerine heyecanlı bir doruğa ulaşır. Rekor yereldir.
 
 ## 11. Otomatik doğrulama (`tests/test_stage_engine.gd`)
 Her içerik paketi şu testleri geçmeden commit edilmez:

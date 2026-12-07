@@ -20,6 +20,11 @@ static func build_wave(wave_number: int, realms: Array[Dictionary]) -> Dictionar
 
 	var hp_mult: float = 1.0 + float(w - 1) * 0.28 + pow(float(w - 1), 1.32) * 0.06
 	var atk_mult: float = 1.0 + float(w - 1) * 0.14
+	var is_enrage: bool = w > CombatFeel.ENDLESS_ENRAGE_START_WAVE
+	if is_enrage:
+		var ew: int = w - CombatFeel.ENDLESS_ENRAGE_START_WAVE
+		hp_mult += pow(float(ew), 1.55) * 0.35
+		atk_mult += float(ew) * 0.10
 	var def_bonus: int = (w - 1) / 3
 
 	var groups: int = mini(4, 2 + (w / 4))
@@ -52,6 +57,7 @@ static func build_wave(wave_number: int, realms: Array[Dictionary]) -> Dictionar
 		"spawns": spawns,
 		"formations": [],
 		"boss": boss_id,
+		"enrage": is_enrage,
 	}
 
 
