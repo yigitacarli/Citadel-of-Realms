@@ -171,6 +171,16 @@ func get_equipped_skill_id(slot_idx: int) -> String:
 	return str(_skills[slot_idx].get("id", ""))
 
 
+func reduce_cooldowns(ratio: float, flat_trim: float = 2.0) -> void:
+	var factor: float = clampf(1.0 - ratio, 0.45, 1.0)
+	for s in _skills:
+		var sid: String = str(s.get("id", ""))
+		s["cooldown"] = maxf(1.2, float(s.get("cooldown", 8.0)) * factor)
+		if _cooldowns.has(sid):
+			_cooldowns[sid] = maxf(0.0, float(_cooldowns[sid]) - flat_trim)
+	sync_buttons(_current_mana, false)
+
+
 func _begin_aim(slot_idx: int) -> void:
 	if not _enabled or slot_idx < 0 or slot_idx >= _skills.size():
 		return

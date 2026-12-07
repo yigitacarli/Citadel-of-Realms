@@ -21,6 +21,10 @@ var weapon_element: String = "none"
 var weapon_special: String = "steady_aim"
 var weapon_tier: int = 1
 var armor_pierce: float = 0.0
+var bonus_chill_ratio: float = 0.0
+var bonus_crit_burn_ratio: float = 0.0
+var bonus_boss_slayer_pct: float = 0.0
+var bonus_crit_chain_ratio: float = 0.0
 var _bolt_texture: Texture2D = null
 
 var projectiles_container: Node2D = null
@@ -178,7 +182,7 @@ func _fire_volley() -> void:
 
 	_shot_counter += 1
 	var is_fifth: bool = (_shot_counter % 5 == 0)
-	var count: int = clampi(arrow_count, 1, 5)
+	var count: int = clampi(arrow_count, 1, 6)
 	var per_arrow_dmg: int = maxi(1, int(round(float(arrow_damage) * multishot_scale)))
 	var per_arrow_kb: float = arrow_knockback * multishot_scale
 	var spread_rad: float = deg_to_rad(CombatFeel.MULTISHOT_SPREAD_DEG)
@@ -205,6 +209,10 @@ func _fire_volley() -> void:
 			_bolt_texture,
 			multishot_scale
 		)
+		arrow.card_chill = bonus_chill_ratio
+		arrow.card_crit_burn = bonus_crit_burn_ratio
+		arrow.card_boss_slayer = bonus_boss_slayer_pct
+		arrow.card_crit_chain = bonus_crit_chain_ratio
 		if is_crit:
 			arrow.crit_hit.connect(func() -> void: crit_landed.emit())
 

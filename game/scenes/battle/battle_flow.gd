@@ -71,7 +71,7 @@ static func set_battle_paused(battle: BattleScene, paused: bool) -> void:
 		if battle.archer != null:
 			battle.archer.set_firing_enabled(false)
 		if battle._pause_overlay != null:
-			battle._pause_overlay.call("open", battle._gold_earned)
+			battle._pause_overlay.call("open", battle._gold_earned, battle._active_cards)
 	else:
 		if battle._pause_overlay != null:
 			battle._pause_overlay.call("close")
@@ -154,10 +154,14 @@ static func on_enemy_died(battle: BattleScene, enemy: EnemyBase, gold: int) -> v
 			sync_boss_hud(battle)
 	if enemy != null:
 		VfxHelper.spawn_death_burst(battle.projectiles, enemy.global_position, was_boss)
-	battle._gold_earned += maxi(1, int(round(float(gold) * GameState.get_bonus_gold_mult())))
+	var gold_mult: float = GameState.get_bonus_gold_mult() * (1.0 + battle._session_gold_bonus)
+	battle._gold_earned += maxi(1, int(round(float(gold) * gold_mult)))
 	var heal_kill: float = float(battle._bonuses.get("kill_heal_wall", 0.0))
 	if heal_kill > 0.0:
 		battle.castle.heal(maxi(1, int(round(heal_kill))))
+		battle._update_hp_text()
+	if battle._vampiric_wall_pct > 0.0 and battle._kills % 10 == 0:
+		battle.castle.heal(maxi(1, int(round(float(battle.castle.max_hp) * battle._vampiric_wall_pct))))
 		battle._update_hp_text()
 	battle._update_gold_text()
 
@@ -184,7 +188,7 @@ static func on_wave_cleared(battle: BattleScene, completed_wave: int, total_wave
 		if child is Arrow:
 			(child as Arrow).frozen = true
 		child.set_physics_process(false)
-	battle._card_picker.show_choices(completed_wave, total_waves, pool)
+	battle._card_picker.show_choices(completed_wave, total_waves, pool, battle._card_rerolls_left)
 	if battle._tip_banner != null:
 		battle._tip_banner.call("try_show_tip", "tip_cards", GameState)
 
@@ -192,6 +196,7 @@ static func on_wave_cleared(battle: BattleScene, completed_wave: int, total_wave
 static func on_wave_card_selected(battle: BattleScene, card: Dictionary) -> void:
 	if battle._tip_banner != null and str(battle._tip_banner.get("active_tip_id")) == "tip_cards":
 		battle._tip_banner.call("dismiss")
+	battle._active_cards.append(card.duplicate(true))
 	apply_wave_card(battle, card)
 	battle._is_card_picking = false
 	if not battle._is_battle_over:
@@ -233,6 +238,35 @@ static func apply_wave_card(battle: BattleScene, card: Dictionary) -> void:
 			battle.archer.arrow_knockback *= (1.0 + val)
 			if battle.archer.weapon_element == "none":
 				battle.archer.weapon_element = "wind"
+		"extra_arrow":
+			battle.archer.arrow_count = mini(6, battle.archer.arrow_count + maxi(1, int(round(val))))
+			battle.archer.multishot_scale = BattleLoadout.get_multishot_scale(battle.archer.arrow_count)
+		"arrow_chill":
+			battle.archer.bonus_chill_ratio = clampf(maxf(battle.archer.bonus_chill_ratio, val), 0.0, 0.55)
+		"arrow_burn_crit":
+			battle.archer.bonus_crit_burn_ratio = clampf(battle.archer.bonus_crit_burn_ratio + val, 0.0, 1.2)
+		"spell_cd_reduce":
+			if battle._skill_controller != null:
+				battle._skill_controller.reduce_cooldowns(val, 2.0)
+		"vampiric_wall":
+			battle._vampiric_wall_pct = clampf(battle._vampiric_wall_pct + val, 0.0, 0.15)
+		"boss_slayer_pct":
+			battle.archer.bonus_boss_slayer_pct = clampf(battle.archer.bonus_boss_slayer_pct + val, 0.0, 1.2)
+		"crit_chain_spark":
+			battle.archer.bonus_crit_chain_ratio = clampf(battle.archer.bonus_crit_chain_ratio + val, 0.0, 1.2)
+		"moat_boost_pct":
+			if battle._moat != null and is_instance_valid(battle._moat):
+				battle._moat.dps = maxi(battle._moat.dps + 2, int(round(float(battle._moat.dps) * (1.0 + val))))
+				battle._moat.slow_ratio = clampf(battle._moat.slow_ratio + 0.10, 0.0, 0.75)
+			else:
+				battle.castle.heal(maxi(1, int(round(float(battle.castle.max_hp) * 0.15))))
+				battle._update_hp_text()
+		"gold_fever_pct":
+			battle._session_gold_bonus = clampf(battle._session_gold_bonus + val, 0.0, 1.5)
+		"turret_dmg_pct":
+			for t in battle._turrets:
+				if is_instance_valid(t):
+					t.damage = maxi(t.damage + 1, int(round(float(t.damage) * (1.0 + val))))
 
 
 static func attach_boss_if_needed(battle: BattleScene, enemy: EnemyBase) -> void:

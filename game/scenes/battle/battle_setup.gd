@@ -74,6 +74,7 @@ static func _setup_hud_and_overlays(battle: BattleScene) -> void:
 	battle._card_picker = WaveCardPicker.new()
 	hud_root.add_child(battle._card_picker)
 	battle._card_picker.card_selected.connect(battle._on_wave_card_selected)
+	battle._card_picker.reroll_used.connect(func() -> void: battle._card_rerolls_left = maxi(0, battle._card_rerolls_left - 1))
 
 	battle._tip_banner = BattleTipBannerScript.new() as CanvasLayer
 	battle.add_child(battle._tip_banner)

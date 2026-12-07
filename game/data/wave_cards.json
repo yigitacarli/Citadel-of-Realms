@@ -70,5 +70,95 @@
     "accent": "#66f0ff",
     "effect": "storm_infuse",
     "value": 0.40
+  },
+  {
+    "id": "card_extra_arrow",
+    "name": "Çifte Germe",
+    "desc": "Bu bölüm boyunca her atışta +1 ek ok fırlatırsın (en fazla 6 ok).",
+    "rarity": "epic",
+    "accent": "#ffd166",
+    "effect": "extra_arrow",
+    "value": 1.0
+  },
+  {
+    "id": "card_frost_tips",
+    "name": "Buz Temreni",
+    "desc": "Okların isabet ettiği düşmanları 1,8 sn boyunca %28 yavaşlatır.",
+    "rarity": "rare",
+    "accent": "#66d9ff",
+    "effect": "arrow_chill",
+    "value": 0.28
+  },
+  {
+    "id": "card_ember_tips",
+    "name": "Kor Uçlu Oklar",
+    "desc": "Kritik ok vuruşları düşmanı 2,5 sn yakarak ek ateş hasarı verir.",
+    "rarity": "rare",
+    "accent": "#ff7838",
+    "effect": "arrow_burn_crit",
+    "value": 0.40
+  },
+  {
+    "id": "card_spell_echo",
+    "name": "Büyü Yankısı",
+    "desc": "Tüm büyülerin soğuma süresi %20 kısalır ve mevcut bekleme 2 sn düşer.",
+    "rarity": "rare",
+    "accent": "#8c7bff",
+    "effect": "spell_cd_reduce",
+    "value": 0.20
+  },
+  {
+    "id": "card_vampiric_wall",
+    "name": "Kan Bağlı Sur",
+    "desc": "Bu bölümde her 10 öldürmede kale canı %3 yenilenir.",
+    "rarity": "rare",
+    "accent": "#ff5c7c",
+    "effect": "vampiric_wall",
+    "value": 0.03
+  },
+  {
+    "id": "card_boss_slayer",
+    "name": "Boss Avcısı",
+    "desc": "Okların Boss ve Elit düşmanlara +%30 ek hasar vurur.",
+    "rarity": "epic",
+    "accent": "#ff4d4d",
+    "effect": "boss_slayer_pct",
+    "value": 0.30
+  },
+  {
+    "id": "card_crit_chain",
+    "name": "Kritik Kıvılcım",
+    "desc": "Kritik ok vuruşları yakındaki bir düşmana %50 rüzgâr kıvılcımı sıçratır.",
+    "rarity": "epic",
+    "accent": "#7ef2ff",
+    "effect": "crit_chain_spark",
+    "value": 0.50
+  },
+  {
+    "id": "card_moat_boil",
+    "name": "Kaynayan Hendek",
+    "desc": "Hendek hasarı +%45 ve yavaşlatması +%10 artar (hendek yoksa +%15 onarım).",
+    "rarity": "common",
+    "accent": "#f57c2e",
+    "effect": "moat_boost_pct",
+    "value": 0.45
+  },
+  {
+    "id": "card_gold_fever",
+    "name": "Altın Yağmuru",
+    "desc": "Bu bölüm boyunca düşman öldürme altını +%35 artar.",
+    "rarity": "common",
+    "accent": "#ffde59",
+    "effect": "gold_fever_pct",
+    "value": 0.35
+  },
+  {
+    "id": "card_turret_caliber",
+    "name": "Ağır Kule Mühimmatı",
+    "desc": "Tüm duvar kulelerinin atış hasarı bu bölümde +%30 artar.",
+    "rarity": "common",
+    "accent": "#b08cff",
+    "effect": "turret_dmg_pct",
+    "value": 0.30
   }
 ]

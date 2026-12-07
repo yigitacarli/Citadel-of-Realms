@@ -31,10 +31,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func open(session_gold: int) -> void:
+func open(session_gold: int, active_cards: Array = []) -> void:
 	_session_gold = maxi(0, session_gold)
 	if _info_lbl != null:
-		_info_lbl.text = "Bu savaşta toplanan altın: 🪙 %s" % FortressStyle.format_int(_session_gold)
+		var base_txt: String = "Bu savaşta toplanan altın: 🪙 %s" % FortressStyle.format_int(_session_gold)
+		if not active_cards.is_empty():
+			var names: PackedStringArray = PackedStringArray()
+			for c in active_cards:
+				if c is Dictionary:
+					names.append(str((c as Dictionary).get("name", "Kart")))
+			base_txt += "\nAktif Kartlar (%d): %s" % [names.size(), " • ".join(names)]
+		_info_lbl.text = base_txt
 	_show_main_view()
 	visible = true
 

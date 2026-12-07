@@ -13,6 +13,10 @@ var weapon_tier: int = 1
 var armor_pierce: float = 0.0
 var crit_mult: float = Combat.CRIT_MULT
 var hit_scale: float = 1.0
+var card_chill: float = 0.0
+var card_crit_burn: float = 0.0
+var card_boss_slayer: float = 0.0
+var card_crit_chain: float = 0.0
 var entities_container: Node2D = null
 var trigger_vortex: bool = false
 var frozen: bool = false
@@ -112,7 +116,11 @@ func _on_area_entered(area: Area2D) -> void:
 
 	var hit_dmg: int = damage
 	if weapon_special == "frost_chill" and area.has_method("is_frozen") and bool(area.call("is_frozen")):
-		hit_dmg = int(round(float(damage) * 1.30))
+		hit_dmg = int(round(float(hit_dmg) * 1.30))
+	if card_boss_slayer > 0.0 and area is EnemyBase:
+		var eb: EnemyBase = area as EnemyBase
+		if eb.is_elite or eb.enemy_id.begins_with("boss_"):
+			hit_dmg = int(round(float(hit_dmg) * (1.0 + card_boss_slayer)))
 
 	var accepted: bool = bool(area.call("take_hit", hit_dmg, knockback, atk_element, _is_crit, armor_pierce, crit_mult, hit_scale))
 	if not accepted:
@@ -124,9 +132,33 @@ func _on_area_entered(area: Area2D) -> void:
 		crit_hit.emit()
 
 	_apply_weapon_special(area)
+	_apply_card_effects(area)
 
 	if _pierce_left <= 0:
 		queue_free()
+
+
+func _apply_card_effects(primary: Area2D) -> void:
+	if card_chill > 0.0 and primary.has_method("apply_chill"):
+		primary.call("apply_chill", card_chill, 1.8)
+	if _is_crit and card_crit_burn > 0.0 and primary.has_method("apply_burn"):
+		primary.call("apply_burn", maxi(2, int(round(float(damage) * card_crit_burn))), 2.5)
+	if _is_crit and card_crit_chain > 0.0 and entities_container != null:
+		var best: EnemyBase = null
+		var best_d2: float = 220.0 * 220.0
+		for child in entities_container.get_children():
+			if child is EnemyBase:
+				var e: EnemyBase = child as EnemyBase
+				if e != primary and e.state != EnemyBase.State.DEAD:
+					var d2: float = e.global_position.distance_squared_to(primary.global_position)
+					if d2 <= best_d2:
+						best_d2 = d2
+						best = e
+		if best != null:
+			var spark_dmg: int = maxi(1, int(round(float(damage) * card_crit_chain)))
+			best.take_hit(spark_dmg, 2.0, "wind", false, 0.0, Combat.CRIT_MULT, 0.0)
+			if get_parent() is Node2D:
+				VfxHelper.spawn_hit_sparks(get_parent() as Node2D, best.global_position + Vector2(0.0, -35.0), Color(0.55, 0.96, 1.0, 1.0))
 
 
 func _apply_weapon_special(primary: Area2D) -> void:
