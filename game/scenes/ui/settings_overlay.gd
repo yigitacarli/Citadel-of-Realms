@@ -16,6 +16,7 @@ var _music_vol_lbl: Label = null
 var _sfx_slider: HSlider = null
 var _sfx_vol_lbl: Label = null
 var _shake_btn: Button = null
+var _lang_btn: Button = null
 var _reset_frame: PanelContainer = null
 var _reset_start_btn: Button = null
 var _reset_step1_box: VBoxContainer = null
@@ -169,8 +170,15 @@ func _build_volume_and_feel_controls(parent: VBoxContainer) -> void:
 	s_row.add_child(_sfx_slider)
 	vb.add_child(s_row)
 
-	_shake_btn = _make_btn("ScreenShakeToggleButton", "", false, Vector2(0, 54), 18, _on_toggle_screen_shake)
-	vb.add_child(_shake_btn)
+	var pref_row := HBoxContainer.new()
+	pref_row.add_theme_constant_override("separation", 12)
+	_shake_btn = _make_btn("ScreenShakeToggleButton", "", false, Vector2(0, 54), 17, _on_toggle_screen_shake)
+	_shake_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pref_row.add_child(_shake_btn)
+	_lang_btn = _make_btn("LanguageToggleButton", "", false, Vector2(0, 54), 17, _on_toggle_language)
+	_lang_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pref_row.add_child(_lang_btn)
+	vb.add_child(pref_row)
 
 
 func _build_reset_section(parent: VBoxContainer) -> void:
@@ -271,6 +279,8 @@ func _sync_audio_buttons() -> void:
 		_sfx_slider.set_value_no_signal(float(s_pct))
 	if _shake_btn != null:
 		_shake_btn.text = "Ekran Sarsıntısı: Açık" if GameState.is_screen_shake_enabled() else "Ekran Sarsıntısı: Kapalı"
+	if _lang_btn != null:
+		_lang_btn.text = LocalizationService.tr_key("settings_language", "Dil: Türkçe")
 
 
 func _sync_dev_section() -> void:
@@ -329,6 +339,14 @@ func _on_sfx_volume_changed(val: float) -> void:
 
 func _on_toggle_screen_shake() -> void:
 	GameState.set_setting("screen_shake", not GameState.is_screen_shake_enabled())
+	SaveManager.save_game()
+	AudioManager.play_sfx("ui_click", -4.0, 0.04)
+	_sync_audio_buttons()
+
+
+func _on_toggle_language() -> void:
+	var loc: String = LocalizationService.toggle_locale()
+	GameState.set_setting("locale", loc)
 	SaveManager.save_game()
 	AudioManager.play_sfx("ui_click", -4.0, 0.04)
 	_sync_audio_buttons()

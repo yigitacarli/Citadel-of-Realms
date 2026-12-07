@@ -97,7 +97,7 @@ func _ready() -> void:
 	_reroll_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_reroll_btn.pressed.connect(func() -> void:
 		if reroll_choices():
-			AudioManager.play_sfx("ui_click", -3.0, 0.08)
+			AudioManager.play_sfx("card_reroll", -3.0, 0.05)
 	)
 	root_box.add_child(_reroll_btn)
 

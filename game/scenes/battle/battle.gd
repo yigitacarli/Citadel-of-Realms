@@ -232,6 +232,8 @@ func _on_enemy_fired_projectile(start_pos: Vector2, damage: int, is_heavy: bool)
 	var proj: EnemyProjectile = ENEMY_PROJ_SCENE.instantiate() as EnemyProjectile
 	projectiles.add_child(proj)
 	proj.setup(start_pos, castle.wall_front_x, damage, is_heavy)
+	if is_heavy:
+		AudioManager.play_sfx("catapult_launch", -4.0, 0.07)
 	proj.hit_wall.connect(func(d: int, h: bool) -> void:
 		_defeat_stats["ranged_hits"] = int(_defeat_stats["ranged_hits"]) + 1
 		castle.take_damage(d, h)

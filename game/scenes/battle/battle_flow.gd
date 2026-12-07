@@ -103,6 +103,8 @@ static func handle_tip_input(battle: BattleScene, event: InputEvent) -> void:
 
 static func on_wave_started(battle: BattleScene, wave_index: int, total_waves: int) -> void:
 	battle.castle.refresh_wave_shield()
+	if wave_index == 1:
+		AudioManager.play_sfx("wave_horn", -7.0, 0.03)
 	if wave_index > 1:
 		var heal_pct: float = float(battle._bonuses.get("wave_heal_pct", 0.0))
 		if heal_pct > 0.0:
@@ -136,7 +138,7 @@ static func on_enemy_died(battle: BattleScene, enemy: EnemyBase, gold: int) -> v
 	if battle._kill_streak in [10, 25, 50, 100] and enemy != null:
 		var tag: String = "🔥 ×%d SERİ!" % battle._kill_streak if battle._kill_streak < 25 else ("⚡ ×%d DURDURULAMAZ!" % battle._kill_streak if battle._kill_streak < 50 else "👑 ×%d EFSANE!" % battle._kill_streak)
 		VfxHelper.spawn_damage_number(battle.projectiles, enemy.global_position + Vector2(0.0, -145.0), 0, true, tag)
-		AudioManager.play_sfx("crit_hit", -6.0, 0.02)
+		AudioManager.play_sfx("combo_chime", -4.0, 0.04)
 	GameState.record_stat("total_kills", 1)
 	var was_boss: bool = enemy != null and enemy.enemy_id.begins_with("boss_")
 	if was_boss:
@@ -294,8 +296,11 @@ static func attach_boss_if_needed(battle: BattleScene, enemy: EnemyBase) -> void
 	if not has_live_primary or not is_escort:
 		battle._active_boss = enemy
 		battle._active_boss_behavior = bb
-	if not is_escort and battle._feedback_layer != null:
-		battle._feedback_layer.call("show_boss_banner", bname, bb.personality, false)
+	if not is_escort:
+		if battle._feedback_layer != null:
+			battle._feedback_layer.call("show_boss_banner", bname, bb.personality, false)
+		AudioManager.play_sfx("boss_roar", -2.0, 0.03)
+		AudioManager.play_music("music_boss", -13.0)
 	sync_boss_hud(battle)
 
 
@@ -317,7 +322,7 @@ static func on_boss_phase2_entered(battle: BattleScene, boss_name: String) -> vo
 	battle.set_wave_text("🔥 %s — AŞAMA 2!" % boss_name)
 	if battle._feedback_layer != null:
 		battle._feedback_layer.call("show_boss_banner", boss_name, "", true)
-	AudioManager.play_sfx("boss_warn", -1.0, 0.03)
+	AudioManager.play_sfx("boss_roar", -1.0, 0.02)
 	battle.trigger_shake(16.0)
 	sync_boss_hud(battle)
 

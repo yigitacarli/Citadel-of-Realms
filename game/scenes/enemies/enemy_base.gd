@@ -364,6 +364,7 @@ func take_hit(
 
 func _trigger_shield_flash() -> void:
 	_shield_flash_timer = CombatFeel.SHIELD_FLASH_DURATION_S
+	AudioManager.play_sfx("shield_clang", -6.0, 0.08)
 	if _shield_fx != null:
 		_shield_fx.visible = true
 		_shield_fx.queue_redraw()

@@ -393,6 +393,7 @@ func load_from_dict(data: Dictionary) -> void:
 	settings = _dict_or_default(data.get("settings"), {})
 	if AudioManager != null and AudioManager.has_method("apply_settings"):
 		AudioManager.apply_settings(settings)
+	LocalizationService.set_locale(str(settings.get("locale", "tr")))
 	relics = {}
 	equipped_relics = ["", "", "", ""]
 	materials = {}

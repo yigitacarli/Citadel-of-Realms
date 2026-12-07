@@ -48,11 +48,18 @@ func _preload_all() -> void:
 		"void_rift",
 		"boss_warn",
 		"boss_interrupt",
+		"boss_roar",
+		"shield_clang",
+		"catapult_launch",
+		"combo_chime",
+		"wave_horn",
+		"card_reroll",
 		"victory",
 		"defeat",
 		"ui_click",
 		"music_menu",
 		"music_battle",
+		"music_boss",
 	]
 	for n in names:
 		for ext in [".ogg", ".mp3", ".wav"]:
@@ -60,6 +67,10 @@ func _preload_all() -> void:
 			if ResourceLoader.exists(path):
 				_streams[n] = load(path)
 				break
+
+
+func has_track(track_name: String) -> bool:
+	return _streams.has(track_name)
 
 
 func play_sfx(sfx_name: String, volume_db: float = -4.0, pitch_jitter: float = 0.06) -> void:
