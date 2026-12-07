@@ -755,6 +755,462 @@
     ]
   },
   {
+    "id": "steampunk_spider_raiders",
+    "name": "Çarklı Örümcek Akını",
+    "question": "Sıçrayarak ilerleyen örümcek tazıları ve pirinç piyadeleri havada yakala",
+    "realms": ["steampunk"],
+    "slots": [1, 2, 3, 4, 5, 6],
+    "min_stage": 51,
+    "cost": 3,
+    "duration_s": 10,
+    "tags": ["rush", "swarm", "signature"],
+    "spawns": [
+      { "unit": "runner", "count": 4, "lane": "lower", "shape": "wedge", "t": 0.0, "archetype": "hopper" },
+      { "unit": "grunt", "count": 3, "lane": "upper", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "steampunk_boiler_bulwark",
+    "name": "Kazan Meki Barikatı",
+    "question": "Demir kazan meklerinin ardında konuşlanan buhar nişancılarını büyüyle kır",
+    "realms": ["steampunk"],
+    "slots": [1, 2, 3, 4, 6, 7],
+    "min_stage": 51,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["armor", "ranged", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "column", "t": 0.9, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "steampunk_ornithopter_raid",
+    "name": "Bakır Ornitopter Filosu",
+    "question": "Üst ve alt koridorlardan süzülen bakır ornitopterleri kule desteğiyle indir",
+    "realms": ["steampunk"],
+    "slots": [2, 3, 4, 5, 6, 7, 8],
+    "min_stage": 51,
+    "cost": 4,
+    "duration_s": 11,
+    "tags": ["air", "pincer"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "pincer", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "steampunk_rifle_line",
+    "name": "Buhar Nişancı Hattı",
+    "question": "Geniş hatta sıralanan buhar nişancılarını şerit büyüsüyle temizle",
+    "realms": ["steampunk"],
+    "slots": [2, 3, 4, 6, 7, 8, 9],
+    "min_stage": 51,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 4, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 130 }
+    ]
+  },
+  {
+    "id": "steampunk_gear_stampede",
+    "name": "Dişli Sürüsü Baskını",
+    "question": "Tüm koridorlardan sıçrayarak koşan çarklı tazıları buz konisiyle dondur",
+    "realms": ["steampunk"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 51,
+    "cost": 6,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 5, "lane": "spread", "shape": "scatter", "t": 0.0, "archetype": "hopper" },
+      { "unit": "runner", "count": 2, "lane": "mid", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "steampunk_foundry_pincer",
+    "name": "Dökümhane Kıskacı",
+    "question": "Üstte ornitopterler altta örümcek tazılar: alt hattı durdurup gökyüzünü temizle",
+    "realms": ["steampunk"],
+    "slots": [3, 4, 5, 6, 8, 9],
+    "min_stage": 51,
+    "cost": 5,
+    "duration_s": 12,
+    "tags": ["pincer", "air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "runner", "count": 3, "lane": "bottom", "shape": "column", "t": 0.3, "archetype": "hopper" }
+    ]
+  },
+  {
+    "id": "steampunk_ironclad_wall",
+    "name": "Zırhlı Kazan Duvarı",
+    "question": "Üçlü kazan mekine karşı anti-tank hendeği ve zırh kırıcı büyü kullan",
+    "realms": ["steampunk"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 51,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["armor", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "wedge", "t": 0.9 }
+    ]
+  },
+  {
+    "id": "steampunk_sky_battery",
+    "name": "Hava ve Topçu Bataryası",
+    "question": "Ornitopterlere nişan alırken alt şeritte kök salan buhar kulelerini sustur",
+    "realms": ["steampunk"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 51,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["ranged", "air"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "lower", "shape": "line", "t": 0.8, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "steampunk_clockwork_escort",
+    "name": "Otomaton Muhafız Kıta",
+    "question": "Kanat meklerini yavaşlatıp arkadaki nişancı taburunu meteorla dağıt",
+    "realms": ["steampunk"],
+    "slots": [6, 7, 8, 9],
+    "min_stage": 51,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "column", "t": 0.5 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "steampunk_dreadnought_vanguard",
+    "name": "Dretnot Öncü Birliği",
+    "question": "Topçu boss öncesi tüm mekanik birlikleri doğru büyü sırasıyla aş",
+    "realms": ["steampunk"],
+    "slots": [8, 9, 10],
+    "min_stage": 51,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "rush", "air", "ranged"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.5, "archetype": "hopper" },
+      { "unit": "flyer", "count": 2, "lane": "top", "shape": "arc", "t": 0.8 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 130, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "cyberpunk_panther_breach",
+    "name": "Siber Panter Sızması",
+    "question": "Sıçrayan siber panter botlarını duvar dibine inmeden durdur",
+    "realms": ["cyberpunk"],
+    "slots": [1, 2, 3, 4, 5, 6],
+    "min_stage": 61,
+    "cost": 3,
+    "duration_s": 10,
+    "tags": ["rush", "swarm", "signature"],
+    "spawns": [
+      { "unit": "runner", "count": 4, "lane": "lower", "shape": "wedge", "t": 0.0, "archetype": "hopper" },
+      { "unit": "grunt", "count": 3, "lane": "upper", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "cyberpunk_firewall_line",
+    "name": "Güvenlik Duvarı Hattı",
+    "question": "İsyancı meklerinin arkasında mevzilenen siber keskin nişancıları sustur",
+    "realms": ["cyberpunk"],
+    "slots": [1, 2, 3, 4, 6, 7],
+    "min_stage": 61,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["armor", "ranged", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "column", "t": 0.9, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "cyberpunk_drone_swarm",
+    "name": "Suikastçı Dron Sürüsü",
+    "question": "Üst ve alt koridorlardan süzülen suikastçı dronları hızla düşür",
+    "realms": ["cyberpunk"],
+    "slots": [2, 3, 4, 5, 6, 7, 8],
+    "min_stage": 61,
+    "cost": 4,
+    "duration_s": 11,
+    "tags": ["air", "pincer"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "pincer", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "cyberpunk_neon_snipers",
+    "name": "Neon Keskin Nişancılar",
+    "question": "Tüm koridorlara dağılan siber nişancılara odak büyüsü indir",
+    "realms": ["cyberpunk"],
+    "slots": [2, 3, 4, 6, 7, 8, 9],
+    "min_stage": 61,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 4, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 130 }
+    ]
+  },
+  {
+    "id": "cyberpunk_overclock_rush",
+    "name": "Aşırı Hız Baskını",
+    "question": "Sıçrayarak akın eden panter botlarını çoklu ok ve buz konisiyle kes",
+    "realms": ["cyberpunk"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 61,
+    "cost": 6,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 5, "lane": "spread", "shape": "scatter", "t": 0.0, "archetype": "hopper" },
+      { "unit": "runner", "count": 2, "lane": "mid", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "cyberpunk_grid_pincer",
+    "name": "Siber Şebeke Kıskacı",
+    "question": "Üstten dronlar alttan sıçrayan botlar gelir; alt koridoru önce temizle",
+    "realms": ["cyberpunk"],
+    "slots": [3, 4, 5, 6, 8, 9],
+    "min_stage": 61,
+    "cost": 5,
+    "duration_s": 12,
+    "tags": ["pincer", "air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "runner", "count": 3, "lane": "bottom", "shape": "column", "t": 0.3, "archetype": "hopper" }
+    ]
+  },
+  {
+    "id": "cyberpunk_mech_phalanx",
+    "name": "Ağır İsyancı Falanjı",
+    "question": "Üçlü ağır meki zırh delici arbalet ve deprem çatlağıyla yar",
+    "realms": ["cyberpunk"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 61,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["armor", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "wedge", "t": 0.9 }
+    ]
+  },
+  {
+    "id": "cyberpunk_laser_crossfire",
+    "name": "Lazer Çapraz Ateşi",
+    "question": "Dron sürüsüyle uğraşırken alt koridorda kule kuran nişancıları vur",
+    "realms": ["cyberpunk"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 61,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["ranged", "air"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "lower", "shape": "line", "t": 0.8, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "cyberpunk_shogun_guard",
+    "name": "Şogun Koruma Alayı",
+    "question": "Çift kanatlı mek ve nişancı desteğini zincir şimşekle kır",
+    "realms": ["cyberpunk"],
+    "slots": [6, 7, 8, 9],
+    "min_stage": 61,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "column", "t": 0.5 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "cyberpunk_apex_vanguard",
+    "name": "Apex Meka Öncüsü",
+    "question": "Meka-Şogun öncesi siber ordunun tüm kollarını soğuma yöneterek çöz",
+    "realms": ["cyberpunk"],
+    "slots": [8, 9, 10],
+    "min_stage": 61,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "rush", "air", "ranged"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.5, "archetype": "hopper" },
+      { "unit": "flyer", "count": 2, "lane": "top", "shape": "arc", "t": 0.8 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 130, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "cosmic_void_hunters",
+    "name": "Kozmik Avcı Sıçrayışı",
+    "question": "Sıçrayarak yaklaşan kozmik avcıları ve hiçlik tarikatçılarını karşıla",
+    "realms": ["cosmic"],
+    "slots": [1, 2, 3, 4, 5, 6],
+    "min_stage": 71,
+    "cost": 3,
+    "duration_s": 10,
+    "tags": ["rush", "swarm", "signature"],
+    "spawns": [
+      { "unit": "runner", "count": 4, "lane": "lower", "shape": "wedge", "t": 0.0, "archetype": "hopper" },
+      { "unit": "grunt", "count": 3, "lane": "upper", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "cosmic_obelisk_bastion",
+    "name": "Dikilitaş Burcu",
+    "question": "Göksel dikilitaşların ardında kök salan hiçlik dokuyucularını hemen kes",
+    "realms": ["cosmic"],
+    "slots": [1, 2, 3, 4, 6, 7],
+    "min_stage": 71,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["armor", "ranged", "signature"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "mid", "shape": "column", "t": 0.9, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "cosmic_manta_flight",
+    "name": "Astral Manta Akını",
+    "question": "İki kanattan süzülen astral mantaları sura varmadan avla",
+    "realms": ["cosmic"],
+    "slots": [2, 3, 4, 5, 6, 7, 8],
+    "min_stage": 71,
+    "cost": 4,
+    "duration_s": 11,
+    "tags": ["air", "pincer"],
+    "spawns": [
+      { "unit": "flyer", "count": 4, "lane": "pincer", "shape": "arc", "t": 0.0 }
+    ]
+  },
+  {
+    "id": "cosmic_weaver_chorus",
+    "name": "Hiçlik Dokuyucu Korosu",
+    "question": "Geniş hatta sıralanan hiçlik dokuyucularına Hiçlik Yarığı ile yanıt ver",
+    "realms": ["cosmic"],
+    "slots": [2, 3, 4, 6, 7, 8, 9],
+    "min_stage": 71,
+    "cost": 5,
+    "duration_s": 13,
+    "tags": ["ranged", "support"],
+    "spawns": [
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "ranged", "count": 4, "lane": "spread", "shape": "line", "t": 0.85, "offset_x": 130 }
+    ]
+  },
+  {
+    "id": "cosmic_starfall_rush",
+    "name": "Yıldız Yağmuru Baskını",
+    "question": "Tüm şeritlerden sıçrayarak gelen kozmik avcıları alan büyüsüyle durdur",
+    "realms": ["cosmic"],
+    "slots": [5, 7, 8, 9],
+    "min_stage": 71,
+    "cost": 6,
+    "duration_s": 11,
+    "tags": ["rush", "swarm"],
+    "spawns": [
+      { "unit": "runner", "count": 5, "lane": "spread", "shape": "scatter", "t": 0.0, "archetype": "hopper" },
+      { "unit": "runner", "count": 2, "lane": "mid", "shape": "line", "t": 0.7 }
+    ]
+  },
+  {
+    "id": "cosmic_nebula_pincer",
+    "name": "Bulutsu Kıskacı",
+    "question": "Üstte astral mantalar altta sıçrayan avcılar: iki cepheyi sırayla kır",
+    "realms": ["cosmic"],
+    "slots": [3, 4, 5, 6, 8, 9],
+    "min_stage": 71,
+    "cost": 5,
+    "duration_s": 12,
+    "tags": ["pincer", "air", "rush"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "top", "shape": "arc", "t": 0.0 },
+      { "unit": "runner", "count": 3, "lane": "bottom", "shape": "column", "t": 0.3, "archetype": "hopper" }
+    ]
+  },
+  {
+    "id": "cosmic_monolith_wall",
+    "name": "Göksel Monolit Duvarı",
+    "question": "Üçlü dikilitaş golemine karşı zırh delme ve kombo büyüleri birleştir",
+    "realms": ["cosmic"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 71,
+    "cost": 7,
+    "duration_s": 15,
+    "tags": ["armor", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 3, "lane": "spread", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "wedge", "t": 0.9 }
+    ]
+  },
+  {
+    "id": "cosmic_eclipse_battery",
+    "name": "Astral Yaylım Hattı",
+    "question": "Mantaları indirirken alt şeritte kök salan hiçlik kulelerini temizle",
+    "realms": ["cosmic"],
+    "slots": [4, 6, 7, 8, 9],
+    "min_stage": 71,
+    "cost": 6,
+    "duration_s": 14,
+    "tags": ["ranged", "air"],
+    "spawns": [
+      { "unit": "flyer", "count": 3, "lane": "upper", "shape": "arc", "t": 0.0 },
+      { "unit": "ranged", "count": 3, "lane": "lower", "shape": "line", "t": 0.8, "offset_x": 120, "archetype": "seed_turret" }
+    ]
+  },
+  {
+    "id": "cosmic_titan_retinue",
+    "name": "Astral Titan Maiyeti",
+    "question": "Döngü 1 finali öncesi iki kanatlı dikilitaş ve dokuyucu hattını kır",
+    "realms": ["cosmic"],
+    "slots": [6, 7, 8, 9],
+    "min_stage": 71,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "ranged", "elite_host"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "pincer", "shape": "line", "t": 0.0 },
+      { "unit": "grunt", "count": 3, "lane": "mid", "shape": "column", "t": 0.5 },
+      { "unit": "ranged", "count": 3, "lane": "spread", "shape": "line", "t": 1.0, "offset_x": 150 }
+    ]
+  },
+  {
+    "id": "cosmic_horizon_vanguard",
+    "name": "Ufuk Öncü Ordusu",
+    "question": "Döngü 1 son boss öncesi tam cephe sınavı: zırh, sıçrama, hava ve kule",
+    "realms": ["cosmic"],
+    "slots": [8, 9, 10],
+    "min_stage": 71,
+    "cost": 8,
+    "duration_s": 16,
+    "tags": ["armor", "rush", "air", "ranged"],
+    "spawns": [
+      { "unit": "tank", "count": 2, "lane": "mid", "shape": "line", "t": 0.0 },
+      { "unit": "runner", "count": 2, "lane": "pincer", "shape": "line", "t": 0.5, "archetype": "hopper" },
+      { "unit": "flyer", "count": 2, "lane": "top", "shape": "arc", "t": 0.8 },
+      { "unit": "ranged", "count": 2, "lane": "mid", "shape": "line", "t": 1.0, "offset_x": 130, "archetype": "seed_turret" }
+    ]
+  },
+  {
     "id": "frontline_patrol",
     "name": "Öncü Devriye",
     "question": "Düz şeritte yaklaşan ilk grubu temizle",
