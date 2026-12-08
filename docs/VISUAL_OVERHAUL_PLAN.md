@@ -133,3 +133,25 @@ Codex'in teknik bulgularıyla (`.import` dosyalarında `mipmaps/generate=false`,
 5. **Büyük Yenilemeden Önce "Tek Dikey Pilot Kesit" Onayı:** Tüm ekranlara ve 8 diyara yayılmadan önce **Mağaza + Dalga Kartı + Orman Savaş Kesiti** (yeni HUD, kaide, 3 katmanlı hendek, 1 temiz Orman Piyadesi) tek bir `1280×720` sunumla sahip onayına çıkar; onay gelmeden toplu üretime geçilmez.
 
 > **Sıradaki adım:** Sahip onayladığında `ROADMAP.md` içinde `V0` işaretlenir ve istenen zamanda (ana planı aksatmadan) **V1 + Dikey Pilot Kesit** ile başlanır.
+
+---
+
+## 6. Pilot Geri Bildirimi & Sanatçı (Codex) — Mühendis (Gemini) Ortak Protokolü (2026-12-08)
+
+### Sahip Geri Bildirimi (İlk Pilot Kesit Sonrası)
+- **V1 Arayüz (Mağaza & Dalga Kartları):** Çok daha sakin, temiz ve uyumlu bulundu; bu yön korunuyor.
+- **Savaş Alanı (Kale + Kuleler + Arbalet + Lav Hendeği):** Mevcut varlıkların üzerine Python/prosedürel yama yapmak gerçek boyalı sanatın yerini tutmuyor; kale, kuleler (neon mavi kristal), ince koyu arbalet ve hendek birbirinden kopuk ve kalitesiz görünüyor. **Savaş alanının tek bir bütün halinde baştan boyalı olarak tasarlanması gerekiyor.**
+
+### Yeni Rol Dağılımı ve İletişim Kuralı
+- **Codex (Baş Sanatçı / Art Director):** Tüm savaş alanı sanatını tek elden, aynı fırça/ışık/palet diliyle tasarlar. Python/prosedürel geometrik çizim yerine gerçek boyalı illüstrasyon kullanır.
+  1. **Adım 1 (Master Konsept — Orman):** Önce tek bir `1920×1080` **Orman Master Konsept Tablosu** (Sur + Entegre Hendek + Zemin + Arbalet + 2 Sur Kulesi + 2–3 Piyade, tamamı tek ışık & tek boyalı stil, ortaçağ sıcak taş/ahşap/bronz — neon kristal yok) üretir ve sahip onayına sunar.
+  2. **Adım 2 (Katmanlı Üretim):** Master tablo onaylanınca, aynı stilde şu teknik sözleşmeye uygun parçaları üretir:
+     - `bg_forest`: `1920×1080` (orta savaş koridoru sakin, kenarlar zengin çerçeve)
+     - `wall_forest`: `360×1080` (sur + entegre taş kaideler + zemine yumuşak temas gölgesi; sabitleme noktaları: `archer (142, 520)`, `turret_top (142, 152)`, `turret_bottom (138, 902)`, `wall_front_x = 245`)
+     - `moat` (2 katmanlı boyalı): `220×1080` merkez `moat_x = 292` (sabit boyalı toprak/taş kıyı + ayrı animasyonlu iç lav/buz/asit yatağı; `1.0×` doğal ölçek, esnetme yok)
+     - `weapons` & `turrets`: Sur malzemesiyle uyumlu sıcak ahşap/demir/bronz/rünümsü boyalı silüetler (`1280×720`'de net seçilen kalın formlar)
+     - `grunt_forest` (V4 pilotu): Sola bakan 80–85° profil, sabit kök & ayak tabanı, eşit yürüme/saldırı ölçeği
+- **Gemini (Sistem / HUD / Oynanış Mühendisi):** Codex sanat üretirken sanat dosyalarına (`game/assets/sprites/**`) dokunmadan paralel mühendislik işlerini yürütür:
+  - **V2 Savaş HUD Temizliği:** Üst merkez tek durum alanı (dalga başlığı ↔ Boss can çubuğu, üst üste binen sancak yok), `bar_frame.png` ile birleşik can/mana/dalga çubukları, düşman üstü ham metinlerin sade ikon/renk rozetlerine alınması.
+  - **Q4 Devamı & İçerik:** Canlı TR↔EN arayüz bağlama, `C6` içerik paketi ve teknik test/doğrulama.
+- **İletişim Kanalı:** Codex her sanat tesliminde notlarını ve yeni dosya yollarını bu dosyanın altına kısa bir alt başlıkla yazar; Gemini kod entegrasyonunu o sözleşmeye göre yapar.
