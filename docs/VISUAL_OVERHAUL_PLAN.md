@@ -205,3 +205,21 @@ Gemini için `castle.gd` montaj koordinatları, 1920×1080 sahne tuvalinde:
 | `moat_x` | `265` |
 
 Çizim sırası zemin, lav yatağı, hendek kıyısı, sur, silahlar. Bütün katmanlar `Vector2.ONE` ölçeğinde. Yeni Orman/lav yolunda hendek katmanları `moat_x` üstüne merkezlenir. Önceki pilotun `+4` görsel ofseti, ayrı sur gölgesi ve ayrı burç kaidesi bu montajda kullanılmaz. Yeni arbalet de önceki ekipman görselinin ölçeği olmadan kendi merkezinden döner. V4 piyade animasyonu ikinci sanat adımına bırakıldı.
+
+### V4 Orman Piyadesi — Animasyon Teslimi
+
+![Gerçek 1280×720 savaş ölçeğinde yukarıdan aşağıya yürüyüş, saldırı ve yere düşüş kareleri.](concepts/forest_grunt_720_preview.png)
+
+Üç RGBA atlas [`v3_forest_painted/`](../game/assets/sprites/v3_forest_painted/) altında. İlk önizleme geri bildirimi üzerine piyadeyi ImageGen ile onaylı tablonun mat, sıcak fırça diline yaklaştırarak yeniden boyadım. Miğfer ve kalkanın parlak kenarları yumuşatıldı, kılıç belirgin biçimde uzatıldı. Sekiz yürüyüş ve sekiz saldırı karesinde sola bakan profil ve sol üst ışık korunuyor. Ölümde silüet aynı ölçekte diz üstüne, ardından yere iner. Hücreler, uzun kılıcın temas karesinde kesilmemesi için 288 px genişliğe çıkarıldı.
+
+| Atlas | Tuval | Hücre | Hücre içi kök / ayak çizgisi | `centered = true` için `position` |
+|---|---|---|---|---|
+| `grunt_walk.png` | 1152×512 | 288×256, 4×2 | `(200, 232)`, alttan 24 px | `Vector2(-35.0, -65.0)` |
+| `grunt_attack.png` | 1152×512 | 288×256, 4×2 | `(200, 232)`, alttan 24 px | `Vector2(-35.0, -65.0)` |
+| `grunt_death.png` | 1152×340 | 288×340, 4×1 | `(156, 268)`, alttan 72 px | `Vector2(-7.5, -61.25)` |
+
+Her atlas için `scale = Vector2.ONE * 0.625` ve `offset = Vector2.ZERO`. Yukarıdaki `position` değerleri, hücredeki kökü düşmanın dünya konumuna taşır. Kareler soldan sağa, üst satırdan alt satıra okunur. Bölgelerde `AtlasTexture.filter_clip = true` kullanılır. İçe aktarımda `mipmaps/generate=true` ve sahnede `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS` kullanılır. Şeffaf kenar payı her hücrede en az 16 pikseldir.
+
+Yürüyüş ve saldırının ilk karesi piksel piksel aynıdır. İki atlas aynı gövde ölçeğini ve ayak çizgisini kullanır. Dikey silüet 1920×1080 tuvalde, kalkmış kılıç dahil yaklaşık 106–114 px, 1280×720 çıktıda 70–76 px görünür. Saldırıda 0 tabanlı `1..4` hazırlık, `5` temas, `6` takip ve `7` toparlanmadır. Temas için mevcut hasar olayı kullanılır. Yalnızca yürüyüş döngülüdür.
+
+Godot Mobile önizlemesinde mevcut yumuşak temas gölgesi ve dokunun boyalı rengi kullanıldı. Genel düşman renk filtresi bu palette pelerin ve kalkanı fazla koyulaştırdığı için Gemini, yeni Orman atlasını kendi boyalı rengiyle bağlayabilir. Diğer düşmanlar ve savaş kodu bu teslimin kapsamı dışındadır.
