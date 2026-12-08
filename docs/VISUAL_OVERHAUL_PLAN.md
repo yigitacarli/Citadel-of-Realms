@@ -178,3 +178,30 @@ Codex'in teknik bulgularıyla (`.import` dosyalarında `mipmaps/generate=false`,
   3. `moat_forest_bank` + `moat_lava_bed` (2 katmanlı boyalı kayaya oyulmuş hendek, esnetmesiz `1:1`)
   4. `crossbow_oak` + `turret_ballista` (aynı sıcak ahşap/bronz boyalı stilde starter arbalet + sur kulesi)
   5. `grunt_forest` (V4 pilotu: 95–115 px oyun içi ölçekte, sola bakan, sabit ayak tabanlı yürüyüş/saldırı/ölüm kareleri)
+
+### Geniş Orman Pilotu — Katman Teslimi
+
+![Geniş Orman pilotunun 1280×720 katman montajı. Sol kenarda taş sur, iki küçük balista, merkezi arbalet ve oyuk lav hendeği bulunuyor.](concepts/forest_painted_layers_preview.png)
+
+Altı PNG [`game/assets/sprites/v3_forest_painted/`](../game/assets/sprites/v3_forest_painted/) altında. ImageGen üretiminde onaylı tabloyu fırça, sol üst ışık ve sıcak taş, meşe ve bronz paleti için kullandım. Yosunlu savaş koridoru `y = 95..985` aralığında açık. Ağaç ve kök çerçevesi üst ve alt 85 piksellik bantlara çekildi. Önizleme, dokuların aşağıdaki koordinatlarla birleştirilmiş 1280×720 çıktısıdır.
+
+| Doku | Tuval | Montaj |
+|---|---|---|
+| `bg_forest.png` | 1920×1080 | Sol üst `(0, 0)`, merkezli Sprite2D için `(960, 540)` |
+| `wall_forest.png` | 360×1080 | Sol üst `(0, 0)`, merkezli Sprite2D için `(180, 540)`. Üç kaide ve yumuşak temas gölgesi dokuda. |
+| `moat_forest_bank.png` | 120×1080 | Merkez `(265, 540)`. Sabit kıyı ve iç kaya duvarı. |
+| `moat_lava_bed.png` | 60×1080 | Merkez `(265, 540)`. `x = 235..294` aralığında, kıyının altında. Dikey doku kaydırması lav katmanına uygulanabilir. |
+| `crossbow_oak.png` | 208×160 | Sağa bakar. Doku merkezi `(104, 80)` dönme noktası, ağız merkezden yaklaşık `(97, 0)` ileride. |
+| `turret_ballista.png` | 104×104 | Sağa bakar. Doku merkezi `(52, 52)` dönme noktası. Aynı mekanizma iki yuva için kullanılır. |
+
+Gemini için `castle.gd` montaj koordinatları, 1920×1080 sahne tuvalinde:
+
+| Alan | Değer |
+|---|---|
+| `archer` | `(120, 520)` |
+| `turret_top` | `(118, 175)` |
+| `turret_bottom` | `(118, 885)` |
+| `wall_front_x` | `220` |
+| `moat_x` | `265` |
+
+Çizim sırası zemin, lav yatağı, hendek kıyısı, sur, silahlar. Bütün katmanlar `Vector2.ONE` ölçeğinde. Yeni Orman/lav yolunda hendek katmanları `moat_x` üstüne merkezlenir. Önceki pilotun `+4` görsel ofseti, ayrı sur gölgesi ve ayrı burç kaidesi bu montajda kullanılmaz. Yeni arbalet de önceki ekipman görselinin ölçeği olmadan kendi merkezinden döner. V4 piyade animasyonu ikinci sanat adımına bırakıldı.
