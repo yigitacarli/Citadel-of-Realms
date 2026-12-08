@@ -124,8 +124,10 @@ func _process(delta: float) -> void:
 		_cooldown -= delta
 
 	if _recoil > 0.0:
-		_recoil = maxf(0.0, _recoil - 75.0 * delta)
-		_bow_pivot.position.x = -_recoil
+		_recoil = maxf(0.0, _recoil - 82.0 * delta)
+		_bow_pivot.position = -Vector2.RIGHT.rotated(_current_angle) * _recoil
+	elif _bow_pivot.position != Vector2.ZERO:
+		_bow_pivot.position = Vector2.ZERO
 	if _nocked_bolt != null:
 		_nocked_bolt.visible = firing_enabled and _cooldown <= 0.02
 
@@ -216,8 +218,33 @@ func _fire_volley() -> void:
 		if is_crit:
 			arrow.crit_hit.connect(func() -> void: crit_landed.emit())
 
-	_recoil = 10.0
-	_bow_pivot.position.x = -_recoil
+	_recoil = 11.0
+	_bow_pivot.position = -Vector2.RIGHT.rotated(_current_angle) * _recoil
 	if _nocked_bolt != null:
 		_nocked_bolt.visible = false
+	_spawn_muzzle_flash()
 	AudioManager.play_sfx("bow_shot", -6.0, 0.08)
+
+
+func _spawn_muzzle_flash() -> void:
+	if _muzzle == null:
+		return
+	var col := Color(1.0, 0.88, 0.56, 0.85)
+	match weapon_element:
+		"fire": col = Color(1.0, 0.52, 0.18, 0.90)
+		"water": col = Color(0.50, 0.88, 1.0, 0.90)
+		"wind": col = Color(0.62, 1.0, 0.88, 0.90)
+		"earth": col = Color(0.76, 0.96, 0.46, 0.88)
+	var flash := Polygon2D.new()
+	flash.polygon = PackedVector2Array([
+		Vector2(0.0, -7.0),
+		Vector2(22.0, 0.0),
+		Vector2(0.0, 7.0),
+		Vector2(-6.0, 0.0),
+	])
+	flash.color = col
+	_muzzle.add_child(flash)
+	var tw: Tween = flash.create_tween()
+	tw.tween_property(flash, "scale", Vector2(1.45, 0.35), 0.07)
+	tw.parallel().tween_property(flash, "modulate:a", 0.0, 0.07)
+	tw.tween_callback(flash.queue_free)

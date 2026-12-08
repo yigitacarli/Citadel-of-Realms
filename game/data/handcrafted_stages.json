@@ -1,0 +1,110 @@
+[
+  {
+    "stage_id": 1,
+    "title": "İlk Nöbet",
+    "tactical_hint": "Basılı tutarak nişan al; üst ve alt kanattan koşan kurtları sura varmadan durdur.",
+    "waves": [
+      { "encounters": ["forest_goblin_trail"], "gap_after": 3.0 },
+      { "encounters": ["forest_goblin_trail", "forest_wolf_pack"], "gap_after": 3.2 },
+      { "encounters": ["forest_wolf_pack", "forest_goblin_trail"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 2,
+    "title": "Gölgelik Kanatları",
+    "tactical_hint": "Uçan yarasalar hendeği aşar; üst koridordaki kanatlıları öncelikli indir.",
+    "waves": [
+      { "encounters": ["forest_goblin_trail"], "gap_after": 3.0 },
+      { "encounters": ["forest_bat_canopy"], "gap_after": 3.2 },
+      { "encounters": ["forest_bat_canopy", "forest_wolf_pack"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 3,
+    "title": "Şaman Pususu",
+    "tactical_hint": "Öncülerin arkasından büyü atan şamanları erken kes veya Yıldırım büyüsüyle dağıt.",
+    "waves": [
+      { "encounters": ["forest_goblin_trail", "forest_wolf_pack"], "gap_after": 3.0 },
+      { "encounters": ["forest_shaman_ambush"], "gap_after": 3.2 },
+      { "encounters": ["forest_bat_canopy", "forest_shaman_ambush"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 4,
+    "title": "Taş Zırh",
+    "tactical_hint": "Zırhlı taş golemler okları yavaşlatır; arkalarındaki şamanları kesip golemleri hendekte erit.",
+    "waves": [
+      { "encounters": ["forest_goblin_trail", "forest_wolf_pack"], "gap_after": 3.0 },
+      { "encounters": ["forest_troll_bulwark"], "gap_after": 3.2 },
+      { "encounters": ["forest_thorn_wedge"], "gap_after": 3.2 },
+      { "encounters": ["forest_troll_bulwark", "forest_wolf_pack"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 5,
+    "title": "Kurt Kapanı",
+    "tactical_hint": "Kısa ama yoğun kıskaç saldırısı! Çoklu ok ve alan büyüsüyle sürüyü surdan uzak tut.",
+    "waves": [
+      { "encounters": ["forest_wolf_pack", "forest_timber_charge"], "gap_after": 2.4 },
+      { "encounters": ["forest_canopy_storm", "forest_thorn_wedge", "forest_timber_charge"], "elite_affix": "fast", "gap_after": 2.4 }
+    ]
+  },
+  {
+    "stage_id": 6,
+    "title": "Dikenli Kama",
+    "tactical_hint": "Ortadaki elit golem hattı tutarken kanatlardaki kurtlara dikkat et.",
+    "waves": [
+      { "encounters": ["forest_shaman_ambush", "forest_wolf_pack"], "gap_after": 3.0 },
+      { "encounters": ["forest_thorn_wedge"], "gap_after": 3.2 },
+      { "encounters": ["forest_canopy_storm", "forest_troll_bulwark"], "gap_after": 3.2 },
+      { "encounters": ["forest_elder_patrol"], "elite_affix": "shielded", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 7,
+    "title": "Kızılağaç Akını",
+    "tactical_hint": "Yer, hava ve şamanların birleştiği ilk tam kuşatma — büyü zamanlamasını iyi kullan.",
+    "waves": [
+      { "encounters": ["forest_timber_charge", "forest_bat_canopy"], "gap_after": 3.0 },
+      { "encounters": ["forest_troll_bulwark", "forest_shaman_ambush"], "gap_after": 3.2 },
+      { "encounters": ["forest_canopy_storm", "forest_thorn_wedge"], "gap_after": 3.2 },
+      { "encounters": ["forest_deepwood_siege"], "elite_affix": "regen", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 8,
+    "title": "İkili Kıskaç",
+    "tactical_hint": "Çift ağır golem hattı ve üst koridor yarasaları aynı anda bastırır.",
+    "waves": [
+      { "encounters": ["forest_wolf_pack", "forest_shaman_ambush"], "gap_after": 3.0 },
+      { "encounters": ["forest_troll_bulwark", "forest_canopy_storm"], "gap_after": 3.0 },
+      { "encounters": ["forest_timber_charge", "forest_thorn_wedge"], "gap_after": 3.2 },
+      { "encounters": ["forest_elder_patrol", "forest_shaman_ambush"], "elite_affix": "shielded", "gap_after": 3.2 },
+      { "encounters": ["forest_deepwood_siege", "forest_wolf_pack"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 9,
+    "title": "Kadim Muhafızlar",
+    "tactical_hint": "Boss öncesi 6 dalgalık dayanıklılık sınavı: elit golemleri kırarken şaman ateşine izin verme.",
+    "waves": [
+      { "encounters": ["forest_goblin_trail", "forest_wolf_pack"], "gap_after": 2.8 },
+      { "encounters": ["forest_bat_canopy", "forest_shaman_ambush"], "gap_after": 2.8 },
+      { "encounters": ["forest_thorn_wedge", "forest_timber_charge"], "gap_after": 3.0 },
+      { "encounters": ["forest_canopy_storm", "forest_troll_bulwark"], "gap_after": 3.0 },
+      { "encounters": ["forest_elder_patrol", "forest_shaman_ambush"], "elite_affix": "resilient", "gap_after": 3.0 },
+      { "encounters": ["forest_deepwood_siege", "forest_thorn_wedge"], "elite_affix": "fast", "gap_after": 2.8 }
+    ]
+  },
+  {
+    "stage_id": 10,
+    "title": "Orman Lordu",
+    "tactical_hint": "Öncü dalgaları temizle, ardından Kadim Orman Lordu'nun saldırı hazırlığını büyüyle kes!",
+    "waves": [
+      { "encounters": ["forest_goblin_trail", "forest_wolf_pack"], "gap_after": 2.8 },
+      { "encounters": ["forest_troll_bulwark", "forest_bat_canopy"], "gap_after": 3.0 },
+      { "encounters": ["forest_elder_patrol", "forest_shaman_ambush"], "elite_affix": "shielded", "gap_after": 3.0 },
+      { "encounters": ["forest_deepwood_siege"], "gap_after": 2.8 }
+    ]
+  }
+]

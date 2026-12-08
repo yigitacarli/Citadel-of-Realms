@@ -289,15 +289,20 @@ func _physics_process(delta: float) -> void:
 				state = State.ATTACK
 				_attack_timer = attack_interval * 0.35
 		State.ATTACK:
+			# Readable Defender-style pre-strike windup lean back (last 0.16s before lunge snap)
+			var windup_x: float = 0.0
+			if _attack_timer > 0.0 and _attack_timer <= 0.16 and _lunge_x >= -0.5:
+				var w_t: float = 1.0 - (_attack_timer / 0.16)
+				windup_x = sin(w_t * PI * 0.5) * 9.0
 			if _active_animation() == null:
-				_visual.position = Vector2(_lunge_x, 0.0)
-				_visual.rotation = _lunge_x * 0.008
+				_visual.position = Vector2(_lunge_x + windup_x, 0.0)
+				_visual.rotation = (_lunge_x + windup_x) * 0.008
 				_visual.scale = Vector2.ONE
 			else:
 				var hit_recoil_a: float = (_flash_timer / 0.10) * 5.0 if _flash_timer > 0.0 else 0.0
 				var hit_sq_a: float = (_flash_timer / 0.10) * 0.07 if _flash_timer > 0.0 else 0.0
-				_visual.position = Vector2(_lunge_x * 0.55 + hit_recoil_a, 0.0)
-				_visual.rotation = _lunge_x * 0.003
+				_visual.position = Vector2(_lunge_x * 0.55 + windup_x * 0.65 + hit_recoil_a, 0.0)
+				_visual.rotation = (_lunge_x + windup_x) * 0.003
 				_visual.scale = Vector2(1.0 - hit_sq_a, 1.0 + hit_sq_a)
 			if _knockback_cancel_immunity <= 0.0 and position.x > wall_stop_x + CombatFeel.ATTACK_CANCEL_PUSH_PX:
 				state = State.WALK

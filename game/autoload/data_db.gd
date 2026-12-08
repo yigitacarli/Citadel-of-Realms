@@ -18,6 +18,7 @@ const PATHS: Dictionary = {
 	"bosses": "res://data/bosses.json",
 	"wave_cards": "res://data/wave_cards.json",
 	"achievements": "res://data/achievements.json",
+	"handcrafted_stages": "res://data/handcrafted_stages.json",
 }
 
 var _enemies: Dictionary = {}
@@ -48,6 +49,7 @@ var _wave_cards: Dictionary = {}
 var _wave_card_order: Array[String] = []
 var _achievements: Dictionary = {}
 var _achievement_order: Array[String] = []
+var _handcrafted_stages: Dictionary = {}
 
 
 func _ready() -> void:
@@ -67,6 +69,7 @@ func load_all() -> void:
 	_load_indexed(PATHS["bosses"], _bosses, _boss_order)
 	_load_indexed(PATHS["wave_cards"], _wave_cards, _wave_card_order)
 	_load_indexed(PATHS["achievements"], _achievements, _achievement_order)
+	_load_handcrafted_stages()
 	_load_fortress()
 	_load_array_store(PATHS["unlocks"], _unlocks)
 	_load_array_store(PATHS["cycles"], _cycles)
@@ -93,6 +96,20 @@ func get_trophy(id: String) -> Dictionary: return _get_copy(_trophies, id)
 func get_all_trophies() -> Array[Dictionary]: return _get_ordered(_trophies, _trophy_order)
 func get_encounter(id: String) -> Dictionary: return _get_copy(_encounters, id)
 func get_all_encounters() -> Array[Dictionary]: return _get_ordered(_encounters, _encounter_order)
+func get_handcrafted_stage(stage_id: int) -> Dictionary:
+	var key: String = str(stage_id)
+	return (_handcrafted_stages[key] as Dictionary).duplicate(true) if _handcrafted_stages.has(key) else {}
+
+
+func _load_handcrafted_stages() -> void:
+	_handcrafted_stages.clear()
+	if not ResourceLoader.exists(PATHS["handcrafted_stages"]):
+		return
+	var raw: Variant = _read_json(PATHS["handcrafted_stages"])
+	if raw is Array:
+		for item in raw as Array:
+			if item is Dictionary and item.has("stage_id"):
+				_handcrafted_stages[str(int(item["stage_id"]))] = item
 func get_boss(id: String) -> Dictionary: return _get_copy(_bosses, id)
 func get_all_bosses() -> Array[Dictionary]: return _get_ordered(_bosses, _boss_order)
 func get_all_unlocks() -> Array[Dictionary]: return _copy_arr(_unlocks)

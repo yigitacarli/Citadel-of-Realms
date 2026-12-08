@@ -100,7 +100,10 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 	var is_boss: bool = bool(addr["is_boss"])
 	var is_big_boss: bool = bool(addr["is_big_boss"])
 	var is_siege: bool = bool(addr["is_siege"])
-	var wave_count: int = maxi(1, int(role.get("waves", 3)))
+	var handcrafted: Dictionary = db.get_handcrafted_stage(n) if db.has_method("get_handcrafted_stage") else {}
+	var hc_waves: Array = handcrafted.get("waves", []) as Array
+	var is_handcrafted: bool = not hc_waves.is_empty()
+	var wave_count: int = hc_waves.size() if is_handcrafted else maxi(1, int(role.get("waves", 3)))
 	var target_range: Array = role.get("target_duration_s", [60, 90]) as Array
 	var target_mid_s: float = (float(target_range[0]) + float(target_range[1])) * 0.5 if target_range.size() >= 2 else 75.0
 	var gap_s: float = float(role.get("gap_s", 3.5))
@@ -121,9 +124,17 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 	var per_wave_target_s: float = maxf(12.0, (target_mid_s - gap_s * float(maxi(0, wave_count - 1))) / float(wave_count))
 
 	for w in range(wave_count):
-		var weight: float = (0.75 + 0.50 * (float(w) / float(maxi(1, wave_count - 1)))) / float(wave_count)
-		var wave_budget: float = maxf(2.0, budget * weight)
-		var picked_encs: Array[Dictionary] = _pick_wave_encounters(pool, wave_budget, slot, w, n, recent_ids, tag_counts, rng)
+		var picked_encs: Array[Dictionary] = []
+		var hc_wave: Dictionary = hc_waves[w] as Dictionary if is_handcrafted and hc_waves[w] is Dictionary else {}
+		if is_handcrafted:
+			for eid_v in hc_wave.get("encounters", []) as Array:
+				var enc_d: Dictionary = db.get_encounter(str(eid_v))
+				if not enc_d.is_empty():
+					picked_encs.append(enc_d)
+		if picked_encs.is_empty():
+			var weight: float = (0.75 + 0.50 * (float(w) / float(maxi(1, wave_count - 1)))) / float(wave_count)
+			var wave_budget: float = maxf(2.0, budget * weight)
+			picked_encs = _pick_wave_encounters(pool, wave_budget, slot, w, n, recent_ids, tag_counts, rng)
 		var timed_spawns: Array[Dictionary] = []
 		var cursor_t: float = 0.5
 		var pace_step: float = maxf(3.0, (per_wave_target_s - 6.0) / float(maxi(1, picked_encs.size())))
@@ -133,12 +144,17 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 			if not (eid in encounter_ids_used):
 				encounter_ids_used.append(eid)
 			var use_realm: Dictionary = realm
-			if "cross_realm_mix" in cycle_rules and realms.size() > 1 and rng.randf() < 0.25:
+			if not is_handcrafted and "cross_realm_mix" in cycle_rules and realms.size() > 1 and rng.randf() < 0.25:
 				use_realm = realms[rng.randi_range(0, realms.size() - 1)]
 			_expand_encounter(enc, use_realm, cursor_t, rng, timed_spawns)
 			cursor_t += pace_step
 
-		if elites_left > 0 and not timed_spawns.is_empty():
+		if is_handcrafted:
+			var hc_affix: String = str(hc_wave.get("elite_affix", ""))
+			if not hc_affix.is_empty() and not timed_spawns.is_empty():
+				timed_spawns[0]["elite"] = true
+				timed_spawns[0]["affix"] = hc_affix
+		elif elites_left > 0 and not timed_spawns.is_empty():
 			var assign_here: int = elites_left if w == wave_count - 1 else mini(elites_left, 1)
 			for _e in range(assign_here):
 				var idx: int = rng.randi_range(0, timed_spawns.size() - 1)
@@ -149,13 +165,14 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 		StageP2Helpers.fill_wave_gaps(timed_spawns, realm, n, per_wave_target_s, rng)
 		StageP2Helpers.inject_surprise_siege_catapults(timed_spawns, realm, n, slot, w, wave_count, is_siege)
 
+		var wave_gap: float = float(hc_wave.get("gap_after", gap_s)) if is_handcrafted else gap_s
 		var wave_est: float = clampf(cursor_t + 6.0, per_wave_target_s * 0.85, per_wave_target_s * 1.15)
-		total_est_s += wave_est + (gap_s if w < wave_count - 1 else 0.0)
+		total_est_s += wave_est + (wave_gap if w < wave_count - 1 else 0.0)
 		waves.append({
 			"spawns": [],
 			"timed_spawns": timed_spawns,
 			"formations": [],
-			"gap_after": gap_s,
+			"gap_after": wave_gap,
 			"is_siege_wave": is_siege and w == wave_count - 1,
 		})
 
@@ -177,6 +194,9 @@ static func build(stage_id: int, db: Node) -> Dictionary:
 		"role_name": str(role.get("name", "Karışım")),
 		"world": realm_id,
 		"world_name": str(realm.get("name", "Karanlık Orman")),
+		"handcrafted": is_handcrafted,
+		"stage_title": str(handcrafted.get("title", "")),
+		"tactical_hint": str(handcrafted.get("tactical_hint", "")),
 		"budget": snappedf(budget, 0.01),
 		"hp_mult": snappedf(hp_mult, 0.001),
 		"boss_hp_mult": snappedf(boss_hp_mult, 0.001),
