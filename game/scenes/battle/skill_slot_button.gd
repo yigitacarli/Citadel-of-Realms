@@ -1,7 +1,8 @@
 class_name SkillSlotButton
 extends Button
 
-const FRAME_TEX_PATH := "res://assets/ui/hud/hud_skill_slot.png"
+const FRAME_TEX_PATH := "res://assets/ui/v2_hud/hud_skill_slot.png"
+const LEGACY_FRAME_TEX_PATH := "res://assets/ui/hud/hud_skill_slot.png"
 
 var _skill_id: String = ""
 var _skill_element: String = "wind"
@@ -24,6 +25,8 @@ func _ready() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if ResourceLoader.exists(FRAME_TEX_PATH):
 		_frame_tex = load(FRAME_TEX_PATH) as Texture2D
+	elif ResourceLoader.exists(LEGACY_FRAME_TEX_PATH):
+		_frame_tex = load(LEGACY_FRAME_TEX_PATH) as Texture2D
 
 
 func configure_skill(skill: Dictionary) -> void:
@@ -31,7 +34,8 @@ func configure_skill(skill: Dictionary) -> void:
 	_skill_element = str(skill.get("element", "wind"))
 	_mana_cost = int(round(float(skill.get("mana", 30.0))))
 	_cd_total = maxf(0.1, float(skill.get("cooldown", 8.0)))
-	var icon_path: String = "res://assets/icons/skills/%s.png" % _skill_id
+	var v2_icon_path: String = "res://assets/ui/v2_hud/%s.png" % _skill_id
+	var icon_path: String = v2_icon_path if ResourceLoader.exists(v2_icon_path) else ("res://assets/icons/skills/%s.png" % _skill_id)
 	_icon_tex = load(icon_path) as Texture2D if ResourceLoader.exists(icon_path) else null
 	tooltip_text = "%s (%d Mana)" % [str(skill.get("name", _skill_id)), _mana_cost]
 	queue_redraw()

@@ -5,14 +5,14 @@ signal menu_requested
 signal audio_toggled(enabled: bool)
 signal speed_toggled(speed_mult: float)
 
-const GOLD_ICON_PATH := "res://assets/icons/materials/currency_gold.png"
-const GEM_ICON_PATH := "res://assets/icons/materials/currency_gems.png"
+const GOLD_ICON_PATH := "res://assets/ui/v2_hud/currency_gold.png"
+const GEM_ICON_PATH := "res://assets/ui/v2_hud/currency_gems.png"
 const MEDALLION_NORMAL := preload("res://assets/ui/v1_kit/hud_medallion_normal.png")
 const MEDALLION_ACTIVE := preload("res://assets/ui/v1_kit/hud_medallion_active.png")
 const MEDALLION_INSET := 22.0
 const MEDALLION_INK := Color("efd7a3")
-const CREST_ORB_PATH := "res://assets/ui/hud/hud_crest_orb.png"
-const BOSS_EMBLEM_PATH := "res://assets/ui/hud/hud_wave_boss_emblem.png"
+const CREST_ORB_PATH := "res://assets/ui/v2_hud/hud_crest_orb.png"
+const BOSS_EMBLEM_PATH := "res://assets/ui/v2_hud/hud_wave_boss_emblem.png"
 
 const SkillSlotScript = preload("res://scenes/battle/skill_slot_button.gd")
 
