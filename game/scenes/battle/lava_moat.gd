@@ -18,6 +18,8 @@ var _tick_timer: float = 0.0
 var _pulse: float = 0.0
 var _lava_core: ColorRect = null
 var _moat_sprite: Sprite2D = null
+var _bed_sprite: Sprite2D = null
+var _bank_sprite: Sprite2D = null
 
 
 func configure(cfg: Dictionary) -> void:
@@ -41,9 +43,42 @@ func set_center_x(cx: float) -> void:
 	moat_max_x = cx + 44.0
 	if _moat_sprite != null:
 		_moat_sprite.position.x = cx
+	if _bed_sprite != null:
+		_bed_sprite.position.x = cx + 4.0
+	if _bank_sprite != null:
+		_bank_sprite.position.x = cx + 4.0
 
 
 func _apply_visual() -> void:
+	const BANK_PATH := "res://assets/sprites/v3_pilot/moat_bank_trench.png"
+	var bed_kind: String = "lava"
+	if moat_id == "frost_moat":
+		bed_kind = "frost"
+	elif moat_id == "acid_moat":
+		bed_kind = "acid"
+	var bed_path: String = "res://assets/sprites/v3_pilot/moat_bed_%s.png" % bed_kind
+	if ResourceLoader.exists(BANK_PATH) and ResourceLoader.exists(bed_path):
+		var cx: float = (moat_min_x + moat_max_x) * 0.5 + 4.0
+		if _bed_sprite == null:
+			_bed_sprite = Sprite2D.new()
+			_bed_sprite.name = "MoatBed"
+			_bed_sprite.position = Vector2(cx, 540.0)
+			_bed_sprite.z_index = 0
+			_bed_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(_bed_sprite)
+		if _bank_sprite == null:
+			_bank_sprite = Sprite2D.new()
+			_bank_sprite.name = "MoatBank"
+			_bank_sprite.position = Vector2(cx, 540.0)
+			_bank_sprite.z_index = 1
+			_bank_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(_bank_sprite)
+		_bed_sprite.texture = load(bed_path) as Texture2D
+		_bank_sprite.texture = load(BANK_PATH) as Texture2D
+		_bed_sprite.scale = Vector2.ONE
+		_bank_sprite.scale = Vector2.ONE
+		return
+
 	var tex_path: String = "res://assets/sprites/fortress/%s.png" % moat_id
 	if ResourceLoader.exists(tex_path):
 		if _moat_sprite == null:
@@ -72,9 +107,11 @@ func _apply_visual() -> void:
 
 
 func _process(delta: float) -> void:
-	_pulse += delta * 3.5
-	var glow: float = 0.90 + sin(_pulse) * 0.08
-	if _moat_sprite != null:
+	_pulse += delta * 2.6
+	var glow: float = 0.92 + sin(_pulse) * 0.08
+	if _bed_sprite != null:
+		_bed_sprite.modulate = Color(glow, glow, glow, 1.0)
+	elif _moat_sprite != null:
 		_moat_sprite.modulate = Color(glow, glow, glow, 0.94)
 	elif _lava_core != null:
 		_lava_core.color = Color(_base_color.r * glow, _base_color.g * glow, _base_color.b * glow, _base_color.a)

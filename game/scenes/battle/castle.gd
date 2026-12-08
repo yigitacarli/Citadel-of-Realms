@@ -19,6 +19,8 @@ var battle_frozen: bool = false
 var _flash_timer: float = 0.0
 var _base_tint: Color = Color.WHITE
 var _crack_overlay: Node2D = null
+var _ground_shadow: Sprite2D = null
+var _bastion_mount: Sprite2D = null
 
 @onready var _wall_sprite: Sprite2D = $WallSprite
 @onready var _tier_art: WallTierArt = $WallTierArt
@@ -57,9 +59,43 @@ func configure_from_loadout(wall_cfg: Dictionary, realm_id: String = "") -> void
 			_wall_sprite.texture = load(wall_path) as Texture2D
 	var layout: Dictionary = get_mount_layout()
 	wall_front_x = float(layout["wall_front_x"])
+	_apply_v3_grounding(realm_id, layout)
 	var overlay: String = str(wall_cfg.get("overlay", "none")) if realm_wall_active else "none"
 	_tier_art.show_tier(overlay)
 	reset_hp()
+
+
+func _apply_v3_grounding(realm_id: String, layout: Dictionary) -> void:
+	var shadow_path: String = "res://assets/sprites/v3_pilot/wall_%s_ground_shadow.png" % realm_id
+	if realm_wall_active and ResourceLoader.exists(shadow_path):
+		if _ground_shadow == null:
+			_ground_shadow = Sprite2D.new()
+			_ground_shadow.name = "GroundShadow"
+			_ground_shadow.centered = _wall_sprite.centered if _wall_sprite != null else false
+			_ground_shadow.position = _wall_sprite.position if _wall_sprite != null else Vector2.ZERO
+			_ground_shadow.z_index = -1
+			_ground_shadow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(_ground_shadow)
+			if _wall_sprite != null:
+				move_child(_ground_shadow, _wall_sprite.get_index())
+		_ground_shadow.texture = load(shadow_path) as Texture2D
+		_ground_shadow.visible = true
+	elif _ground_shadow != null:
+		_ground_shadow.visible = false
+
+	const MOUNT_PATH := "res://assets/sprites/v3_pilot/crossbow_bastion_mount.png"
+	if realm_wall_active and ResourceLoader.exists(MOUNT_PATH):
+		if _bastion_mount == null:
+			_bastion_mount = Sprite2D.new()
+			_bastion_mount.name = "CrossbowBastionMount"
+			_bastion_mount.z_index = 1
+			_bastion_mount.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(_bastion_mount)
+		_bastion_mount.texture = load(MOUNT_PATH) as Texture2D
+		_bastion_mount.position = layout["archer"] as Vector2
+		_bastion_mount.visible = true
+	elif _bastion_mount != null:
+		_bastion_mount.visible = false
 
 
 func get_mount_layout() -> Dictionary:
