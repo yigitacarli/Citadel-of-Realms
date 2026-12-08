@@ -117,6 +117,15 @@ Deepening combat presentation, roguelite build variety, tactical readability, an
 - [x] **Q3** [Code + UI] Post-battle Damage Breakdown (Crossbow / Turrets / Spells / Moat + best streak on Result Screen), pre-battle Threat & Boss Personality preview badges on `StageCardPopup`, and Settings volume sliders + Screen Shake toggle. *Accept:* `test_q3_analytics_and_settings.tscn`, `test_r63_result_screen.tscn`, `test_r52_campaign_map.tscn`, `test_r04_dev_and_unlocks.tscn`, and `test_r81_visuals.tscn` pass.
 - [x] **Q4** [Audio + Code] Expanded procedural CC0 combat SFX (shield clang, catapult launch, combo chime, wave horn, boss roar, card reroll), distinct Boss Battle music (`music_boss`), and TR/EN localization table foundation (`LocalizationService` + `localization.json` + Settings toggle). *Accept:* `test_q4_audio_assets.tscn` and `test_q4_audio_and_localization.tscn` pass.
 
+## Phase V: Visual Cohesion & Art Direction Overhaul *(Joint Gemini + Codex — queued, non-blocking)*
+Source doc: `docs/VISUAL_OVERHAUL_PLAN.md` (locked jointly with Codex before asset/UI rewrites; core gameplay & GDD v2 simplicity unchanged).
+- [ ] **V0** [Design] Joint Gemini + Codex visual overhaul plan finalized and approved by owner (`docs/VISUAL_OVERHAUL_PLAN.md`).
+- [ ] **V1** [Art + UI] Unified single UI material kit (retire clashing flat navy boxes vs ornate stone mismatch) across Main Menu, Shop, Map, Stage Popup, Pause, Settings, Result, and Wave Cards.
+- [ ] **V2** [UI + VFX] Clean, unified Battle HUD redesign (zero overlapping banners/bars, medallion speed button, subtle world-space enemy HP bars & icon cues, shader/textured shield & telegraph VFX).
+- [ ] **V3** [Art + Shader] Battlefield visual cohesion: recessed rocky/earth-banked Moat redesign, castle-to-ground blending + lit crossbow bastion mount, weapon battle scale/contrast, and calm figure-ground floor separation.
+- [ ] **V4** [Art + Anim] Gold-standard Realm 1 (Forest) mobile-readable creature & animation pilot (clean bold forms, zero crunchy downscale noise, crisp walk/attack/death motion).
+- [ ] **V5** [Art + QA] Roll out approved V4 visual/animation standard to Realms 2–8 + full desktop/mobile visual sign-off.
+
 ## Phase 6: Release
 - [x] **T6.1** Final name + logo + icon (replace the "Defender IV" placeholder everywhere; trademark risk) + remove temporary `# DEV:` unlocks. *Accept:* `project.godot`, `main.tscn`, `main_menu.tscn`, and `game/icon.svg` branded as **Citadel of Realms**; zero `# DEV:` hacks; `test_r51_main_menu.tscn` and `test_r04_dev_and_unlocks.tscn` pass.
   - [x] Painted branding polish. The main menu uses a transparent 1920×1080 title emblem and the project uses a 1024×1024 app icon. `test_r51_main_menu.tscn` and `test_r81_visuals.tscn` pass.
