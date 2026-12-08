@@ -15,6 +15,7 @@ const PERSONALITY_BADGES: Dictionary = {
 var active_stage_id: int = 1
 var _title_lbl: Label
 var _badges_lbl: Label
+var _hint_lbl: Label
 var _stars_lbl: Label
 var _enemies_row: HBoxContainer
 var _threat_tags_lbl: Label
@@ -36,8 +37,12 @@ func open_stage(stage_id: int) -> void:
 	var cycle_name: String = str(st.get("cycle_name", "Gündüz"))
 	var role_name: String = str(st.get("role_name", "Karışım"))
 
-	_title_lbl.text = "BÖLÜM %d  •  %s" % [active_stage_id, realm_name.to_upper()]
-	var tags: PackedStringArray = [role_name]
+	var st_title: String = str(st.get("stage_title", ""))
+	if not st_title.is_empty():
+		_title_lbl.text = "BÖLÜM %d — %s" % [active_stage_id, st_title.to_upper()]
+	else:
+		_title_lbl.text = "BÖLÜM %d  •  %s" % [active_stage_id, realm_name.to_upper()]
+	var tags: PackedStringArray = [realm_name, role_name] if not st_title.is_empty() else [role_name]
 	if bool(st.get("is_siege", false)):
 		tags = PackedStringArray(["KALE KUŞATMASI"])
 	elif bool(st.get("is_big_boss", false)):
@@ -48,6 +53,9 @@ func open_stage(stage_id: int) -> void:
 	var rules: Array = st.get("cycle_rules", []) as Array
 	if cycle >= StageGenerator.HIGH_CYCLE_START and not rules.is_empty():
 		_badges_lbl.text += "\n" + CampaignArt.cycle_rule_text(rules)
+	var hint_txt: String = str(st.get("tactical_hint", ""))
+	_hint_lbl.text = hint_txt
+	_hint_lbl.visible = not hint_txt.is_empty()
 
 	var stars: int = GameState.get_stage_stars(active_stage_id)
 	var star_str: String = ""
@@ -104,6 +112,11 @@ func _build_ui() -> void:
 	_badges_lbl = FortressStyle.label("", 25, Color(0.76, 0.88, 1.0), true)
 	_badges_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(_badges_lbl)
+
+	_hint_lbl = FortressStyle.label("", 22, Color(0.92, 0.88, 0.78), true)
+	_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint_lbl.visible = false
+	vbox.add_child(_hint_lbl)
 
 	_stars_lbl = FortressStyle.label("☆ ☆ ☆", 36, Color(1.0, 0.84, 0.28), false, true)
 	_stars_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

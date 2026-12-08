@@ -214,5 +214,113 @@
       { "encounters": ["desert_pyramid_guard"], "elite_affix": "shielded", "gap_after": 3.0 },
       { "encounters": ["desert_titan_vanguard"], "gap_after": 2.8 }
     ]
+  },
+  {
+    "stage_id": 21,
+    "title": "Buzul Geçidi",
+    "tactical_hint": "Kış kurtları hendeğin üstünden sıçrayabilir; yere inmeden havada vur!",
+    "waves": [
+      { "encounters": ["snow_frost_raiders"], "gap_after": 3.0 },
+      { "encounters": ["snow_frost_raiders", "snow_blizzard_harpies"], "gap_after": 3.0 },
+      { "encounters": ["snow_yeti_bulwark"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 22,
+    "title": "Tipi Kanatları",
+    "tactical_hint": "İki kanattan süzülen buz harpileri ve orta sahada kök salan tohum-şamanlara dikkat!",
+    "waves": [
+      { "encounters": ["snow_blizzard_harpies"], "gap_after": 3.0 },
+      { "encounters": ["snow_glacier_shamans"], "gap_after": 3.0 },
+      { "encounters": ["snow_blizzard_harpies", "snow_frost_raiders"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 23,
+    "title": "Buzul Kıskacı",
+    "tactical_hint": "Üstten harpiler alttan hızlı kurtlar gelir; alt koridoru önce sustur.",
+    "waves": [
+      { "encounters": ["snow_frost_raiders", "snow_glacier_shamans"], "gap_after": 3.0 },
+      { "encounters": ["snow_ice_pincer"], "gap_after": 3.0 },
+      { "encounters": ["snow_ice_pincer", "snow_yeti_bulwark"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 24,
+    "title": "Donmuş Falanj",
+    "tactical_hint": "Üçlü yeti cephesini ateş veya zırh delici atışlarla kır; arka sıradaki büyücüleri kes.",
+    "waves": [
+      { "encounters": ["snow_yeti_bulwark"], "gap_after": 3.0 },
+      { "encounters": ["snow_whiteout_volley"], "gap_after": 3.0 },
+      { "encounters": ["snow_frozen_phalanx"], "gap_after": 3.2 },
+      { "encounters": ["snow_frozen_phalanx", "snow_blizzard_harpies"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 25,
+    "title": "Çığ Baskını",
+    "tactical_hint": "Kısa ama dondurucu 2 dalgalık sıçrayan kurt akını! Buz Patlaması veya Ateş Yağmuru hazır olsun.",
+    "waves": [
+      { "encounters": ["snow_avalanche_pack", "snow_ice_pincer"], "gap_after": 2.4 },
+      { "encounters": ["snow_avalanche_pack", "snow_blizzard_harpies", "snow_frost_raiders"], "elite_affix": "fast", "gap_after": 2.4 }
+    ]
+  },
+  {
+    "stage_id": 26,
+    "title": "Kar Fırtınası",
+    "tactical_hint": "Hava baskısı altında arka sıradaki buzul şamanlarını erken sustur.",
+    "waves": [
+      { "encounters": ["snow_glacier_shamans", "snow_blizzard_harpies"], "gap_after": 3.0 },
+      { "encounters": ["snow_whiteout_volley", "snow_yeti_bulwark"], "gap_after": 3.0 },
+      { "encounters": ["snow_ice_pincer", "snow_whiteout_volley"], "gap_after": 3.2 },
+      { "encounters": ["snow_jotun_guard"], "elite_affix": "shielded", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 27,
+    "title": "Jotun Muhafızları",
+    "tactical_hint": "İki kanatlı yeti ve geniş menzilli hattı soğuma sürelerini yöneterek dağıt.",
+    "waves": [
+      { "encounters": ["snow_avalanche_pack", "snow_glacier_shamans"], "gap_after": 3.0 },
+      { "encounters": ["snow_frozen_phalanx", "snow_whiteout_volley"], "gap_after": 3.0 },
+      { "encounters": ["snow_jotun_guard"], "gap_after": 3.2 },
+      { "encounters": ["snow_jotun_guard", "snow_ice_pincer"], "elite_affix": "regen", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 28,
+    "title": "Ayaz Kuşatması",
+    "tactical_hint": "Zıplayan kurtlar, harpiler ve ağır yetiler aynı anda bastırır.",
+    "waves": [
+      { "encounters": ["snow_ice_pincer", "snow_glacier_shamans"], "gap_after": 3.0 },
+      { "encounters": ["snow_frozen_phalanx", "snow_blizzard_harpies"], "gap_after": 3.0 },
+      { "encounters": ["snow_avalanche_pack", "snow_whiteout_volley"], "gap_after": 3.0 },
+      { "encounters": ["snow_jotun_guard"], "elite_affix": "shielded", "gap_after": 3.2 },
+      { "encounters": ["snow_peak_vanguard"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 29,
+    "title": "Zirve Nöbeti",
+    "tactical_hint": "Boss öncesi 6 dalgalık buz dayanıklılık sınavı: tohum-şamanların birikmesine izin verme.",
+    "waves": [
+      { "encounters": ["snow_frost_raiders", "snow_blizzard_harpies"], "gap_after": 2.8 },
+      { "encounters": ["snow_yeti_bulwark", "snow_glacier_shamans"], "gap_after": 2.8 },
+      { "encounters": ["snow_avalanche_pack", "snow_ice_pincer"], "gap_after": 3.0 },
+      { "encounters": ["snow_frozen_phalanx", "snow_whiteout_volley"], "gap_after": 3.0 },
+      { "encounters": ["snow_jotun_guard", "snow_blizzard_harpies"], "elite_affix": "resilient", "gap_after": 3.0 },
+      { "encounters": ["snow_peak_vanguard", "snow_avalanche_pack"], "elite_affix": "fast", "gap_after": 2.8 }
+    ]
+  },
+  {
+    "stage_id": 30,
+    "title": "Buzul Kralı",
+    "tactical_hint": "Öncü kuşatmayı ve sürpriz mancınıkları temizle, ardından Buzul Kralı'nı devir!",
+    "waves": [
+      { "encounters": ["snow_frost_raiders", "snow_blizzard_harpies"], "gap_after": 2.8 },
+      { "encounters": ["snow_yeti_bulwark", "snow_whiteout_volley"], "gap_after": 3.0 },
+      { "encounters": ["snow_jotun_guard"], "elite_affix": "shielded", "gap_after": 3.0 },
+      { "encounters": ["snow_peak_vanguard"], "gap_after": 2.8 }
+    ]
   }
 ]
