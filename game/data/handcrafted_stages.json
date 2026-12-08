@@ -106,5 +106,113 @@
       { "encounters": ["forest_elder_patrol", "forest_shaman_ambush"], "elite_affix": "shielded", "gap_after": 3.0 },
       { "encounters": ["forest_deepwood_siege"], "gap_after": 2.8 }
     ]
+  },
+  {
+    "stage_id": 11,
+    "title": "Kızıl Kum Kapısı",
+    "tactical_hint": "Çöl akıncıları daha hızlıdır; alt koridordan koşan öncüleri erken kes.",
+    "waves": [
+      { "encounters": ["desert_dune_raiders"], "gap_after": 3.0 },
+      { "encounters": ["desert_dune_raiders", "desert_vulture_dive"], "gap_after": 3.0 },
+      { "encounters": ["desert_scarab_phalanx"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 12,
+    "title": "Akbaba Gölgesi",
+    "tactical_hint": "Üst ve alt kanattan dalan akbabalar hendeği aşar; serap okçularına alan büyüsü sakla.",
+    "waves": [
+      { "encounters": ["desert_vulture_dive"], "gap_after": 3.0 },
+      { "encounters": ["desert_mirage_archers"], "gap_after": 3.0 },
+      { "encounters": ["desert_vulture_dive", "desert_dune_raiders"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 13,
+    "title": "Vaha Kıskacı",
+    "tactical_hint": "Üstten uçan akbabalar ve alttan koşan akıncılar aynı anda gelir; önce hızlıları durdur.",
+    "waves": [
+      { "encounters": ["desert_dune_raiders", "desert_mirage_archers"], "gap_after": 3.0 },
+      { "encounters": ["desert_oasis_pincer"], "gap_after": 3.0 },
+      { "encounters": ["desert_oasis_pincer", "desert_scarab_phalanx"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 14,
+    "title": "Obsidyen Duvar",
+    "tactical_hint": "Üç şeritten yürüyen zırhlı skarab muhafızlarını hendek ve zırh delici atışlarla erit.",
+    "waves": [
+      { "encounters": ["desert_scarab_phalanx"], "gap_after": 3.0 },
+      { "encounters": ["desert_sun_barrage"], "gap_after": 3.0 },
+      { "encounters": ["desert_obsidian_wall"], "gap_after": 3.2 },
+      { "encounters": ["desert_obsidian_wall", "desert_vulture_dive"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 15,
+    "title": "Kum Fırtınası",
+    "tactical_hint": "Kısa ama yakıcı 2 dalgalık çöl baskını! Alan büyülerini fırtına sürüsüne sakla.",
+    "waves": [
+      { "encounters": ["desert_sandstorm_rush", "desert_oasis_pincer"], "gap_after": 2.4 },
+      { "encounters": ["desert_sandstorm_rush", "desert_vulture_dive", "desert_dune_raiders"], "elite_affix": "fast", "gap_after": 2.4 }
+    ]
+  },
+  {
+    "stage_id": 16,
+    "title": "Güneş Yaylımı",
+    "tactical_hint": "Gökyüzü akıncıları dikkatini dağıtırken arkadaki menzilli hattı Yıldırım veya Ateş Yağmuru ile kır.",
+    "waves": [
+      { "encounters": ["desert_mirage_archers", "desert_vulture_dive"], "gap_after": 3.0 },
+      { "encounters": ["desert_sun_barrage", "desert_scarab_phalanx"], "gap_after": 3.0 },
+      { "encounters": ["desert_oasis_pincer", "desert_sun_barrage"], "gap_after": 3.2 },
+      { "encounters": ["desert_pyramid_guard"], "elite_affix": "shielded", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 17,
+    "title": "Piramit Muhafızları",
+    "tactical_hint": "Çift kanat zırhlı muhafızlar ve arka sıra okçular; soğuma sürelerini iyi yönet.",
+    "waves": [
+      { "encounters": ["desert_sandstorm_rush", "desert_mirage_archers"], "gap_after": 3.0 },
+      { "encounters": ["desert_obsidian_wall", "desert_sun_barrage"], "gap_after": 3.0 },
+      { "encounters": ["desert_pyramid_guard"], "gap_after": 3.2 },
+      { "encounters": ["desert_pyramid_guard", "desert_oasis_pincer"], "elite_affix": "regen", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 18,
+    "title": "Kumul Kuşatması",
+    "tactical_hint": "Ön hat ağır zırh, kanatlar hızlı akıncı, gökyüzü akbaba — tam çöl kuşatması.",
+    "waves": [
+      { "encounters": ["desert_oasis_pincer", "desert_mirage_archers"], "gap_after": 3.0 },
+      { "encounters": ["desert_obsidian_wall", "desert_vulture_dive"], "gap_after": 3.0 },
+      { "encounters": ["desert_sandstorm_rush", "desert_sun_barrage"], "gap_after": 3.0 },
+      { "encounters": ["desert_pyramid_guard"], "elite_affix": "shielded", "gap_after": 3.2 },
+      { "encounters": ["desert_titan_vanguard"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 19,
+    "title": "Firavun Geçidi",
+    "tactical_hint": "6 dalgalık çöl dayanıklılık sınavı: elit muhafızlara karşı büyülerini boşa harcama.",
+    "waves": [
+      { "encounters": ["desert_dune_raiders", "desert_vulture_dive"], "gap_after": 2.8 },
+      { "encounters": ["desert_scarab_phalanx", "desert_mirage_archers"], "gap_after": 2.8 },
+      { "encounters": ["desert_sandstorm_rush", "desert_oasis_pincer"], "gap_after": 3.0 },
+      { "encounters": ["desert_obsidian_wall", "desert_sun_barrage"], "gap_after": 3.0 },
+      { "encounters": ["desert_pyramid_guard", "desert_vulture_dive"], "elite_affix": "resilient", "gap_after": 3.0 },
+      { "encounters": ["desert_titan_vanguard", "desert_sandstorm_rush"], "elite_affix": "fast", "gap_after": 2.8 }
+    ]
+  },
+  {
+    "stage_id": 20,
+    "title": "Çöl Titanı",
+    "tactical_hint": "Öncü kuşatmayı aş, ardından Çöl Titanı'nın saldırı hazırlığını büyüyle boz!",
+    "waves": [
+      { "encounters": ["desert_dune_raiders", "desert_vulture_dive"], "gap_after": 2.8 },
+      { "encounters": ["desert_scarab_phalanx", "desert_sun_barrage"], "gap_after": 3.0 },
+      { "encounters": ["desert_pyramid_guard"], "elite_affix": "shielded", "gap_after": 3.0 },
+      { "encounters": ["desert_titan_vanguard"], "gap_after": 2.8 }
+    ]
   }
 ]

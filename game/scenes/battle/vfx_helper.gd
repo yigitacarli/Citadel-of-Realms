@@ -27,9 +27,10 @@ static func spawn_damage_number(parent: Node2D, world_pos: Vector2, amount: int,
 	lbl.position = world_pos + Vector2(randf_range(-26.0, 26.0), randf_range(-12.0, 12.0))
 	lbl.z_index = 40
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_override("font", FortressStyle.title_font() if is_crit else FortressStyle.body_font())
 	lbl.add_theme_font_size_override("font_size", 32 if is_crit else 24)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.34, 0.20, 1.0) if is_crit else Color(1.0, 0.96, 0.9, 1.0))
-	lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.03, 0.01, 0.96))
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.28, 1.0) if is_crit else Color(0.98, 0.94, 0.86, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.96))
 	lbl.add_theme_constant_override("outline_size", 6 if is_crit else 5)
 	parent.add_child(lbl)
 
@@ -106,25 +107,49 @@ static func spawn_skill_vfx(parent: Node2D, center: Vector2, radius: float, skil
 		return
 	match skill_id:
 		"lightning_strike":
+			_spawn_ground_mark(parent, center, radius * 0.55, Color(0.10, 0.12, 0.16, 0.42), 1.4)
 			_spawn_lightning_vfx(parent, center, radius, 4)
 		"chain_tempest":
+			_spawn_ground_mark(parent, center, radius * 0.65, Color(0.10, 0.12, 0.18, 0.46), 1.6)
 			_spawn_lightning_vfx(parent, center, radius, 8)
 		"fire_rain":
+			_spawn_ground_mark(parent, center, radius * 0.82, Color(0.12, 0.06, 0.04, 0.46), 2.0)
 			_spawn_fire_rain_vfx(parent, center, radius, 12, 1.0)
 		"meteor_storm":
+			_spawn_ground_mark(parent, center, radius * 0.95, Color(0.14, 0.05, 0.03, 0.52), 2.4)
 			_spawn_fire_rain_vfx(parent, center, radius, 20, 1.45)
 		"frost_nova":
+			_spawn_ground_mark(parent, center, radius * 0.88, Color(0.62, 0.86, 0.98, 0.30), 2.2)
 			_spawn_frost_nova_vfx(parent, center, radius, 10, 1.0)
 		"glacial_wall":
+			_spawn_ground_mark(parent, center, radius * 0.95, Color(0.58, 0.86, 1.0, 0.34), 2.5)
 			_spawn_frost_nova_vfx(parent, center, radius, 18, 1.38)
 		"wind_blade":
 			_spawn_wind_blade_vfx(parent, center, radius)
 		"earth_quake":
+			_spawn_ground_mark(parent, center, radius * 0.85, Color(0.14, 0.10, 0.06, 0.45), 2.0)
 			_spawn_earth_quake_vfx(parent, center, radius)
 		"void_rift":
+			_spawn_ground_mark(parent, center, radius * 0.78, Color(0.12, 0.05, 0.18, 0.44), 2.0)
 			_spawn_void_rift_vfx(parent, center, radius)
 		_:
 			_spawn_lightning_vfx(parent, center, radius, 4)
+
+
+static func _spawn_ground_mark(parent: Node2D, center: Vector2, radius: float, tint: Color, duration: float) -> void:
+	var spr := Sprite2D.new()
+	spr.texture = _get_glow_tex()
+	spr.global_position = center
+	spr.z_index = -2
+	var s: float = maxf(2.0, (radius * 2.0) / 24.0)
+	spr.scale = Vector2(s, s * 0.62)
+	spr.modulate = Color(tint.r, tint.g, tint.b, 0.0)
+	parent.add_child(spr)
+	var tw: Tween = spr.create_tween()
+	tw.tween_property(spr, "modulate:a", tint.a, 0.14)
+	tw.tween_interval(maxf(0.2, duration * 0.45))
+	tw.tween_property(spr, "modulate:a", 0.0, duration * 0.55)
+	tw.tween_callback(spr.queue_free)
 
 
 static func _make_glow_particles(pos: Vector2, tint: Color, amount: int, life: float, vmin: float, vmax: float, grav: Vector2, smin: float, smax: float) -> CPUParticles2D:

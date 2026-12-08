@@ -52,3 +52,11 @@ The transparent tier art in `assets/sprites/fortress/tiers/` follows the shared 
 - **Grunt animation pilot:** Experiment with a left-facing 3/4 side view (approximately 60?); the arena remains top-down. The current generated strips require frame-boundary cleanup before visual acceptance.
 - **Animations:** Replace static bobbing with **articulated multi-part 2D rigs** (separate torso, head, weapon arm, legs/wings animated via `AnimationPlayer`) or **clean multi-frame sprite sheets** for walk, attack wind-up/strike, and death.
 - **Audio:** Replace simple synthetic beeps with high-quality CC0/open-licensed medieval fantasy SFX (bowstring tension, armor/flesh impacts, thunderclaps, fire blasts, stone thuds) + looping dark-fantasy battle music, documented in `game/assets/LICENSES.md`.
+
+## Art Direction & Prompting Standard (Mandatory)
+Every visual design or asset-generation brief handed to Codex (or any illustration/image-generation pipeline) **MUST be written in detailed, precise, technical English** — never short or vague Turkish summaries. Every art prompt must explicitly specify:
+1. **Perspective & Camera Angle** (e.g., 3/4 elevated side-angled battlement vs. 80–85° left-facing profile, never ambiguous).
+2. **Exact Canvas Size, Anchor Coordinates & Symmetry** (e.g., `1920×1080` reference, `y = 540` exact vertical center, interior deck clearance in pixels, transparent safe margins).
+3. **Material, Brush & Lighting Language** (warm matte hand-painted 2D dark-fantasy, top-left warm sunlight, soft cast ground shadows, zero glossy/neon AI sharpness).
+4. **Explicit Negative Constraints** (what to avoid: ruler-straight pasted stripes, closed front lips blocking weapons, cramped circles clipping arms, crunchy mobile downscaling noise).
+5. **Review Gate:** Always require a `1280×720` composite preview for owner sign-off before exporting/overwriting final production layers. Quality over speed — never rush art passes.

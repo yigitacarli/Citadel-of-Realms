@@ -38,6 +38,7 @@ If you change a design decision, update the relevant doc in the same commit.
 6. Don't add plugins/addons without listing them in `docs/TECH.md`.
 7. Touch-first input: every action must work with a single finger. Mouse is emulated as touch.
 8. Keep scripts < ~300 lines; split by responsibility.
+9. **Art Prompting Standard:** Every art/design brief handed to Codex or any image-generation pipeline MUST be written in detailed, technical English (perspective, exact pixel geometry/symmetry, lighting/material lock, explicit negative constraints, and a `1280×720` composite review gate — see `docs/ART_STYLE.md`). Never send short/vague Turkish art prompts.
 
 ## Done = 
 Code runs, ROADMAP checkbox ticked, docs updated if needed, committed. Give a short Turkish summary to the owner of what they can now try.
