@@ -223,3 +223,19 @@ Her atlas için `scale = Vector2.ONE * 0.625` ve `offset = Vector2.ZERO`. Yukar�
 Yürüyüş ve saldırının ilk karesi piksel piksel aynıdır. İki atlas aynı gövde ölçeğini ve ayak çizgisini kullanır. Dikey silüet 1920×1080 tuvalde, kalkmış kılıç dahil yaklaşık 106–114 px, 1280×720 çıktıda 70–76 px görünür. Saldırıda 0 tabanlı `1..4` hazırlık, `5` temas, `6` takip ve `7` toparlanmadır. Temas için mevcut hasar olayı kullanılır. Yalnızca yürüyüş döngülüdür.
 
 Godot Mobile önizlemesinde mevcut yumuşak temas gölgesi ve dokunun boyalı rengi kullanıldı. Genel düşman renk filtresi bu palette pelerin ve kalkanı fazla koyulaştırdığı için Gemini, yeni Orman atlasını kendi boyalı rengiyle bağlayabilir. Diğer düşmanlar ve savaş kodu bu teslimin kapsamı dışındadır.
+
+---
+
+## 7. Canlı İnceleme Revizyonları (Sahip Geri Bildirimi — 2026-12-08)
+
+`pilot_05_forest_complete_v1_v4.png` canlı incelemesinden çıkan 6 kesin yön kararı (Defender II Remake bütünlük standardı):
+
+1. **Tüm Yaylar & Tüm Sur Kuleleri Baştan Tek Temada:** Sadece başlangıç meşe arbaleti ve balista değil, **oyundaki tüm yaylar ve tüm sur kuleleri** eski keskin/neon yapay zeka çizimlerinden arındırılıp Codex’in onaylı mat boyalı ortaçağ-fantezi stilinde (`crossbow_oak.png` / `turret_ballista.png` fırçası ve ölçeğiyle) baştan tasarlanacak.
+2. **Sol Alt Kale İkonu (`hud_crest_orb`) & Can/Mana Çubukları:** Eski parlak mavi/yeşil kale amblemi emekliye ayrılacak; Codex surla uyumlu **mat taş-bronz kale arması** çizecek. Gemini, Can/Mana çubuklarını düz blok renk yerine **yumuşak geçişli, pürüzsüz gölgeli** doluma yükseltecek.
+3. **Büyü İkonları & Büyü Çerçeveleri (`hud_skill_slot`):** Eski keskin yüksek-kontrast yapay zeka büyü logoları ve aşırı süslü çerçeve kalkacak; Codex temiz **mat bronz büyü yuvası** + **oyunla aynı fırça dilinde boyalı büyü ikonları** üretecek.
+4. **HUD Fontları + Altın/Elmas İkonları + `1×` Hız Düğmesi:**
+   - Altın (`currency_gold`) ve Elmas (`currency_gems`) ikonları Codex tarafından sade, okunur boyalı stilde yenilenecek.
+   - `BÖLÜM 1` ve para/sayaç fontları daha tok, oyunun ortaçağ havasına tam oturan yazı tipine çekilecek.
+   - `1×/2×` hız düğmesi sahip kararına göre ya tamamen kaldırılacak ya da yalnızca daha önce geçilmiş bölümlerde (tekrar oynarken) görünecek.
+5. **Sur Üstü Kalkan / 4 Kristal / Diken Bindirmeleri (`WallTierArt`):** Eski `wall_tier_art.gd` diken, 4 parlayan elmas ve kavisli mavi kalkan bindirmeleri yeni boyalı suru bozduğu için kaldırılacak/yenilenecek; kalkan/yansıtma göstergesi sur mimarisine uyumlu sade efekt veya boyalı parça ile verilecek.
+6. **Sağ Üst Dalga İlerleme Amblemi (`hud_wave_boss_emblem`) & Pürüzsüz Dolum:** Eski sağ-üst kurukafa logosu Codex’in yeni mat bronz boss nişanıyla değişecek; dalga dolumu akıcı, pürüzsüz (smooth eased + yumuşak ton geçişli) çizilecek.
