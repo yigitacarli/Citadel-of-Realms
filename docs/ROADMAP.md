@@ -119,7 +119,7 @@ Deepening combat presentation, roguelite build variety, tactical readability, an
 
 ## Phase V: Visual Cohesion & Art Direction Overhaul *(Joint Gemini + Codex — queued, non-blocking)*
 Source doc: `docs/VISUAL_OVERHAUL_PLAN.md` (locked jointly with Codex before asset/UI rewrites; core gameplay & GDD v2 simplicity unchanged).
-- [ ] **V0** [Design] Joint Gemini + Codex visual overhaul plan finalized and approved by owner (`docs/VISUAL_OVERHAUL_PLAN.md`).
+- [x] **V0** [Design] Joint Gemini + Codex visual overhaul plan finalized and approved by owner (`docs/VISUAL_OVERHAUL_PLAN.md`).
 - [ ] **V1** [Art + UI] Unified single UI material kit (retire clashing flat navy boxes vs ornate stone mismatch) across Main Menu, Shop, Map, Stage Popup, Pause, Settings, Result, and Wave Cards.
 - [ ] **V2** [UI + VFX] Clean, unified Battle HUD redesign (zero overlapping banners/bars, medallion speed button, subtle world-space enemy HP bars & icon cues, shader/textured shield & telegraph VFX).
 - [ ] **V3** [Art + Shader] Battlefield visual cohesion: recessed rocky/earth-banked Moat redesign, castle-to-ground blending + lit crossbow bastion mount, weapon battle scale/contrast, and calm figure-ground floor separation.
