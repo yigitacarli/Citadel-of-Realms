@@ -239,3 +239,28 @@ Godot Mobile önizlemesinde mevcut yumuşak temas gölgesi ve dokunun boyalı re
    - `1×/2×` hız düğmesi sahip kararına göre ya tamamen kaldırılacak ya da yalnızca daha önce geçilmiş bölümlerde (tekrar oynarken) görünecek.
 5. **Sur Üstü Kalkan / 4 Kristal / Diken Bindirmeleri (`WallTierArt`):** Eski `wall_tier_art.gd` diken, 4 parlayan elmas ve kavisli mavi kalkan bindirmeleri yeni boyalı suru bozduğu için kaldırılacak/yenilenecek; kalkan/yansıtma göstergesi sur mimarisine uyumlu sade efekt veya boyalı parça ile verilecek.
 6. **Sağ Üst Dalga İlerleme Amblemi (`hud_wave_boss_emblem`) & Pürüzsüz Dolum:** Eski sağ-üst kurukafa logosu Codex’in yeni mat bronz boss nişanıyla değişecek; dalga dolumu akıcı, pürüzsüz (smooth eased + yumuşak ton geçişli) çizilecek.
+
+### V2-Art — Savaş HUD İkon Teslimi
+
+![Godot Mobile'da 1280×720 HUD önizlemesi. Sol altta kale arması, üstte para ikonları ve boss nişanı, sağ altta üç başlangıç büyüsü.](concepts/forest_v2_hud_720.png)
+
+Onaylı Orman tablosunun taş, yaşlandırılmış bronz ve toprak paletiyle ImageGen’de 14 yeni ikon boyandı. Büyülerde biçim ayrımı küçük ekranda da korunur. Yıldırım tek şimşek, fırtına üç şimşek, ateş yağmuru birden fazla alev izi, meteor fırtınası ise büyük bir kaya silüeti kullanır. Buz dondurma yelpaze biçiminde, buzul duvarı dik bir sıra olarak çizildi. Büyü görselleri şeffaf zeminde ve yuva çerçevesinden bağımsızdır.
+
+| Kullanım | Godot doku yolu | PNG ölçüsü |
+|---|---|---|
+| Sol alt kale arması | `res://assets/ui/v2_hud/hud_crest_orb.png` | 128×128 |
+| Dalga çubuğu boss nişanı | `res://assets/ui/v2_hud/hud_wave_boss_emblem.png` | 96×96 |
+| Büyü yuvası | `res://assets/ui/v2_hud/hud_skill_slot.png` | 160×160 |
+| Altın | `res://assets/ui/v2_hud/currency_gold.png` | 64×64 |
+| Elmas | `res://assets/ui/v2_hud/currency_gems.png` | 64×64 |
+| Yıldırım | `res://assets/ui/v2_hud/lightning_strike.png` | 128×128 |
+| Ateş Yağmuru | `res://assets/ui/v2_hud/fire_rain.png` | 128×128 |
+| Buz Dondurma | `res://assets/ui/v2_hud/frost_nova.png` | 128×128 |
+| Rüzgâr Kasırgası | `res://assets/ui/v2_hud/wind_blade.png` | 128×128 |
+| Deprem Çatlağı | `res://assets/ui/v2_hud/earth_quake.png` | 128×128 |
+| Gök Gürültüsü Fırtınası | `res://assets/ui/v2_hud/chain_tempest.png` | 128×128 |
+| Buzul Çağı | `res://assets/ui/v2_hud/glacial_wall.png` | 128×128 |
+| Kıyamet Meteorları | `res://assets/ui/v2_hud/meteor_storm.png` | 128×128 |
+| Hiçlik Yarığı | `res://assets/ui/v2_hud/void_rift.png` | 128×128 |
+
+Büyü dosyalarının adları `skills.json` kimlikleriyle eşleşir. Yıldırımın oyun kimliği `lightning_strike`. `BattleHud` arma, boss ve para görsellerini bu klasörden yükleyebilir. `SkillSlotButton` mat yuva dokusunun üzerine büyüyü kendi kimliğiyle yerleştirir. Dokuz büyü, üç farklı kuşanım halinde 1280×720 Godot Mobile önizlemesinde kontrol edildi.
