@@ -31,11 +31,11 @@ func _test_speed_toggle_and_time_scale_safety() -> void:
 	await get_tree().process_frame
 
 	var speed_btn: Button = battle._battle_hud.find_child("SpeedButton", true, false) as Button
-	_check(speed_btn != null and speed_btn.visible, "SpeedButton visible in BattleHud")
-	_check(speed_btn.text == "1×" and is_equal_approx(Engine.time_scale, 1.0), "Battle starts at 1x speed")
+	_check(speed_btn != null and not speed_btn.visible, "SpeedButton is hidden from BattleHud per owner decision")
+	_check(is_equal_approx(Engine.time_scale, 1.0), "Battle starts at 1x speed")
 
-	speed_btn.pressed.emit()
-	_check(speed_btn.text == "2×" and is_equal_approx(Engine.time_scale, 2.0), "Tapping SpeedButton toggles to 2x")
+	battle.set_battle_speed(2.0)
+	_check(is_equal_approx(Engine.time_scale, 2.0), "set_battle_speed(2.0) updates Engine.time_scale safely")
 
 	# Pause must restore Engine.time_scale to 1.0, unpause restores 2.0
 	battle.set_battle_paused(true)

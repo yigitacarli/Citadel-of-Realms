@@ -25,12 +25,15 @@ var _gem_lbl: Label = null
 var _stage_lbl: Label = null
 var _wave_sub_lbl: Label = null
 var _wave_progress_ratio: float = 0.0
+var _display_wave_ratio: float = 0.0
 var _wave_bar_node: Control = null
 
 var _hp_cur: float = 200.0
+var _hp_display: float = 200.0
 var _hp_trail: float = 200.0
 var _hp_max: float = 200.0
 var _mana_cur: float = 100.0
+var _mana_display: float = 100.0
 var _mana_max: float = 100.0
 var _bars_canvas: Control = null
 var _bar_frame: StyleBoxTexture = FortressStyle.nine_slice("bar_frame", FortressStyle.BAR_MARGIN, 0.0, 0.0)
@@ -63,12 +66,30 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var bars_dirty: bool = false
+	if absf(_hp_display - _hp_cur) > 0.15:
+		_hp_display = lerpf(_hp_display, _hp_cur, minf(1.0, delta * 12.0))
+		bars_dirty = true
+	else:
+		_hp_display = _hp_cur
 	if _hp_trail > _hp_cur:
 		_hp_trail = move_toward(_hp_trail, _hp_cur, maxf(45.0, (_hp_trail - _hp_cur) * 3.2) * delta)
-		if _bars_canvas != null:
-			_bars_canvas.queue_redraw()
+		bars_dirty = true
 	elif _hp_trail < _hp_cur:
 		_hp_trail = _hp_cur
+	if absf(_mana_display - _mana_cur) > 0.15:
+		_mana_display = lerpf(_mana_display, _mana_cur, minf(1.0, delta * 10.0))
+		bars_dirty = true
+	else:
+		_mana_display = _mana_cur
+	if bars_dirty and _bars_canvas != null:
+		_bars_canvas.queue_redraw()
+	if absf(_display_wave_ratio - _wave_progress_ratio) > 0.001:
+		_display_wave_ratio = lerpf(_display_wave_ratio, _wave_progress_ratio, minf(1.0, delta * 7.5))
+		if _wave_bar_node != null:
+			_wave_bar_node.queue_redraw()
+	else:
+		_display_wave_ratio = _wave_progress_ratio
 
 
 func set_currencies(gold_val: int, gem_val: int) -> void:
@@ -178,17 +199,23 @@ func _apply_medallion_style(btn: Button, active: bool) -> void:
 
 
 func set_hp_values(cur_hp: float, max_hp_val: float) -> void:
+	var first_sync: bool = not is_equal_approx(_hp_max, maxf(1.0, max_hp_val))
 	_hp_max = maxf(1.0, max_hp_val)
-	if cur_hp > _hp_cur:
+	if cur_hp > _hp_cur or first_sync:
 		_hp_trail = cur_hp
+	if first_sync:
+		_hp_display = clampf(cur_hp, 0.0, _hp_max)
 	_hp_cur = clampf(cur_hp, 0.0, _hp_max)
 	if _bars_canvas != null:
 		_bars_canvas.queue_redraw()
 
 
 func set_mana_values(cur_mana: float, max_mana_val: float) -> void:
+	var first_sync: bool = not is_equal_approx(_mana_max, maxf(1.0, max_mana_val))
 	_mana_max = maxf(1.0, max_mana_val)
 	_mana_cur = clampf(cur_mana, 0.0, _mana_max)
+	if first_sync:
+		_mana_display = _mana_cur
 	if _bars_canvas != null:
 		_bars_canvas.queue_redraw()
 
@@ -287,22 +314,16 @@ func _build_top_bar() -> void:
 	_wave_sub_lbl.add_theme_constant_override("outline_size", 5)
 	right_box.add_child(_wave_sub_lbl)
 
-	# Keep the full hit rectangle below the wave bar and its label.
+	# Battle speed toggle retired from HUD per owner design decision (kept hidden for optional future use).
 	_speed_btn = _make_medallion_button()
 	_speed_btn.name = "SpeedButton"
-	_speed_btn.tooltip_text = "Savaş hızı (1× / 2×)"
+	_speed_btn.visible = false
 	_speed_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_speed_btn.offset_left = -24.0 - FortressStyle.TOUCH_TARGET_SIZE
 	_speed_btn.offset_right = -24
 	_speed_btn.offset_top = 108
 	_speed_btn.offset_bottom = 108.0 + FortressStyle.TOUCH_TARGET_SIZE
 	set_speed_indicator(_speed_mult)
-	_speed_btn.pressed.connect(func() -> void:
-		var next_speed: float = 1.0 if _speed_mult >= 1.5 else 2.0
-		set_speed_indicator(next_speed)
-		AudioManager.play_sfx("ui_click", -4.0, 0.06)
-		speed_toggled.emit(next_speed)
-	)
 	add_child(_speed_btn)
 
 
@@ -343,10 +364,9 @@ func _draw_sword_wave_bar() -> void:
 	var bar_rect := Rect2(14.0, 10.0, 338.0, 26.0)
 	c.draw_style_box(_bar_frame, bar_rect)
 	var fill_area: Rect2 = bar_rect.grow(-5.0)
-	var fill_w: float = fill_area.size.x * _wave_progress_ratio
+	var fill_w: float = fill_area.size.x * clampf(_display_wave_ratio, 0.0, 1.0)
 	if fill_w > 1.0:
-		c.draw_rect(Rect2(fill_area.position, Vector2(fill_w, fill_area.size.y)), Color(0.84, 0.60, 0.22, 0.98))
-		c.draw_rect(Rect2(fill_area.position, Vector2(fill_w, fill_area.size.y * 0.42)), Color(0.98, 0.84, 0.48, 0.72))
+		_draw_shaded_bar_fill(c, Rect2(fill_area.position, Vector2(fill_w, fill_area.size.y)), Color(0.76, 0.52, 0.18, 1.0), Color(0.96, 0.80, 0.42, 0.92), Color(0.46, 0.28, 0.08, 0.85))
 
 	# Boss crest anchoring right end of unified stone-and-bronze wave bar
 	var gx: float = bar_rect.end.x + 2.0
@@ -364,17 +384,17 @@ func _draw_bottom_left_bars() -> void:
 	var orb_r: float = 48.0
 	var bar_x: float = 94.0
 
-	# HP and mana share the recessed HUD frame.
+	# HP and mana share the recessed HUD frame with smooth painterly shaded fills.
 	var hp_w: float = 330.0
 	var hp_h: float = 37.0
 	var hp_y: float = 19.0
-	_draw_sleek_bar(c, Rect2(bar_x, hp_y, hp_w, hp_h), _hp_cur / _hp_max, _hp_trail / _hp_max, Color(0.72, 0.13, 0.17, 1.0), Color(0.95, 0.40, 0.28, 0.90), "Sur %d / %d" % [int(round(_hp_cur)), int(round(_hp_max))], 27)
+	_draw_sleek_bar(c, Rect2(bar_x, hp_y, hp_w, hp_h), _hp_display / _hp_max, _hp_trail / _hp_max, Color(0.68, 0.14, 0.15, 1.0), Color(0.92, 0.38, 0.26, 0.88), "Sur %d / %d" % [int(round(_hp_cur)), int(round(_hp_max))], 26)
 
 	# Mana bar tucked directly underneath
 	var mp_w: float = 286.0
 	var mp_h: float = 32.0
 	var mp_y: float = hp_y + hp_h + 7.0
-	_draw_sleek_bar(c, Rect2(bar_x, mp_y, mp_w, mp_h), _mana_cur / _mana_max, _mana_cur / _mana_max, Color(0.12, 0.40, 0.76, 1.0), Color(0.31, 0.66, 0.94, 0.80), "Mana %d / %d" % [int(floor(_mana_cur)), int(round(_mana_max))], 25)
+	_draw_sleek_bar(c, Rect2(bar_x, mp_y, mp_w, mp_h), _mana_display / _mana_max, _mana_display / _mana_max, Color(0.16, 0.42, 0.72, 1.0), Color(0.42, 0.72, 0.96, 0.82), "Mana %d / %d" % [int(floor(_mana_cur)), int(round(_mana_max))], 24)
 
 	# Circular Fortress Crest / Crystal Medallion anchoring left side
 	c.draw_circle(orb_center + Vector2(0.0, 4.0), orb_r + 2.0, Color(0.0, 0.0, 0.0, 0.55))
@@ -388,15 +408,28 @@ func _draw_bottom_left_bars() -> void:
 		c.draw_arc(orb_center, orb_r, 0.0, TAU, 36, Color(0.82, 0.66, 0.32, 1.0), 3.4, true)
 
 
+func _draw_shaded_bar_fill(c: Control, r: Rect2, mid_col: Color, top_hi: Color, bot_shadow: Color) -> void:
+	if r.size.x <= 1.0 or r.size.y <= 1.0:
+		return
+	var bands: int = 5
+	var band_h: float = r.size.y / float(bands)
+	for i in range(bands):
+		var t: float = float(i) / float(bands - 1)
+		var col: Color = top_hi.lerp(mid_col, t * 2.0) if t < 0.5 else mid_col.lerp(bot_shadow, (t - 0.5) * 2.0)
+		c.draw_rect(Rect2(r.position.x, r.position.y + float(i) * band_h, r.size.x, band_h + 0.6), col)
+	# Crisp soft warm lip on top edge + subtle glow on leading right edge
+	c.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 2.0), Color(top_hi.r, top_hi.g, top_hi.b, 0.55))
+	c.draw_rect(Rect2(r.end.x - 3.0, r.position.y + 1.0, 3.0, maxf(1.0, r.size.y - 2.0)), Color(1.0, 0.95, 0.82, 0.42))
+
+
 func _draw_sleek_bar(c: Control, r: Rect2, ratio: float, trail_ratio: float, fill_col: Color, hi_col: Color, label_txt: String, font_sz: int) -> void:
 	c.draw_style_box(_bar_frame, r)
 	var fill_area: Rect2 = r.grow(-6.0)
 	if trail_ratio > ratio + 0.005:
-		c.draw_rect(Rect2(fill_area.position, Vector2(fill_area.size.x * clampf(trail_ratio, 0.0, 1.0), fill_area.size.y)), Color(1.0, 0.86, 0.55, 0.85))
+		c.draw_rect(Rect2(fill_area.position, Vector2(fill_area.size.x * clampf(trail_ratio, 0.0, 1.0), fill_area.size.y)), Color(0.96, 0.80, 0.46, 0.80))
 	var fw: float = fill_area.size.x * clampf(ratio, 0.0, 1.0)
 	if fw > 1.0:
-		c.draw_rect(Rect2(fill_area.position, Vector2(fw, fill_area.size.y)), fill_col)
-		c.draw_rect(Rect2(fill_area.position, Vector2(fw, fill_area.size.y * 0.42)), hi_col)
+		_draw_shaded_bar_fill(c, Rect2(fill_area.position, Vector2(fw, fill_area.size.y)), fill_col, hi_col, fill_col.darkened(0.38))
 	var font: Font = FortressStyle.body_font()
 	var tsize: Vector2 = font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, font_sz)
 	var baseline: float = (font.get_ascent(font_sz) - font.get_descent(font_sz)) * 0.5

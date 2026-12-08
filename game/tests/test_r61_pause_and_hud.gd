@@ -83,7 +83,7 @@ func _test_pause_menu_settings_and_quit_confirm() -> void:
 
 func _check_hud_touch_targets(battle: BattleScene) -> void:
 	var targets: Array[Rect2] = []
-	for button_name: String in ["BattlePauseButton", "BattleSoundButton", "SpeedButton"]:
+	for button_name: String in ["BattlePauseButton", "BattleSoundButton"]:
 		var button := battle.find_child(button_name, true, false) as Button
 		_check(button != null, "%s exists" % button_name)
 		if button == null:

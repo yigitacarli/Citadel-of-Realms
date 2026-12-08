@@ -70,7 +70,8 @@ func configure_from_loadout(wall_cfg: Dictionary, realm_id: String = "") -> void
 	var layout: Dictionary = get_mount_layout()
 	wall_front_x = float(layout["wall_front_x"])
 	_apply_v3_grounding(realm_id, layout)
-	var overlay: String = str(wall_cfg.get("overlay", "none")) if realm_wall_active else "none"
+	# Painted Defender-style wall stays clean without floating spike/crystal/arc overlays.
+	var overlay: String = "none" if painted_pilot_wall_active else (str(wall_cfg.get("overlay", "none")) if realm_wall_active else "none")
 	_tier_art.show_tier(overlay)
 	reset_hp()
 
