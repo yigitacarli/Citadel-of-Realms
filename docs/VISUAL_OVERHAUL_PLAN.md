@@ -275,6 +275,22 @@ Inspecting the live 1280×720 HUD composition alongside Defender II's battlefiel
    - First deliver a **1280×720 composite review preview** (`docs/concepts/forest_fortress_moat_v2_preview.png`) showing the new **3/4 symmetric castle wall + spacious turret plinths + open-front centered crossbow bastion + organic recessed lava chasm + V4 Forest Grunts** on `bg_forest.png` (without HUD clutter, plus a second check with HUD if helpful).
    - List exact pixel coordinates (`archer`, `turret_top`, `turret_bottom`, `wall_front_x`, `moat_x`) in this doc. Once the owner approves the architecture, export the final mipmapped layers into `game/assets/sprites/v3_forest_painted/`.
 
+### Orman Suru ve Lav Yarığı — Sahip İncelemesi
+
+![Üç çeyrek açıyla boyalı Orman suru. Açık orta güvertede arbalet, simetrik ahşap tablalarda iki balista, taş yarığında bazalt ve kor damarları, arazide üç Orman piyadesi.](concepts/forest_fortress_moat_v2_preview.png)
+
+ImageGen için onaylı Orman tablosunun mat kumtaşı, meşe ve sol üst ışığı referans alındı. Yeni surun sağa bakan taş yüzü açık güvertenin altında kalıyor. İki kule tablası aynı boyalı sekizgen kullanılarak merkeze eşit uzaklıkta yerleştirildi. Her tablada yaklaşık 147 px çapında açık alan var. Balistanın görünür silüetiyle bu alanın kenarı arasında en dar yönde yaklaşık 24 px kalıyor. Düz sur devamı `y = 0..115` ve `y = 965..1080` bantlarını dolduruyor.
+
+| Montaj | 1920×1080 tuvalindeki değer |
+|---|---|
+| `archer` | `(112, 540)` |
+| `turret_top` | `(116, 210)` |
+| `turret_bottom` | `(116, 870)` |
+| `wall_front_x` | `216` |
+| `moat_x` | `278` |
+
+1280×720 kompozit, mevcut `bg_forest.png`, arbalet, balista ve V4 piyade dokularını kullanıyor. Yarığın görünür enkesiti tasarım tuvalinde 66–103 px arasında değişiyor. Koyu sol yamaç, yosunlu kaya saçakları, soğumuş bazalt ve kesintili kor damarları birlikte görünüyor. Durum **sahip onayı bekliyor**. Onaydan sonra sur `360×1080`, sabit kıyı ve lav yatağı ayrı ayrı `160×1080` olarak dışa aktarılacak.
+
 ### V2-Art — Savaş HUD İkon Teslimi
 
 ![Godot Mobile'da 1280×720 HUD önizlemesi. Sol altta kale arması, üstte para ikonları ve boss nişanı, sağ altta üç başlangıç büyüsü.](concepts/forest_v2_hud_720.png)
