@@ -561,6 +561,10 @@ func _apply_visual_grounding() -> void:
 		return
 	_realm_tint = EnemyGrounding.get_realm_tint()
 	var active: AnimatedSprite2D = _active_animation()
+	# V4 painted Forest Grunt already carries its warm matte palette; skip darkening shader.
+	if active != null and active == _grunt_animation:
+		active.material = null
+		return
 	EnemyGrounding.apply_grounding_material(active if active != null else _sprite, _realm_tint)
 
 

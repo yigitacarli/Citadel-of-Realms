@@ -1,15 +1,17 @@
 extends AnimatedSprite2D
 
 const COLUMNS := 4
-# Keep the rendered character size and ground contact consistent across sheets.
-const REFERENCE_CELL_HEIGHT := 443.5
-const POSE_SCALE := {"walk": 0.27, "attack": 0.39}
-const BASELINE_RATIO := {"walk": 400.0 / 443.5, "attack": 427.0 / 443.5}
-const DEATH_DISPLAY_HEIGHT := 256.0 * 0.51
+# V4 painted Forest Grunt atlas contract (docs/VISUAL_OVERHAUL_PLAN.md).
+const DISPLAY_SCALE := 0.625
+const POSE_POSITIONS := {
+	"walk": Vector2(-35.0, -65.0),
+	"attack": Vector2(-35.0, -65.0),
+	"death": Vector2(-7.5, -61.25),
+}
 const TEXTURES := {
-	"walk": preload("res://assets/sprites/enemies/enemy_grunt_walk.png"),
-	"attack": preload("res://assets/sprites/enemies/enemy_grunt_attack.png"),
-	"death": preload("res://assets/sprites/enemies/enemy_grunt_death.png"),
+	"walk": preload("res://assets/sprites/v3_forest_painted/grunt_walk.png"),
+	"attack": preload("res://assets/sprites/v3_forest_painted/grunt_attack.png"),
+	"death": preload("res://assets/sprites/v3_forest_painted/grunt_death.png"),
 }
 
 var tint: Color = Color.WHITE:
@@ -42,6 +44,7 @@ func _ready() -> void:
 		for index in COLUMNS * rows:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = texture
+			atlas.filter_clip = true
 			atlas.region = Rect2(
 				float(index % COLUMNS) * cell_size.x,
 				float(index / COLUMNS) * cell_size.y,
@@ -56,15 +59,9 @@ func _ready() -> void:
 func set_pose(animation_name: String, frame_index: int) -> void:
 	if sprite_frames == null or not sprite_frames.has_animation(animation_name):
 		return
-	var cell_size: Vector2 = _cell_sizes[animation_name]
-	if animation_name == "death":
-		scale = Vector2.ONE * (DEATH_DISPLAY_HEIGHT / cell_size.y)
-		position = Vector2(0.0, -DEATH_DISPLAY_HEIGHT / 2.0)
-	else:
-		var pose_scale: float = float(POSE_SCALE[animation_name]) * REFERENCE_CELL_HEIGHT / cell_size.y
-		var baseline: float = float(BASELINE_RATIO[animation_name]) * cell_size.y
-		scale = Vector2.ONE * pose_scale
-		position = Vector2(0.0, -(baseline - cell_size.y / 2.0) * pose_scale)
+	offset = Vector2.ZERO
+	scale = Vector2.ONE * DISPLAY_SCALE
+	position = POSE_POSITIONS.get(animation_name, Vector2(-35.0, -65.0)) as Vector2
 	animation = animation_name
 	frame = clampi(frame_index, 0, sprite_frames.get_frame_count(animation_name) - 1)
 	frame_progress = 0.0
