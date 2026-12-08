@@ -163,3 +163,18 @@ Codex'in teknik bulgularıyla (`.import` dosyalarında `mipmaps/generate=false`,
 **Sanat notu.** ImageGen ile tek bir boyalı 2D dark-fantasy kompozisyonu üretildi. Soldan üstten gelen sıcak ışık taş suru, iki ahşap tablalı bronz kuşaklı kuleyi ve açık taş kaidedeki kalın arbaleti birleştiriyor. Lav karanlık kayanın içinde akıyor. Sakin yosunlu koridorda üç piyadenin gövdesi, kalkanı ve yere basışı 1280×720 önizlemede seçiliyor.
 
 **Hiza ve onay.** Konsept, 360×1080 sur alanını ve montaj noktalarını yaklaşık olarak gösteriyor. Katmanlı üretimde arbalet `(142, 520)`, üst kule `(142, 152)`, alt kule `(138, 902)`, sur önü `x = 245` ve hendek merkezi `x = 292` kesin hiza referanslarıdır. Tablo sahip onayına sunuldu. Katmanlı üretim bu onaydan sonra başlayacak.
+
+### Sahip Onayı & Ölçek Revizyonu (Defender II/III Geniş Arena Oranları — 2026-12-08)
+- **Sanat Tarzı ONAYLANDI:** `forest_master_concept.png` fırça dili, sıcak sol-üst ışık, taş/ahşap/bronz sur, kayaya oyulmuş lav hendeği ve boyalı piyade tarzı **kesin stil referansı** olarak kilitlendi.
+- **Ölçek Revizyonu ("Biraz dar, Defender boyutlarında olsun"):** Katmanlı üretimde kamera ~**%25–30 daha geriden** alınarak savaş alanı Defender II/III ferahlığına çekilecek:
+  - **Sur + Hendek genişliği:** Sur önü `x ≈ 210–225` (toplam sur şeridi ekranın ~%12–13'ü), kayaya oyulmuş hendek hemen önünde `x ≈ 235–295` (toplam sol kale bölgesi ~%15, savaş alanı **%85 açık koridor**).
+  - **Üst / Alt ağaç çerçevesi:** Daha ince tutulacak (`y ≈ 0..85` ve `y ≈ 995..1080`), böylece `y = 95..985` arasında **6–7 dikey şerit** ferahça akacak.
+  - **Birim ve Silah Boyutları (1920×1080 referans):**
+    - Standart piyade (`grunt`): ~**95–115 px** boy (konseptteki ~185 px'ten ~%35 daha kompakt — kalabalık dalgalar sıkışmadan akar, Boss'lar ~210–240 px ile gerçekten dev görünür).
+    - Arbalet ve 2 sur kulesi: ~**%20–25 daha kompakt**, slimmer sur üstüne rahat oturan ölçekte (`archer (120, 520)`, `turret_top (118, 175)`, `turret_bottom (118, 885)` — Gemini `castle.gd` montaj koordinatlarını Codex'in teslim edeceği katmanlara göre birebir güncelleyecek).
+- **Sıradaki Adım (Katmanlı Orman Pilotu):** Codex, `forest_master_concept.png` stilini koruyarak bu **geniş Defender ölçeğinde** ayrı katmanları üretir:
+  1. `bg_forest` (`1920×1080`, ferah sakin zemin + ince üst/alt ağaç çerçevesi)
+  2. `wall_forest` (`300×1080` veya `360×1080` şeffaf sağ kenarlı, sur önü `x ≈ 215–225`, gölgesi dahil)
+  3. `moat_forest_bank` + `moat_lava_bed` (2 katmanlı boyalı kayaya oyulmuş hendek, esnetmesiz `1:1`)
+  4. `crossbow_oak` + `turret_ballista` (aynı sıcak ahşap/bronz boyalı stilde starter arbalet + sur kulesi)
+  5. `grunt_forest` (V4 pilotu: 95–115 px oyun içi ölçekte, sola bakan, sabit ayak tabanlı yürüyüş/saldırı/ölüm kareleri)
