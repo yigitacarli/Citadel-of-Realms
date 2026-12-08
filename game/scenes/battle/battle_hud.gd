@@ -231,7 +231,7 @@ func _build_top_bar() -> void:
 	left_row.add_child(_sound_btn)
 
 	var currency_row := HBoxContainer.new()
-	currency_row.position = left_row.position + Vector2(MEDALLION_INSET, FortressStyle.TOUCH_TARGET_SIZE + 8.0)
+	currency_row.position = left_row.position + Vector2(FortressStyle.TOUCH_TARGET_SIZE * 2.0 + 28.0, 48.0)
 	currency_row.add_theme_constant_override("separation", 14)
 	currency_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(currency_row)

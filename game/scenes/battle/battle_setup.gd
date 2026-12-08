@@ -35,10 +35,10 @@ static func _setup_arena_and_castle(battle: BattleScene) -> void:
 	battle.archer.crit_landed.connect(battle._on_archer_crit_landed)
 
 	var bg_node: Sprite2D = battle.get_node("Background/ForestBg") as Sprite2D
-	var pilot_bg_path: String = "res://assets/sprites/v3_pilot/bg_%s_pilot.png" % realm_id
+	var painted_bg_path: String = "res://assets/sprites/v3_forest_painted/bg_%s.png" % realm_id
 	var realm_bg_path: String = "res://assets/sprites/realms/bg_%s.png" % realm_id
-	if ResourceLoader.exists(pilot_bg_path):
-		bg_node.texture = load(pilot_bg_path) as Texture2D
+	if ResourceLoader.exists(painted_bg_path):
+		bg_node.texture = load(painted_bg_path) as Texture2D
 		bg_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		bg_node.modulate = Color.WHITE
 	elif ResourceLoader.exists(realm_bg_path):

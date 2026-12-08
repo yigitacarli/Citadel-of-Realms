@@ -44,12 +44,38 @@ func set_center_x(cx: float) -> void:
 	if _moat_sprite != null:
 		_moat_sprite.position.x = cx
 	if _bed_sprite != null:
-		_bed_sprite.position.x = cx + 4.0
+		_bed_sprite.position.x = cx
 	if _bank_sprite != null:
-		_bank_sprite.position.x = cx + 4.0
+		_bank_sprite.position.x = cx
 
 
 func _apply_visual() -> void:
+	const PAINTED_BANK := "res://assets/sprites/v3_forest_painted/moat_forest_bank.png"
+	const PAINTED_LAVA := "res://assets/sprites/v3_forest_painted/moat_lava_bed.png"
+	var cx: float = (moat_min_x + moat_max_x) * 0.5
+	if moat_id == "lava_moat" and ResourceLoader.exists(PAINTED_BANK) and ResourceLoader.exists(PAINTED_LAVA):
+		if _bed_sprite == null:
+			_bed_sprite = Sprite2D.new()
+			_bed_sprite.name = "MoatBed"
+			_bed_sprite.position = Vector2(cx, 540.0)
+			_bed_sprite.z_index = 0
+			_bed_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(_bed_sprite)
+		if _bank_sprite == null:
+			_bank_sprite = Sprite2D.new()
+			_bank_sprite.name = "MoatBank"
+			_bank_sprite.position = Vector2(cx, 540.0)
+			_bank_sprite.z_index = 1
+			_bank_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(_bank_sprite)
+		_bed_sprite.texture = load(PAINTED_LAVA) as Texture2D
+		_bank_sprite.texture = load(PAINTED_BANK) as Texture2D
+		_bed_sprite.position = Vector2(cx, 540.0)
+		_bank_sprite.position = Vector2(cx, 540.0)
+		_bed_sprite.scale = Vector2.ONE
+		_bank_sprite.scale = Vector2.ONE
+		return
+
 	const BANK_PATH := "res://assets/sprites/v3_pilot/moat_bank_trench.png"
 	var bed_kind: String = "lava"
 	if moat_id == "frost_moat":
@@ -58,7 +84,6 @@ func _apply_visual() -> void:
 		bed_kind = "acid"
 	var bed_path: String = "res://assets/sprites/v3_pilot/moat_bed_%s.png" % bed_kind
 	if ResourceLoader.exists(BANK_PATH) and ResourceLoader.exists(bed_path):
-		var cx: float = (moat_min_x + moat_max_x) * 0.5 + 4.0
 		if _bed_sprite == null:
 			_bed_sprite = Sprite2D.new()
 			_bed_sprite.name = "MoatBed"
@@ -75,6 +100,8 @@ func _apply_visual() -> void:
 			add_child(_bank_sprite)
 		_bed_sprite.texture = load(bed_path) as Texture2D
 		_bank_sprite.texture = load(BANK_PATH) as Texture2D
+		_bed_sprite.position = Vector2(cx, 540.0)
+		_bank_sprite.position = Vector2(cx, 540.0)
 		_bed_sprite.scale = Vector2.ONE
 		_bank_sprite.scale = Vector2.ONE
 		return

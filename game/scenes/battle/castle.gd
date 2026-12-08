@@ -10,6 +10,7 @@ signal destroyed
 var current_hp: int = 200
 var wall_id: String = "stone_wall"
 var realm_wall_active: bool = false
+var painted_pilot_wall_active: bool = false
 var wall_armor: float = 0.0
 var wall_reflect: float = 0.0
 var wave_shield_ratio: float = 0.0
@@ -48,11 +49,20 @@ func configure_from_loadout(wall_cfg: Dictionary, realm_id: String = "") -> void
 	wave_shield_ratio = clampf(float(wall_cfg.get("wave_shield_ratio", 0.0)), 0.0, 0.75)
 	wall_id = str(wall_cfg.get("id", "stone_wall"))
 	realm_wall_active = false
+	painted_pilot_wall_active = false
+	var painted_wall_path: String = "res://assets/sprites/v3_forest_painted/wall_%s.png" % realm_id
 	var realm_wall_path: String = "res://assets/sprites/fortress/wall_%s.png" % realm_id
 	var wall_path: String = "res://assets/sprites/fortress/%s.png" % wall_id
 	if _wall_sprite != null:
-		if not realm_id.is_empty() and ResourceLoader.exists(realm_wall_path):
+		if not realm_id.is_empty() and ResourceLoader.exists(painted_wall_path):
+			_wall_sprite.texture = load(painted_wall_path) as Texture2D
+			_wall_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			realm_wall_active = true
+			painted_pilot_wall_active = true
+			_base_tint = Color.WHITE
+		elif not realm_id.is_empty() and ResourceLoader.exists(realm_wall_path):
 			_wall_sprite.texture = load(realm_wall_path) as Texture2D
+			_wall_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			realm_wall_active = true
 			_base_tint = Color.WHITE
 		elif ResourceLoader.exists(wall_path):
@@ -66,6 +76,12 @@ func configure_from_loadout(wall_cfg: Dictionary, realm_id: String = "") -> void
 
 
 func _apply_v3_grounding(realm_id: String, layout: Dictionary) -> void:
+	if painted_pilot_wall_active:
+		if _ground_shadow != null:
+			_ground_shadow.visible = false
+		if _bastion_mount != null:
+			_bastion_mount.visible = false
+		return
 	var shadow_path: String = "res://assets/sprites/v3_pilot/wall_%s_ground_shadow.png" % realm_id
 	if realm_wall_active and ResourceLoader.exists(shadow_path):
 		if _ground_shadow == null:
@@ -99,6 +115,15 @@ func _apply_v3_grounding(realm_id: String, layout: Dictionary) -> void:
 
 
 func get_mount_layout() -> Dictionary:
+	# Painted Defender-scale Forest pilot (Codex V3 layered delivery)
+	if painted_pilot_wall_active:
+		return {
+			"archer": Vector2(120.0, 520.0),
+			"turret_top": Vector2(118.0, 175.0),
+			"turret_bottom": Vector2(118.0, 885.0),
+			"moat_x": 265.0,
+			"wall_front_x": 220.0,
+		}
 	# Unified top-down 8-realm wall blueprint (360x1080, matched to wall_forest.png)
 	if realm_wall_active:
 		return {

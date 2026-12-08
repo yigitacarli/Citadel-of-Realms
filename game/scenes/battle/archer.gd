@@ -75,12 +75,20 @@ func configure_from_loadout(bow_cfg: Dictionary) -> void:
 	weapon_tier = maxi(1, int(bow_cfg.get("tier", 1)))
 	armor_pierce = clampf(float(bow_cfg.get("armor_pierce", 0.0)), 0.0, 1.0)
 
+	const PAINTED_OAK_BOW := "res://assets/sprites/v3_forest_painted/crossbow_oak.png"
 	var bow_path: String = "res://assets/sprites/weapons/%s.png" % weapon_id
 	var bow_sprite: Sprite2D = get_node_or_null("BowPivot/CrossbowSprite") as Sprite2D
-	if bow_sprite != null and ResourceLoader.exists(bow_path):
-		bow_sprite.texture = load(bow_path) as Texture2D
-		bow_sprite.scale = Vector2(0.62, 0.62)
-		bow_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if bow_sprite != null:
+		if weapon_id == "hunter_bow" and ResourceLoader.exists(PAINTED_OAK_BOW):
+			bow_sprite.texture = load(PAINTED_OAK_BOW) as Texture2D
+			bow_sprite.scale = Vector2.ONE
+			bow_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			if _muzzle != null:
+				_muzzle.position = Vector2(97.0, 0.0)
+		elif ResourceLoader.exists(bow_path):
+			bow_sprite.texture = load(bow_path) as Texture2D
+			bow_sprite.scale = Vector2(0.62, 0.62)
+			bow_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var bolt_path: String = "res://assets/sprites/weapons/bolt_%s.png" % weapon_id
 	_bolt_texture = load(bolt_path) as Texture2D if ResourceLoader.exists(bolt_path) else null
 

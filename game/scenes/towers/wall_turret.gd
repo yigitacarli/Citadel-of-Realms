@@ -50,7 +50,16 @@ func _ready() -> void:
 
 
 func _apply_visual() -> void:
+	const PAINTED_BALLISTA := "res://assets/sprites/v3_forest_painted/turret_ballista.png"
 	var tex_path: String = "res://assets/sprites/turrets/%s.png" % turret_id
+	if ResourceLoader.exists(PAINTED_BALLISTA) and turret_id in ["arrow_turret", "arcane_turret"]:
+		if _turret_sprite == null:
+			_turret_sprite = Sprite2D.new()
+			_turret_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(_turret_sprite)
+		_turret_sprite.texture = load(PAINTED_BALLISTA) as Texture2D
+		_turret_sprite.scale = Vector2.ONE
+		return
 	if ResourceLoader.exists(tex_path):
 		if _turret_sprite == null:
 			_turret_sprite = Sprite2D.new()
