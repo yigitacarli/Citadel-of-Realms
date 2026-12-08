@@ -88,7 +88,7 @@ func _apply_v3_grounding(realm_id: String, layout: Dictionary) -> void:
 		if _bastion_mount == null:
 			_bastion_mount = Sprite2D.new()
 			_bastion_mount.name = "CrossbowBastionMount"
-			_bastion_mount.z_index = 1
+			_bastion_mount.z_index = 0
 			_bastion_mount.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			add_child(_bastion_mount)
 		_bastion_mount.texture = load(MOUNT_PATH) as Texture2D
