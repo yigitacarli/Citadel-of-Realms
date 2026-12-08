@@ -240,6 +240,41 @@ Godot Mobile önizlemesinde mevcut yumuşak temas gölgesi ve dokunun boyalı re
 5. **Sur Üstü Kalkan / 4 Kristal / Diken Bindirmeleri (`WallTierArt`):** Eski `wall_tier_art.gd` diken, 4 parlayan elmas ve kavisli mavi kalkan bindirmeleri yeni boyalı suru bozduğu için kaldırılacak/yenilenecek; kalkan/yansıtma göstergesi sur mimarisine uyumlu sade efekt veya boyalı parça ile verilecek.
 6. **Sağ Üst Dalga İlerleme Amblemi (`hud_wave_boss_emblem`) & Pürüzsüz Dolum:** Eski sağ-üst kurukafa logosu Codex’in yeni mat bronz boss nişanıyla değişecek; dalga dolumu akıcı, pürüzsüz (smooth eased + yumuşak ton geçişli) çizilecek.
 
+---
+
+## 8. Fortress, Turret Space & Lava Moat Architectural Redesign Spec (English Art Direction Brief for Codex)
+
+### Why the Previous Layered Castle + Moat Failed Review
+Inspecting the live 1280×720 HUD composition alongside Defender II's battlefield architecture revealed four concrete structural flaws that cannot be patched — they must be redesigned cleanly from the ground up:
+1. **Asymmetric, Closed Crossbow Bastion:** The central crossbow bastion was off-center (`y = 520` instead of exact vertical center `y = 540`, leaving an awkward gap above and none below) AND had a closed stone lip on its right side, making the crossbow look trapped **behind** the wall instead of mounted proudly on top of it.
+2. **Cramped Circular Turret Wells:** The two circular towers had narrow interior rings (~90 px) that pinched the ballista arms against the stone crenellations.
+3. **Flat Top-Down Strip vs. 3/4 Elevated Fortress Perspective:** A flat 90° top-down strip wall feels rigid and disconnected from 3/4-profile walking soldiers. In Defender II, the fortress uses a **3/4 elevated side-angled stone battlement** with real vertical depth, wide open turret plinths, and an unobstructed central firing bastion at exact vertical center (`y = 540`).
+4. **Ruler-Straight "Long PNG" Lava Moat:** A narrow 60 px straight vertical orange stripe looks like a pasted sticker, not a volcanic defense trench carved into the earth.
+
+### Locked Redesign Specification (Take Your Time — Quality Over Speed)
+*Style lock:* Keep the approved **warm matte hand-painted 2D dark-fantasy** brush language (top-left warm sunlight, weathered warm sandstone/limestone, oak & aged bronze, soft cast shadows — zero glossy/neon AI sharpness). **Original artwork only** (never copy any asset from `reverse-engineering/`).
+
+1. **Exact Vertical Symmetry & Spacious 3/4 Fortress (`wall_forest.png`, `360×1080`, transparent right edge):**
+   - **3/4 Elevated Battlement Perspective:** Show solid vertical stone wall height, weathered stone masonry blocks, warm top-left sunlight on horizontal ledges, and soft cast shadow grounding the wall base into the forest floor (`wall_front_x ≈ 210–220`).
+   - **Exact Center Crossbow Bastion (`archer = (112, 540)`):**
+     - Perfectly centered vertically at **`y = 540`** (equal distance to top and bottom turret towers!).
+     - **Open-front elevated firing platform** (low notched embrasure / open stone deck facing right — **NO tall closed right-hand stone wall** blocking the crossbow!). The crossbow sits **clearly ON TOP OF** the open stone plinth with generous breathing room around its bow arms.
+   - **Two Spacious Turret Plinths (`turret_top = (116, 210)`, `turret_bottom = (116, 870)`):**
+     - Perfectly symmetric around `y = 540` (`±330 px`).
+     - **Wide, open circular/octagonal stone platforms** (at least **`140–156 px` clear interior deck diameter**, low recessed parapet rim so a `104×104` ballista/turret sits comfortably in the center with **20+ px clear margin** all around — zero clipping!).
+     - Leave `y = 0..115` and `y = 965..1080` as clean continuation of the battlement wall so the top-left HUD medallions (`Pause`/`Sound`) and bottom-left Crest Orb never collide with the turrets!
+
+2. **Organic, Ground-Integrated Recessed Lava Chasm (`moat_forest_bank.png` + `moat_lava_bed.png`, `160×1080`, centered at `moat_x = 278`):**
+   - **NO straight ruler-vertical stripe!** Design an **organically fractured, uneven volcanic fissure / recessed trench** carved directly into the mossy forest earth (varying width ~`65–105 px` along its length, natural meandering rocky ledges, broken earth & grass overhangs, weathered boulders embedded along the banks, and soft feathered soil/ash blending smoothly into `bg_forest.png`).
+   - **Depth & Material:** Dark recessed inner rock walls (deep shadow on the left/castle side from top-left sun), dark cooled **volcanic basalt crust islands** floating over **deep ember-orange magma veins** (restrained warm glow — never a flat bright neon-orange ribbon!).
+   - **2-Layer Separation:**
+     - `moat_lava_bed.png`: Strictly the recessed molten magma & basalt crust inside the chasm (supports slow vertical scroll or subtle ember breathing).
+     - `moat_forest_bank.png`: Fixed rocky rim, overhanging grass/earth edges, and inner shadow walls sitting **above** the lava bed so the ground frames the chasm naturally.
+
+3. **Delivery Protocol:**
+   - First deliver a **1280×720 composite review preview** (`docs/concepts/forest_fortress_moat_v2_preview.png`) showing the new **3/4 symmetric castle wall + spacious turret plinths + open-front centered crossbow bastion + organic recessed lava chasm + V4 Forest Grunts** on `bg_forest.png` (without HUD clutter, plus a second check with HUD if helpful).
+   - List exact pixel coordinates (`archer`, `turret_top`, `turret_bottom`, `wall_front_x`, `moat_x`) in this doc. Once the owner approves the architecture, export the final mipmapped layers into `game/assets/sprites/v3_forest_painted/`.
+
 ### V2-Art — Savaş HUD İkon Teslimi
 
 ![Godot Mobile'da 1280×720 HUD önizlemesi. Sol altta kale arması, üstte para ikonları ve boss nişanı, sağ altta üç başlangıç büyüsü.](concepts/forest_v2_hud_720.png)
