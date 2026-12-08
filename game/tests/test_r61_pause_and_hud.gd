@@ -33,10 +33,22 @@ func _test_pause_menu_settings_and_quit_confirm() -> void:
 	add_child(battle)
 	await get_tree().process_frame
 
+	_check_hud_touch_targets(battle)
 	battle._gold_earned = 75
-	battle.set_battle_paused(true)
+	var pause_button := battle.find_child("BattlePauseButton", true, false) as Button
+	if pause_button != null:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = pause_button.get_global_rect().position + Vector2(8.0, 8.0)
+		click.pressed = true
+		get_viewport().push_input(click, true)
+		var release := click.duplicate() as InputEventMouseButton
+		release.pressed = false
+		get_viewport().push_input(release, true)
 	var ov: CanvasLayer = battle._pause_overlay
-	_check(ov.visible and battle.is_battle_paused(), "Pause overlay opens and pauses battle")
+	_check(ov.visible and battle.is_battle_paused(), "Pause activates from the outer touch area")
+	if not ov.visible:
+		battle.set_battle_paused(true)
 	var resume_btn: Button = ov.find_child("ResumeButton", true, false) as Button
 	var restart_btn: Button = ov.find_child("PauseRestartButton", true, false) as Button
 	var settings_btn: Button = ov.find_child("PauseSettingsButton", true, false) as Button
@@ -67,6 +79,23 @@ func _test_pause_menu_settings_and_quit_confirm() -> void:
 
 	battle.queue_free()
 	await get_tree().process_frame
+
+
+func _check_hud_touch_targets(battle: BattleScene) -> void:
+	var targets: Array[Rect2] = []
+	for button_name: String in ["BattlePauseButton", "BattleSoundButton", "SpeedButton"]:
+		var button := battle.find_child(button_name, true, false) as Button
+		_check(button != null, "%s exists" % button_name)
+		if button == null:
+			continue
+		var bounds: Rect2 = button.get_global_rect()
+		_check(bounds.size.x >= 144.0 and bounds.size.y >= 144.0, "%s has a 144px touch target" % button_name)
+		_check(Rect2(0.0, 0.0, 1920.0, 1080.0).encloses(bounds), "%s is inside the battle canvas" % button_name)
+		for other: Rect2 in targets:
+			_check(not bounds.intersects(other), "%s does not overlap another HUD touch target" % button_name)
+		targets.append(bounds)
+		var skin := button.get_theme_stylebox("normal") as StyleBoxTexture
+		_check(skin != null and skin.texture != null and skin.texture.resource_path.begins_with(FortressStyle.V1_KIT + "hud_medallion_"), "%s uses the V1 medallion" % button_name)
 
 
 func _test_radial_spell_cooldown_and_mana_grey() -> void:

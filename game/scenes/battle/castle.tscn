@@ -8,6 +8,7 @@
 script = ExtResource("1_castle")
 
 [node name="WallSprite" type="Sprite2D" parent="."]
+texture_filter = 4
 position = Vector2(180, 540)
 texture = ExtResource("2_wall_tex")
 

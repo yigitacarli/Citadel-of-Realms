@@ -64,7 +64,7 @@ static func decorate_stage_button(button: Button, stage_id: int, unlocked: bool,
 static func style_cycle_picker(picker: OptionButton) -> void:
 	FortressStyle.touch_button(picker, false, 310.0, 26)
 	var choices: PopupMenu = picker.get_popup()
-	choices.add_theme_stylebox_override("panel", FortressStyle.exact_box("panel_sub", 22.0, 16.0))
+	choices.add_theme_stylebox_override("panel", FortressStyle.nine_slice("panel_inset", FortressStyle.PANEL_INSET_MARGIN, 22.0, 16.0))
 	var hover := StyleBoxFlat.new()
 	hover.bg_color = Color(0.23, 0.17, 0.10)
 	hover.border_color = Color(0.70, 0.51, 0.27)

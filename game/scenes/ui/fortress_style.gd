@@ -2,8 +2,14 @@ extends RefCounted
 class_name FortressStyle
 
 const KIT := "res://assets/ui/kit/"
+const V1_KIT := "res://assets/ui/v1_kit/"
 const MAT_DIR := "res://assets/icons/materials/"
 const TOUCH_TARGET_SIZE := 144.0
+const PANEL_FRAME_MARGIN := 28.0
+const PANEL_INSET_MARGIN := 22.0
+const BUTTON_MARGIN := 24.0
+const CARD_MARGIN := 26.0
+const BAR_MARGIN := 16.0
 
 static var _title_font: FontVariation = null
 static var _body_font: FontVariation = null
@@ -51,7 +57,7 @@ static func body_font() -> Font:
 
 static func nine_slice(file: String, margin: float, pad_h: float = 38.0, pad_v: float = 34.0) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = load(KIT + file + ".png") as Texture2D
+	s.texture = load(V1_KIT + file + ".png") as Texture2D
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		s.set_texture_margin(side, margin)
 	s.content_margin_left = pad_h
@@ -61,38 +67,19 @@ static func nine_slice(file: String, margin: float, pad_h: float = 38.0, pad_v: 
 	return s
 
 
-static func exact_box(file: String, pad_h: float = 18.0, pad_v: float = 18.0, tint: Color = Color.WHITE) -> StyleBoxTexture:
-	var s := StyleBoxTexture.new()
-	s.texture = load(KIT + file + ".png") as Texture2D
-	s.modulate_color = tint
-	s.content_margin_left = pad_h
-	s.content_margin_right = pad_h
-	s.content_margin_top = pad_v
-	s.content_margin_bottom = pad_v
-	return s
-
-
 static func sub_panel(node: PanelContainer, pad_h: float = 38.0, pad_v: float = 34.0) -> void:
-	node.add_theme_stylebox_override("panel", nine_slice("panel_sub", 42.0, pad_h, pad_v))
+	node.add_theme_stylebox_override("panel", nine_slice("panel_frame", PANEL_FRAME_MARGIN, pad_h, pad_v))
 
 
-static func iron_strip(node: PanelContainer, pad_h: float = 18.0, pad_v: float = 10.0, accent: Color = Color(0.56, 0.46, 0.28, 0.90)) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.09, 0.13, 0.92)
-	sb.border_color = accent
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.content_margin_left = pad_h
-	sb.content_margin_right = pad_h
-	sb.content_margin_top = pad_v
-	sb.content_margin_bottom = pad_v
-	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
-	sb.shadow_size = 6
+static func iron_strip(node: PanelContainer, pad_h: float = 18.0, pad_v: float = 10.0, accent: Color = Color.WHITE) -> void:
+	var sb := nine_slice("panel_inset", PANEL_INSET_MARGIN, pad_h, pad_v)
+	if accent != Color.WHITE:
+		sb.modulate_color = Color.WHITE.lerp(Color(accent, 1.0), 0.35)
 	node.add_theme_stylebox_override("panel", sb)
 
 
 static func main_panel_square(node: PanelContainer, pad: float = 48.0) -> void:
-	node.add_theme_stylebox_override("panel", exact_box("panel_main", pad, pad))
+	sub_panel(node, pad, pad)
 
 
 static func card_frame(rarity: String, selected: bool = false, size: Vector2 = Vector2(204, 255)) -> PanelContainer:
@@ -101,89 +88,43 @@ static func card_frame(rarity: String, selected: bool = false, size: Vector2 = V
 	p.custom_minimum_size = size
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	p.size_flags_vertical = Control.SIZE_FILL
-	var tint: Color = Color(1.18, 1.14, 1.06, 1.0) if selected else Color.WHITE
-	p.add_theme_stylebox_override("panel", exact_box("card_" + valid, 24.0, 26.0, tint))
-	if selected:
-		var sel := Panel.new()
-		sel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var ssb := StyleBoxFlat.new()
-		ssb.bg_color = Color(1.0, 0.86, 0.36, 0.08)
-		ssb.border_color = Color(1.0, 0.86, 0.34, 0.96)
-		ssb.set_border_width_all(3)
-		ssb.set_corner_radius_all(8)
-		ssb.set_expand_margin_all(10.0)
-		sel.add_theme_stylebox_override("panel", ssb)
-		p.add_child(sel)
+	var file: String = "card_selected" if selected else "card_" + valid
+	p.add_theme_stylebox_override("panel", nine_slice(file, CARD_MARGIN, 24.0, 26.0))
 	return p
 
 
 static func button(node: Button, gold: bool = false, min_size: Vector2 = Vector2(180, 54), font_size: int = 18) -> void:
-	var stem: String = "btn_gold_" if gold else "btn_stone_"
-	var norm_tint: Color = Color(0.90, 0.86, 0.82) if gold else Color.WHITE
-	var hover_tint: Color = Color(1.06, 1.02, 0.96) if gold else Color(1.16, 1.14, 1.08)
 	node.custom_minimum_size = min_size
 	node.add_theme_font_override("font", title_font())
-	node.add_theme_stylebox_override("normal", exact_box(stem + "normal", 14.0, 8.0, norm_tint))
-	node.add_theme_stylebox_override("hover", exact_box(stem + "normal", 14.0, 8.0, hover_tint))
-	node.add_theme_stylebox_override("pressed", exact_box(stem + "pressed", 14.0, 8.0, Color.WHITE))
-	node.add_theme_stylebox_override("disabled", exact_box(stem + "pressed", 14.0, 8.0, Color(0.62, 0.62, 0.68, 0.88)))
 	node.add_theme_font_size_override("font_size", font_size)
-	node.add_theme_color_override("font_color", Color(1.0, 0.98, 0.90))
-	node.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.96))
-	node.add_theme_color_override("font_disabled_color", Color(0.76, 0.74, 0.70))
-	node.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.01, 0.98))
-	node.add_theme_constant_override("outline_size", 6 if gold else 5)
+	_apply_button_styles(node, gold, 14.0, 8.0)
 
 
 static func touch_button(node: Button, gold: bool, width: float, font_size: int) -> void:
 	node.custom_minimum_size = Vector2(maxf(TOUCH_TARGET_SIZE, width), TOUCH_TARGET_SIZE)
 	node.add_theme_font_override("font", body_font())
 	node.add_theme_font_size_override("font_size", font_size + 2)
-	var fill := Color("a97d48") if gold else Color("222326")
-	var rim := Color("c89b64") if gold else Color("51483f")
-	var normal := _action_surface(fill, rim)
-	var hover := _action_surface(fill.lightened(0.09), rim.lightened(0.14))
-	var pressed := _action_surface(fill.darkened(0.14), rim)
-	var disabled := _action_surface(Color("202024"), Color("3b3836"))
-	node.add_theme_stylebox_override("normal", normal)
-	node.add_theme_stylebox_override("hover", hover)
-	node.add_theme_stylebox_override("pressed", pressed)
-	node.add_theme_stylebox_override("disabled", disabled)
-	var fg := Color("1b130e") if gold else Color("f0e6d6")
-	node.add_theme_color_override("font_color", fg)
-	node.add_theme_color_override("font_hover_color", fg)
-	node.add_theme_color_override("font_pressed_color", fg)
+	_apply_button_styles(node, gold, 12.0, 0.0, 12.0)
+
+
+static func _apply_button_styles(node: Button, primary: bool, pad_h: float, pad_v: float, inset: float = 0.0) -> void:
+	var stem: String = "btn_primary_" if primary else "btn_secondary_"
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var file: String = "btn_disabled" if state == "disabled" else stem + state
+		var style := nine_slice(file, BUTTON_MARGIN, pad_h, pad_v)
+		style.expand_margin_top = -inset
+		style.expand_margin_bottom = -inset
+		node.add_theme_stylebox_override(state, style)
+	node.add_theme_color_override("font_color", Color("f0e6d6"))
+	node.add_theme_color_override("font_hover_color", Color("fff5e0"))
+	node.add_theme_color_override("font_pressed_color", Color("f0e6d6"))
 	node.add_theme_color_override("font_disabled_color", Color("a69d90"))
-	node.add_theme_constant_override("outline_size", 0)
-
-
-static func _action_surface(fill: Color, rim: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = rim
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.expand_margin_top = -12.0
-	style.expand_margin_bottom = -12.0
-	style.content_margin_left = 12.0
-	style.content_margin_right = 12.0
-	return style
+	node.add_theme_color_override("font_outline_color", Color("21170e"))
+	node.add_theme_constant_override("outline_size", 2)
 
 
 static func tab_button(node: Button, active: bool) -> void:
-	var file: String = "tab_active" if active else "tab_inactive"
-	var norm_tint: Color = Color(0.90, 0.86, 0.82) if active else Color.WHITE
-	node.custom_minimum_size = Vector2(216, 66)
-	node.add_theme_font_override("font", title_font())
-	node.add_theme_stylebox_override("normal", exact_box(file, 14.0, 8.0, norm_tint))
-	node.add_theme_stylebox_override("hover", exact_box(file, 14.0, 8.0, Color(1.10, 1.08, 1.02)))
-	node.add_theme_stylebox_override("pressed", exact_box(file, 14.0, 8.0, Color(0.92, 0.92, 0.92)))
-	node.add_theme_stylebox_override("disabled", exact_box(file, 14.0, 8.0, Color(0.7, 0.7, 0.7)))
-	node.add_theme_font_size_override("font_size", 18)
-	node.add_theme_color_override("font_color", Color(1.0, 0.97, 0.84) if active else Color(0.88, 0.90, 0.95))
-	node.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.01, 0.98))
-	node.add_theme_constant_override("outline_size", 6 if active else 4)
+	button(node, active, Vector2(216, 66), 18)
 
 
 static func ribbon_banner(title_text: String, width: float = 480.0, font_size: int = 24) -> Control:

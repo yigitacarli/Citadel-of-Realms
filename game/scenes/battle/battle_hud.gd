@@ -7,9 +7,10 @@ signal speed_toggled(speed_mult: float)
 
 const GOLD_ICON_PATH := "res://assets/icons/materials/currency_gold.png"
 const GEM_ICON_PATH := "res://assets/icons/materials/currency_gems.png"
-const PAUSE_TEX_PATH := "res://assets/ui/hud/hud_pause_btn.png"
-const SOUND_ON_PATH := "res://assets/ui/hud/hud_sound_on.png"
-const SOUND_OFF_PATH := "res://assets/ui/hud/hud_sound_off.png"
+const MEDALLION_NORMAL := preload("res://assets/ui/v1_kit/hud_medallion_normal.png")
+const MEDALLION_ACTIVE := preload("res://assets/ui/v1_kit/hud_medallion_active.png")
+const MEDALLION_INSET := 22.0
+const MEDALLION_INK := Color("efd7a3")
 const CREST_ORB_PATH := "res://assets/ui/hud/hud_crest_orb.png"
 const BOSS_EMBLEM_PATH := "res://assets/ui/hud/hud_wave_boss_emblem.png"
 
@@ -32,6 +33,7 @@ var _hp_max: float = 200.0
 var _mana_cur: float = 100.0
 var _mana_max: float = 100.0
 var _bars_canvas: Control = null
+var _bar_frame: StyleBoxTexture = FortressStyle.nine_slice("bar_frame", FortressStyle.BAR_MARGIN, 0.0, 0.0)
 
 var _sound_btn: Button = null
 var _speed_btn: Button = null
@@ -154,25 +156,21 @@ func set_speed_indicator(mult: float) -> void:
 		_speed_btn.text = "2×" if _speed_mult >= 1.5 else "1×"
 		var active_2x: bool = _speed_mult >= 1.5
 		_speed_btn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.34) if active_2x else Color(0.95, 0.90, 0.78))
-		_apply_speed_btn_style(active_2x)
+		_apply_medallion_style(_speed_btn, active_2x)
 
 
-func _apply_speed_btn_style(active_2x: bool) -> void:
-	if _speed_btn == null:
-		return
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.18, 0.12, 0.05, 0.90) if active_2x else Color(0.08, 0.09, 0.13, 0.86)
-	normal.border_color = Color(1.0, 0.78, 0.28, 0.96) if active_2x else Color(0.68, 0.56, 0.36, 0.92)
-	normal.set_border_width_all(3)
-	normal.set_corner_radius_all(48)
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = normal.bg_color.lightened(0.12)
-	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = normal.bg_color.darkened(0.15)
-	_speed_btn.add_theme_stylebox_override("normal", normal)
-	_speed_btn.add_theme_stylebox_override("hover", hover)
-	_speed_btn.add_theme_stylebox_override("pressed", pressed)
-	_speed_btn.add_theme_stylebox_override("focus", hover)
+func _apply_medallion_style(btn: Button, active: bool) -> void:
+	var normal := StyleBoxTexture.new()
+	normal.texture = MEDALLION_ACTIVE if active else MEDALLION_NORMAL
+	normal.set_expand_margin_all(-MEDALLION_INSET)
+	var hover := normal.duplicate() as StyleBoxTexture
+	hover.modulate_color = Color(1.10, 1.10, 1.10)
+	var pressed := normal.duplicate() as StyleBoxTexture
+	pressed.texture = MEDALLION_ACTIVE
+	pressed.modulate_color = Color(0.88, 0.88, 0.88)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", hover)
+	btn.add_theme_stylebox_override("pressed", pressed)
 
 
 func set_hp_values(cur_hp: float, max_hp_val: float) -> void:
@@ -198,7 +196,14 @@ func _build_top_bar() -> void:
 	left_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(left_row)
 
-	var pause_btn := _make_circle_icon_btn(96, PAUSE_TEX_PATH, "||")
+	var pause_btn := _make_medallion_button()
+	pause_btn.name = "BattlePauseButton"
+	_apply_medallion_style(pause_btn, false)
+	pause_btn.draw.connect(func() -> void:
+		var center: Vector2 = pause_btn.size * 0.5
+		pause_btn.draw_rect(Rect2(center + Vector2(-14, -16), Vector2(9, 32)), MEDALLION_INK)
+		pause_btn.draw_rect(Rect2(center + Vector2(5, -16), Vector2(9, 32)), MEDALLION_INK)
+	)
 	pause_btn.tooltip_text = "Duraklat"
 	pause_btn.pressed.connect(func() -> void:
 		AudioManager.play_sfx("ui_click", -4.0, 0.04)
@@ -206,7 +211,10 @@ func _build_top_bar() -> void:
 	)
 	left_row.add_child(pause_btn)
 
-	_sound_btn = _make_circle_icon_btn(96, SOUND_ON_PATH if AudioManager.sfx_enabled else SOUND_OFF_PATH, "♪" if AudioManager.sfx_enabled else "✕")
+	_sound_btn = _make_medallion_button()
+	_sound_btn.name = "BattleSoundButton"
+	_sound_btn.draw.connect(_draw_sound_icon)
+	_refresh_sound_btn(AudioManager.sfx_enabled)
 	_sound_btn.tooltip_text = "Sesi aç veya kapat"
 	_sound_btn.pressed.connect(func() -> void:
 		var next_state: bool = not AudioManager.sfx_enabled
@@ -218,13 +226,18 @@ func _build_top_bar() -> void:
 	)
 	left_row.add_child(_sound_btn)
 
+	var currency_row := HBoxContainer.new()
+	currency_row.position = left_row.position + Vector2(MEDALLION_INSET, FortressStyle.TOUCH_TARGET_SIZE + 8.0)
+	currency_row.add_theme_constant_override("separation", 14)
+	currency_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(currency_row)
 	var gold_pair := _make_currency_pill(GOLD_ICON_PATH, Color(1.0, 0.88, 0.36))
 	_gold_lbl = gold_pair["label"] as Label
-	left_row.add_child(gold_pair["node"] as Control)
+	currency_row.add_child(gold_pair["node"] as Control)
 
 	var gem_pair := _make_currency_pill(GEM_ICON_PATH, Color(0.55, 0.88, 1.0))
 	_gem_lbl = gem_pair["label"] as Label
-	left_row.add_child(gem_pair["node"] as Control)
+	currency_row.add_child(gem_pair["node"] as Control)
 
 	# Centered top stage title
 	_stage_lbl = Label.new()
@@ -270,18 +283,16 @@ func _build_top_bar() -> void:
 	_wave_sub_lbl.add_theme_constant_override("outline_size", 5)
 	right_box.add_child(_wave_sub_lbl)
 
-	# 1x / 2x fast-forward toggle directly beneath top-right wave bar (touch-safe 96x96)
-	_speed_btn = _make_circle_icon_btn(96, "", "1×")
+	# Keep the full hit rectangle below the wave bar and its label.
+	_speed_btn = _make_medallion_button()
 	_speed_btn.name = "SpeedButton"
 	_speed_btn.tooltip_text = "Savaş hızı (1× / 2×)"
 	_speed_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_speed_btn.offset_left = -120
+	_speed_btn.offset_left = -24.0 - FortressStyle.TOUCH_TARGET_SIZE
 	_speed_btn.offset_right = -24
-	_speed_btn.offset_top = 98
-	_speed_btn.offset_bottom = 194
-	_speed_btn.add_theme_font_override("font", FortressStyle.title_font())
-	_speed_btn.add_theme_font_size_override("font_size", 32)
-	_apply_speed_btn_style(false)
+	_speed_btn.offset_top = 108
+	_speed_btn.offset_bottom = 108.0 + FortressStyle.TOUCH_TARGET_SIZE
+	set_speed_indicator(_speed_mult)
 	_speed_btn.pressed.connect(func() -> void:
 		var next_speed: float = 1.0 if _speed_mult >= 1.5 else 2.0
 		set_speed_indicator(next_speed)
@@ -366,7 +377,7 @@ func _draw_bottom_left_bars() -> void:
 	var orb_r: float = 48.0
 	var bar_x: float = 94.0
 
-	# HP bar (sleek tapered medieval blade bar, no bulky background box)
+	# HP and mana share the recessed HUD frame.
 	var hp_w: float = 330.0
 	var hp_h: float = 37.0
 	var hp_y: float = 19.0
@@ -391,24 +402,14 @@ func _draw_bottom_left_bars() -> void:
 
 
 func _draw_sleek_bar(c: Control, r: Rect2, ratio: float, trail_ratio: float, fill_col: Color, hi_col: Color, label_txt: String, font_sz: int) -> void:
-	var tip: float = 12.0
-	var poly := PackedVector2Array([
-		r.position,
-		Vector2(r.end.x, r.position.y),
-		Vector2(r.end.x + tip, r.position.y + r.size.y * 0.5),
-		Vector2(r.end.x, r.end.y),
-		Vector2(r.position.x, r.end.y),
-	])
-	c.draw_colored_polygon(poly, Color(0.06, 0.05, 0.08, 0.88))
+	c.draw_style_box(_bar_frame, r)
+	var fill_area: Rect2 = r.grow(-6.0)
 	if trail_ratio > ratio + 0.005:
-		c.draw_rect(Rect2(r.position.x + 2.0, r.position.y + 2.0, (r.size.x - 4.0) * clampf(trail_ratio, 0.0, 1.0), r.size.y - 4.0), Color(1.0, 0.86, 0.55, 0.85))
-	var fw: float = (r.size.x - 4.0) * clampf(ratio, 0.0, 1.0)
+		c.draw_rect(Rect2(fill_area.position, Vector2(fill_area.size.x * clampf(trail_ratio, 0.0, 1.0), fill_area.size.y)), Color(1.0, 0.86, 0.55, 0.85))
+	var fw: float = fill_area.size.x * clampf(ratio, 0.0, 1.0)
 	if fw > 1.0:
-		c.draw_rect(Rect2(r.position.x + 2.0, r.position.y + 2.0, fw, r.size.y - 4.0), fill_col)
-		c.draw_rect(Rect2(r.position.x + 2.0, r.position.y + 2.0, fw, (r.size.y - 4.0) * 0.42), hi_col)
-	var border := PackedVector2Array(poly)
-	border.append(poly[0])
-	c.draw_polyline(border, Color(0.76, 0.62, 0.32, 0.96), 2.2, true)
+		c.draw_rect(Rect2(fill_area.position, Vector2(fw, fill_area.size.y)), fill_col)
+		c.draw_rect(Rect2(fill_area.position, Vector2(fw, fill_area.size.y * 0.42)), hi_col)
 	var font: Font = ThemeDB.fallback_font
 	var tsize: Vector2 = font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, font_sz)
 	var baseline: float = (font.get_ascent(font_sz) - font.get_descent(font_sz)) * 0.5
@@ -417,43 +418,38 @@ func _draw_sleek_bar(c: Control, r: Rect2, ratio: float, trail_ratio: float, fil
 	c.draw_string(font, tpos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, Color(0.98, 0.96, 0.90, 1.0))
 
 
-func _make_circle_icon_btn(px: int, tex_path: String, fallback_glyph: String) -> Button:
+func _make_medallion_button() -> Button:
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(px, px)
-	btn.flat = true
+	btn.custom_minimum_size = Vector2.ONE * FortressStyle.TOUCH_TARGET_SIZE
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	if ResourceLoader.exists(tex_path):
-		btn.icon = load(tex_path) as Texture2D
-		btn.expand_icon = true
-		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	else:
-		btn.text = fallback_glyph
-		btn.add_theme_font_override("font", FortressStyle.title_font())
-		btn.add_theme_font_size_override("font_size", int(px * 0.36))
-		btn.add_theme_color_override("font_color", Color(0.98, 0.88, 0.58))
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.11, 0.09, 0.10, 0.92)
-		sb.border_color = Color(0.80, 0.64, 0.32, 1.0)
-		sb.set_border_width_all(3)
-		sb.set_corner_radius_all(px / 2)
-		btn.add_theme_stylebox_override("normal", sb)
-		var hover := sb.duplicate() as StyleBoxFlat
-		hover.bg_color = Color(0.18, 0.14, 0.14, 0.96)
-		btn.add_theme_stylebox_override("hover", hover)
-		btn.add_theme_stylebox_override("pressed", hover)
+	btn.add_theme_font_override("font", FortressStyle.title_font())
+	btn.add_theme_font_size_override("font_size", 32)
+	btn.add_theme_color_override("font_hover_color", MEDALLION_INK)
+	btn.add_theme_color_override("font_pressed_color", MEDALLION_INK)
 	return btn
 
 
 func _refresh_sound_btn(enabled: bool) -> void:
 	if _sound_btn == null:
 		return
-	var path: String = SOUND_ON_PATH if enabled else SOUND_OFF_PATH
-	if ResourceLoader.exists(path):
-		_sound_btn.icon = load(path) as Texture2D
-		_sound_btn.text = ""
+	_apply_medallion_style(_sound_btn, enabled)
+	_sound_btn.queue_redraw()
+
+
+func _draw_sound_icon() -> void:
+	var center: Vector2 = _sound_btn.size * 0.5
+	var speaker := PackedVector2Array([
+		center + Vector2(-19, -7), center + Vector2(-11, -7), center + Vector2(0, -15),
+		center + Vector2(0, 15), center + Vector2(-11, 7), center + Vector2(-19, 7),
+	])
+	_sound_btn.draw_colored_polygon(speaker, MEDALLION_INK)
+	if AudioManager.sfx_enabled:
+		_sound_btn.draw_arc(center, 10.0, -0.85, 0.85, 12, MEDALLION_INK, 3.0, true)
+		_sound_btn.draw_arc(center, 18.0, -0.85, 0.85, 12, MEDALLION_INK, 3.0, true)
 	else:
-		_sound_btn.text = "♪" if enabled else "✕"
+		_sound_btn.draw_line(center + Vector2(7, -6), center + Vector2(19, 6), MEDALLION_INK, 3.0, true)
+		_sound_btn.draw_line(center + Vector2(19, -6), center + Vector2(7, 6), MEDALLION_INK, 3.0, true)
 
 
 func _make_currency_pill(icon_path: String, text_col: Color) -> Dictionary:
