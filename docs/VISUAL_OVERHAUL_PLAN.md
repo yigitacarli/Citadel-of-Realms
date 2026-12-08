@@ -1,6 +1,6 @@
-# Citadel of Realms — Ortak Görsel Bütünlük ve Sanat Yenilenmesi Planı (Phase V — Taslak v1)
+# Citadel of Realms — Ortak Görsel Bütünlük ve Sanat Yenilenmesi Planı (Phase V — Ortak Plan v2)
 
-> **Durum:** Taslak (Gemini ilk analizi — **Codex incelemesi ve ortak onayı bekleniyor**).
+> **Durum:** **Gemini + Codex Ortak Planı Hazır — Sahip Onayı Bekleniyor (`V0`)**.
 > **Kural:** Mevcut ana yol haritası (`ROADMAP.md` Phase R / P / Q / C) ve GDD v2 sadelik ilkesi (2 para birimi, tek mağaza) **bozulmaz**. Bu plan, oyunun oynanış ve arka uç mimarisine dokunmadan **tüm görsel dili, HUD'u, savaş sahnesini ve animasyon hissini tek bir elden çıkmış gibi bütünleştirmek** için hazırlanmıştır. Acele edilmez; önce tasarım kilitlenir, sonra adım adım uygulanır.
 
 ---
@@ -119,3 +119,17 @@ Rig eklem tekrarı, kanat hareketi ve silah kollarında iyi sonuç verebilir. Bo
 | V4 | Ana pozlar, tutarlı sprite kareleri ve rig örneği için eklem parçaları | Atlas/hiza kontrolleri, animasyon ve isabet senkronu, rig örneğinin entegrasyonu ve kalabalık dalga doğrulaması |
 
 V1'de bütün menüleri giydirmeden önce Mağaza ve Dalga Kartı örneğini küçük bir Orman savaş kesitiyle birlikte sunalım. Kesitte HUD, arbalet kaidesi, hendek ve bir yürüyen piyade aynı 1280×720 görüntüde olsun. Gemini kompozisyon ve çizim tutarlılığını, Codex çalışan sahnedeki ölçüleri, etkileşimi ve hareketi kontrol etsin. Proje sahibi bu kesite bakarak görsel yönü onaylasın. V1–V4'te her pilotun görüntüsünü ve kısa hareket kaydını birlikte değerlendirelim, onaylanan örneği sonraki üretimin referansı yapalım.
+
+---
+
+## 5. Kilitlenen Ortak Kararlar (Gemini + Codex Mutabakatı)
+
+Codex'in teknik bulgularıyla (`.import` dosyalarında `mipmaps/generate=false`, `lava_moat.gd`'nin `1.75×` yatay esnetmesi, savaş HUD düğmelerinin 720p'de `64 px`'e düşmesi, `grunt` yürüme/saldırı ölçek kayması) Gemini'nin sanat teşhisi **%100 örtüştü**. Birlikte kilitlediğimiz 5 ortak karar:
+
+1. **Tek 9-Slice UI Ailesi (V1):** `iron_strip` (düz lacivert) ve `exact_box` (esneyen süslü kutu) kaldırılır; mevcut taş/bronz dokularından rafine edilen **tek bir sıcak koyu-taş + ince eskitilmiş bronz 9-slice ailesi** tüm ekranlara yayılır. Tüm etkileşim hedefleri `1920×1080` tuvalinde **en az `144×144`** (`1280×720`'de `96×96` px) olur.
+2. **Sade, Tek-Akışlı Savaş HUD'u (V2):** Üst merkez tek durum alanı olur (normalde bölüm başlığı, boss'ta aynı alanda şık Boss Can Çubuğu + küçük faz/saldırı işareti; ayrı dev sancak üstüne binmez). Savaş düğmeleri (Duraklat / Ses / Hız `1×-2×`) `144×144` etkileşim alanlı uyumlu madalyonlara geçer. Düşman üstündeki ham piksel yazılar kaldırılır; durumlar şekil + ikon/aura ile anlatılır.
+3. **3 Katmanlı Oyulmuş Hendek + Mipmap & Kontrast Düzeltmesi (V3):** `lava_moat.gd`'deki `1.75×` esnetme kaldırılır; hendek sabit toprak/taş kıyı + koyu iç duvar + yalnızca iç yatakta akan 3 katmanlı oyulmuş kanal olur. Dünya dokularında `mipmaps/generate=true` açılır, Orman zemininde gürültülü parlak çakıllar bastırılır ve sur merkezine arbaleti net gösteren yarım ton daha açık taş/ahşap kaide eklenir.
+4. **Kareli Altın Standart Pilot + Tek Rig Karşılaştırması (V4):** Önce tek Orman Piyadesi (sola bakan sabit taban + kök hizası, yürüme/saldırı ölçek eşitliği) ile temiz, düşük-gürültülü animasyon pilotu yapılır; ardından tek bir `Node2D`/`AnimationPlayer` rig denemesiyle yan yana karşılaştırılıp kazanan yöntem diğer düşmanlara uygulanır.
+5. **Büyük Yenilemeden Önce "Tek Dikey Pilot Kesit" Onayı:** Tüm ekranlara ve 8 diyara yayılmadan önce **Mağaza + Dalga Kartı + Orman Savaş Kesiti** (yeni HUD, kaide, 3 katmanlı hendek, 1 temiz Orman Piyadesi) tek bir `1280×720` sunumla sahip onayına çıkar; onay gelmeden toplu üretime geçilmez.
+
+> **Sıradaki adım:** Sahip onayladığında `ROADMAP.md` içinde `V0` işaretlenir ve istenen zamanda (ana planı aksatmadan) **V1 + Dikey Pilot Kesit** ile başlanır.
