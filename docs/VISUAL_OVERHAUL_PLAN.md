@@ -155,3 +155,11 @@ Codex'in teknik bulgularıyla (`.import` dosyalarında `mipmaps/generate=false`,
   - **V2 Savaş HUD Temizliği:** Üst merkez tek durum alanı (dalga başlığı ↔ Boss can çubuğu, üst üste binen sancak yok), `bar_frame.png` ile birleşik can/mana/dalga çubukları, düşman üstü ham metinlerin sade ikon/renk rozetlerine alınması.
   - **Q4 Devamı & İçerik:** Canlı TR↔EN arayüz bağlama, `C6` içerik paketi ve teknik test/doğrulama.
 - **İletişim Kanalı:** Codex her sanat tesliminde notlarını ve yeni dosya yollarını bu dosyanın altına kısa bir alt başlıkla yazar; Gemini kod entegrasyonunu o sözleşmeye göre yapar.
+
+### Orman Master Konsept Tablosu (1920×1080)
+
+![Orman savaş alanının boyalı master konsepti. Solda iki sur kulesi, orta burçta arbalet ve kayaya oyulmuş lav hendeği, sağda sakin orman zemininde üç piyade.](concepts/forest_master_concept.png)
+
+**Sanat notu.** ImageGen ile tek bir boyalı 2D dark-fantasy kompozisyonu üretildi. Soldan üstten gelen sıcak ışık taş suru, iki ahşap tablalı bronz kuşaklı kuleyi ve açık taş kaidedeki kalın arbaleti birleştiriyor. Lav karanlık kayanın içinde akıyor. Sakin yosunlu koridorda üç piyadenin gövdesi, kalkanı ve yere basışı 1280×720 önizlemede seçiliyor.
+
+**Hiza ve onay.** Konsept, 360×1080 sur alanını ve montaj noktalarını yaklaşık olarak gösteriyor. Katmanlı üretimde arbalet `(142, 520)`, üst kule `(142, 152)`, alt kule `(138, 902)`, sur önü `x = 245` ve hendek merkezi `x = 292` kesin hiza referanslarıdır. Tablo sahip onayına sunuldu. Katmanlı üretim bu onaydan sonra başlayacak.
