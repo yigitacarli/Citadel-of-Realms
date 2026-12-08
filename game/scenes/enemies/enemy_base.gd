@@ -85,6 +85,7 @@ var _realm_animation: AnimatedSprite2D = null
 
 func _ready() -> void:
 	current_hp = max_hp
+	_style_hp_bar()
 	_hp_bar.max_value = float(max_hp)
 	_hp_bar.value = float(current_hp)
 	_hp_bar.visible = false
@@ -95,6 +96,27 @@ func _ready() -> void:
 	_shield_fx.visible = false
 	_shield_fx.draw.connect(_draw_shield_flash)
 	add_child(_shield_fx)
+
+
+static var _hp_bg_style: StyleBoxFlat = null
+static var _hp_fill_style: StyleBoxFlat = null
+
+
+func _style_hp_bar() -> void:
+	if _hp_bar == null:
+		return
+	if _hp_bg_style == null:
+		_hp_bg_style = StyleBoxFlat.new()
+		_hp_bg_style.bg_color = Color(0.10, 0.09, 0.08, 0.90)
+		_hp_bg_style.border_color = Color(0.46, 0.37, 0.25, 0.92)
+		_hp_bg_style.set_border_width_all(1)
+		_hp_bg_style.set_corner_radius_all(3)
+	if _hp_fill_style == null:
+		_hp_fill_style = StyleBoxFlat.new()
+		_hp_fill_style.bg_color = Color(0.78, 0.20, 0.16, 1.0)
+		_hp_fill_style.set_corner_radius_all(2)
+	_hp_bar.add_theme_stylebox_override("background", _hp_bg_style)
+	_hp_bar.add_theme_stylebox_override("fill", _hp_fill_style)
 
 
 func setup_from_dict(data: Dictionary, wall_x: float) -> void:

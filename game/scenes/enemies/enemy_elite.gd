@@ -48,7 +48,8 @@ func attach(target: EnemyBase, elite_affix: String) -> void:
 	_badge_label.position = Vector2(-72.0, -138.0)
 	_badge_label.custom_minimum_size = Vector2(144.0, 22.0)
 	_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_badge_label.add_theme_font_size_override("font_size", 15)
+	_badge_label.add_theme_font_override("font", FortressStyle.body_font())
+	_badge_label.add_theme_font_size_override("font_size", 16)
 	_badge_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30, 1.0))
 	_badge_label.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.01, 0.96))
 	_badge_label.add_theme_constant_override("outline_size", 4)

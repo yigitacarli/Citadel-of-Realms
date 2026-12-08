@@ -27,6 +27,8 @@ var _banner_timer: float = 0.0
 var _banner_duration: float = 2.4
 var _banner_accent: Color = Color(1.0, 0.78, 0.34)
 var _streak_pop: float = 0.0
+var _inset_box: StyleBoxTexture = FortressStyle.nine_slice("panel_inset", 22.0, 0.0, 0.0)
+var _frame_box: StyleBoxTexture = FortressStyle.nine_slice("panel_frame", 28.0, 0.0, 0.0)
 
 
 func _ready() -> void:
@@ -112,44 +114,45 @@ func _draw_low_hp_pulse() -> void:
 
 
 func _draw_streak_badge() -> void:
+	# Positioned cleanly below the 144x144 medallions + currency row (zero overlap).
 	var x: float = 24.0
-	var y: float = 124.0
-	var w: float = 228.0 + _streak_pop * 10.0
-	var h: float = 64.0
+	var y: float = 224.0
+	var w: float = 236.0 + _streak_pop * 8.0
+	var h: float = 68.0
 	var rect := Rect2(x, y, w, h)
-	var border_col: Color = Color(1.0, 0.76, 0.24, 0.96) if surge_active else Color(0.56, 0.84, 1.0, 0.88)
-	draw_rect(rect, Color(0.06, 0.07, 0.12, 0.82), true)
-	draw_rect(rect, border_col, false, 3.0)
-	# Decay progress bar along bottom edge
-	var bar_w: float = (w - 8.0) * streak_ratio
-	draw_rect(Rect2(x + 4.0, y + h - 9.0, bar_w, 5.0), border_col, true)
+	var accent_col: Color = Color(0.96, 0.76, 0.32, 0.98) if surge_active else Color(0.72, 0.86, 0.98, 0.94)
+	draw_style_box(_inset_box, rect)
+	# Decay progress bar tucked neatly inside bottom rim
+	var bar_w: float = (w - 18.0) * streak_ratio
+	draw_rect(Rect2(x + 9.0, y + h - 10.0, bar_w, 4.0), accent_col, true)
 
 	var font: Font = FortressStyle.title_font()
 	var main_txt: String = "🔥 ×%d SERİ!" % streak_count if surge_active else "×%d SERİ" % streak_count
-	draw_string_outline(font, Vector2(x + 14.0, y + 32.0), main_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 4, Color(0.03, 0.02, 0.01, 0.95))
-	draw_string(font, Vector2(x + 14.0, y + 32.0), main_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, border_col)
+	draw_string_outline(font, Vector2(x + 14.0, y + 32.0), main_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 4, Color(0.03, 0.02, 0.01, 0.95))
+	draw_string(font, Vector2(x + 14.0, y + 32.0), main_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, accent_col)
 	var sub_txt: String = "+%d%% Mana Akışı" % int(round(CombatFeel.STREAK_MANA_REGEN_BONUS * 100.0)) if surge_active else "%d seride Mana Akışı" % CombatFeel.STREAK_SURGE_THRESHOLD
-	draw_string(ThemeDB.fallback_font, Vector2(x + 14.0, y + 51.0), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.90, 0.92, 0.96, 0.92))
+	draw_string(FortressStyle.body_font(), Vector2(x + 14.0, y + 52.0), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.90, 0.88, 0.82, 0.92))
 
 
 func _draw_boss_banner() -> void:
+	# Compact V1 stone-and-bronze callout tucked cleanly under the top-center Boss HP slot (y=96..170).
 	var elapsed: float = _banner_duration - _banner_timer
 	var fade_in: float = clampf(elapsed / 0.22, 0.0, 1.0)
 	var fade_out: float = clampf(_banner_timer / 0.35, 0.0, 1.0)
 	var a: float = minf(fade_in, fade_out)
-	var rect := Rect2(460.0, 152.0, 1000.0, 90.0)
-	draw_rect(rect, Color(0.06, 0.04, 0.06, 0.86 * a), true)
-	draw_line(Vector2(rect.position.x, rect.position.y), Vector2(rect.end.x, rect.position.y), Color(_banner_accent.r, _banner_accent.g, _banner_accent.b, 0.95 * a), 4.0)
-	draw_line(Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.end.y), Color(_banner_accent.r, _banner_accent.g, _banner_accent.b, 0.95 * a), 4.0)
+	var rect := Rect2(610.0, 96.0, 700.0, 72.0)
+	var tinted_box: StyleBoxTexture = _frame_box.duplicate() as StyleBoxTexture
+	tinted_box.modulate_color = Color(1.0, 1.0, 1.0, 0.94 * a)
+	draw_style_box(tinted_box, rect)
 
 	var tfont: Font = FortressStyle.title_font()
-	var tsz: Vector2 = tfont.get_string_size(banner_title, HORIZONTAL_ALIGNMENT_CENTER, -1, 34)
+	var tsz: Vector2 = tfont.get_string_size(banner_title, HORIZONTAL_ALIGNMENT_CENTER, -1, 26)
 	var tx: float = 960.0 - tsz.x * 0.5
-	draw_string_outline(tfont, Vector2(tx, 194.0), banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 6, Color(0.03, 0.01, 0.01, 0.95 * a))
-	draw_string(tfont, Vector2(tx, 194.0), banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(_banner_accent.r, _banner_accent.g, _banner_accent.b, a))
+	draw_string_outline(tfont, Vector2(tx, 128.0), banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 5, Color(0.03, 0.01, 0.01, 0.95 * a))
+	draw_string(tfont, Vector2(tx, 128.0), banner_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(_banner_accent.r, _banner_accent.g, _banner_accent.b, a))
 
-	var sfont: Font = ThemeDB.fallback_font
-	var ssz: Vector2 = sfont.get_string_size(banner_subtitle, HORIZONTAL_ALIGNMENT_CENTER, -1, 22)
+	var sfont: Font = FortressStyle.body_font()
+	var ssz: Vector2 = sfont.get_string_size(banner_subtitle, HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
 	var sx: float = 960.0 - ssz.x * 0.5
-	draw_string_outline(sfont, Vector2(sx, 226.0), banner_subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color(0.03, 0.01, 0.01, 0.95 * a))
-	draw_string(sfont, Vector2(sx, 226.0), banner_subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.96, 0.94, 0.88, a))
+	draw_string_outline(sfont, Vector2(sx, 154.0), banner_subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(0.03, 0.01, 0.01, 0.95 * a))
+	draw_string(sfont, Vector2(sx, 154.0), banner_subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.95, 0.92, 0.84, a))

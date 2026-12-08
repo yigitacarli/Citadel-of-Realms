@@ -100,6 +100,8 @@ func set_boss_bar(boss_name: String, cur_hp: int, max_hp_val: int, phase_num: in
 	_boss_bar_max = float(maxi(1, max_hp_val))
 	_boss_bar_phase = maxi(1, phase_num)
 	_boss_bar_charging = charging
+	if _stage_lbl != null:
+		_stage_lbl.visible = not _boss_bar_visible
 	if _boss_bar_canvas != null:
 		_boss_bar_canvas.visible = _boss_bar_visible
 		_boss_bar_canvas.queue_redraw()
@@ -107,6 +109,8 @@ func set_boss_bar(boss_name: String, cur_hp: int, max_hp_val: int, phase_num: in
 
 func hide_boss_bar() -> void:
 	_boss_bar_visible = false
+	if _stage_lbl != null:
+		_stage_lbl.visible = true
 	if _boss_bar_canvas != null:
 		_boss_bar_canvas.visible = false
 
@@ -121,8 +125,8 @@ func _build_boss_bar() -> void:
 	_boss_bar_canvas.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_boss_bar_canvas.offset_left = -280
 	_boss_bar_canvas.offset_right = 280
-	_boss_bar_canvas.offset_top = 60
-	_boss_bar_canvas.offset_bottom = 140
+	_boss_bar_canvas.offset_top = 8
+	_boss_bar_canvas.offset_bottom = 90
 	_boss_bar_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_boss_bar_canvas.visible = false
 	_boss_bar_canvas.draw.connect(_draw_boss_hp_bar)
@@ -133,21 +137,21 @@ func _draw_boss_hp_bar() -> void:
 	if not _boss_bar_visible or _boss_bar_canvas == null:
 		return
 	var c: Control = _boss_bar_canvas
-	var r := Rect2(8.0, 35.0, 534.0, 34.0)
+	var r := Rect2(8.0, 38.0, 544.0, 36.0)
 	var ratio: float = clampf(_boss_bar_hp / _boss_bar_max, 0.0, 1.0)
-	var fill_col: Color = Color(0.92, 0.24, 0.12, 1.0) if _boss_bar_phase >= 2 else Color(0.76, 0.12, 0.22, 1.0)
-	var hi_col: Color = Color(1.0, 0.62, 0.28, 0.90) if _boss_bar_phase >= 2 else Color(1.0, 0.42, 0.48, 0.85)
+	var fill_col: Color = Color(0.86, 0.24, 0.14, 1.0) if _boss_bar_phase >= 2 else Color(0.72, 0.13, 0.20, 1.0)
+	var hi_col: Color = Color(1.0, 0.58, 0.28, 0.85) if _boss_bar_phase >= 2 else Color(0.96, 0.40, 0.42, 0.80)
 	var title: String = _boss_bar_name
 	if _boss_bar_phase >= 2:
-		title += " [AŞAMA 2]"
+		title += " · AŞAMA 2"
 	if _boss_bar_charging:
-		title += "  ⚠ SALDIRI!"
-	var font: Font = ThemeDB.fallback_font
-	var tsize: Vector2 = font.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 25)
+		title += " · ⚠ SALDIRI"
+	var font: Font = FortressStyle.title_font()
+	var tsize: Vector2 = font.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 24)
 	var tx: float = (560.0 - tsize.x) * 0.5
-	c.draw_string_outline(font, Vector2(tx, 27.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, 5, Color(0.03, 0.01, 0.01, 0.96))
-	c.draw_string(font, Vector2(tx, 27.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(1.0, 0.78, 0.34) if _boss_bar_charging else Color(0.98, 0.90, 0.76))
-	_draw_sleek_bar(c, r, ratio, ratio, fill_col, hi_col, "%d / %d" % [int(round(_boss_bar_hp)), int(round(_boss_bar_max))], 25)
+	c.draw_string_outline(font, Vector2(tx, 28.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 5, Color(0.04, 0.02, 0.01, 0.96))
+	c.draw_string(font, Vector2(tx, 28.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.78, 0.34) if _boss_bar_charging else Color(0.98, 0.91, 0.74))
+	_draw_sleek_bar(c, r, ratio, ratio, fill_col, hi_col, "%d / %d" % [int(round(_boss_bar_hp)), int(round(_boss_bar_max))], 24)
 
 
 func set_speed_indicator(mult: float) -> void:
@@ -276,9 +280,9 @@ func _build_top_bar() -> void:
 	_wave_sub_lbl = Label.new()
 	_wave_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_wave_sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_wave_sub_lbl.add_theme_font_override("font", ThemeDB.fallback_font)
+	_wave_sub_lbl.add_theme_font_override("font", FortressStyle.body_font())
 	_wave_sub_lbl.add_theme_font_size_override("font_size", 28)
-	_wave_sub_lbl.add_theme_color_override("font_color", Color(0.92, 0.85, 0.68))
+	_wave_sub_lbl.add_theme_color_override("font_color", Color(0.94, 0.88, 0.72))
 	_wave_sub_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.95))
 	_wave_sub_lbl.add_theme_constant_override("outline_size", 5)
 	right_box.add_child(_wave_sub_lbl)
@@ -336,39 +340,22 @@ func _build_bottom_right_skills() -> void:
 
 func _draw_sword_wave_bar() -> void:
 	var c: Control = _wave_bar_node
-	var bar_x: float = 18.0
-	var bar_y: float = 15.0
-	var bar_w: float = 330.0
-	var bar_h: float = 20.0
-
-	# Pointed sword-blade dark track
-	var blade := PackedVector2Array([
-		Vector2(bar_x - 14.0, bar_y + bar_h * 0.5),
-		Vector2(bar_x, bar_y),
-		Vector2(bar_x + bar_w, bar_y),
-		Vector2(bar_x + bar_w, bar_y + bar_h),
-		Vector2(bar_x, bar_y + bar_h),
-	])
-	c.draw_colored_polygon(blade, Color(0.08, 0.07, 0.10, 0.92))
-	var fill_w: float = bar_w * _wave_progress_ratio
+	var bar_rect := Rect2(14.0, 10.0, 338.0, 26.0)
+	c.draw_style_box(_bar_frame, bar_rect)
+	var fill_area: Rect2 = bar_rect.grow(-5.0)
+	var fill_w: float = fill_area.size.x * _wave_progress_ratio
 	if fill_w > 1.0:
-		c.draw_rect(Rect2(bar_x, bar_y + 2.0, fill_w, bar_h - 4.0), Color(0.94, 0.68, 0.18, 0.98))
-		c.draw_rect(Rect2(bar_x, bar_y + 2.0, fill_w, (bar_h - 4.0) * 0.42), Color(1.0, 0.90, 0.55, 0.75))
-	var outline_pts := PackedVector2Array(blade)
-	outline_pts.append(blade[0])
-	c.draw_polyline(outline_pts, Color(0.72, 0.58, 0.30, 0.95), 2.2, true)
+		c.draw_rect(Rect2(fill_area.position, Vector2(fill_w, fill_area.size.y)), Color(0.84, 0.60, 0.22, 0.98))
+		c.draw_rect(Rect2(fill_area.position, Vector2(fill_w, fill_area.size.y * 0.42)), Color(0.98, 0.84, 0.48, 0.72))
 
-	# Sword crossguard & boss crest on right end
-	var gx: float = bar_x + bar_w + 4.0
-	var cy: float = bar_y + bar_h * 0.5
-	c.draw_rect(Rect2(gx - 3.0, cy - 16.0, 6.0, 32.0), Color(0.68, 0.54, 0.26, 1.0))
+	# Boss crest anchoring right end of unified stone-and-bronze wave bar
+	var gx: float = bar_rect.end.x + 2.0
+	var cy: float = bar_rect.get_center().y
 	if _boss_emblem_tex != null:
 		c.draw_texture_rect(_boss_emblem_tex, Rect2(gx - 18.0, cy - 22.0, 44.0, 44.0), false)
 	else:
-		c.draw_circle(Vector2(gx + 16.0, cy), 17.0, Color(0.14, 0.08, 0.10, 0.96))
-		c.draw_arc(Vector2(gx + 16.0, cy), 17.0, 0.0, TAU, 24, Color(0.84, 0.66, 0.30, 1.0), 2.5, true)
-		c.draw_circle(Vector2(gx + 11.0, cy - 2.0), 3.0, Color(1.0, 0.25, 0.22, 1.0))
-		c.draw_circle(Vector2(gx + 21.0, cy - 2.0), 3.0, Color(1.0, 0.25, 0.22, 1.0))
+		c.draw_circle(Vector2(gx + 14.0, cy), 16.0, Color(0.14, 0.10, 0.09, 0.96))
+		c.draw_arc(Vector2(gx + 14.0, cy), 16.0, 0.0, TAU, 24, Color(0.80, 0.62, 0.34, 1.0), 2.5, true)
 
 
 func _draw_bottom_left_bars() -> void:
@@ -410,7 +397,7 @@ func _draw_sleek_bar(c: Control, r: Rect2, ratio: float, trail_ratio: float, fil
 	if fw > 1.0:
 		c.draw_rect(Rect2(fill_area.position, Vector2(fw, fill_area.size.y)), fill_col)
 		c.draw_rect(Rect2(fill_area.position, Vector2(fw, fill_area.size.y * 0.42)), hi_col)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = FortressStyle.body_font()
 	var tsize: Vector2 = font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, font_sz)
 	var baseline: float = (font.get_ascent(font_sz) - font.get_descent(font_sz)) * 0.5
 	var tpos := Vector2(r.position.x + (r.size.x - tsize.x) * 0.5, r.get_center().y + baseline)
@@ -467,7 +454,7 @@ func _make_currency_pill(icon_path: String, text_col: Color) -> Dictionary:
 		hbox.add_child(icon)
 	var lbl := Label.new()
 	lbl.text = "0"
-	lbl.add_theme_font_override("font", ThemeDB.fallback_font)
+	lbl.add_theme_font_override("font", FortressStyle.body_font())
 	lbl.add_theme_font_size_override("font_size", 30)
 	lbl.add_theme_color_override("font_color", text_col)
 	lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.96))
