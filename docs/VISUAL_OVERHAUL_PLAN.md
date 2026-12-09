@@ -291,6 +291,8 @@ ImageGen için onaylı Orman tablosunun mat kumtaşı, meşe ve sol üst ışı�
 
 1280×720 kompozit, mevcut `bg_forest.png`, arbalet, balista ve V4 piyade dokularını kullanıyor. Kuleler ve yarığın dış kıyısı onaylandı. Orta burcun düz taş yüzeyi yaklaşık `y = 435..645` aralığına büyütüldü. Arbaletin merkezi `(112, 540)`. Yarığın içine turuncu-kızıl eriyik ve koyu bazalt adaları boyandı, iç kayalara sıcak ışık eklendi. Bu iki rötuş **sahip onayı bekliyor**. Onaydan sonra sur `360×1080`, sabit kıyı ve lav yatağı ayrı ayrı `160×1080` olarak dışa aktarılacak.
 
+Son sahip yönlendirmesiyle hendeğin kale tarafı surla birleşen daha düz bir taş hat, harita tarafı hafif doğal kıvrımlı kıyı olarak yeniden resmedildi. Koordinatlar aynı kaldı. Güncel kompozit inceleme amaçlıdır ve bu yeni kıyı biçimi onay bekliyor.
+
 ### V2-Art — Savaş HUD İkon Teslimi
 
 ![Godot Mobile'da 1280×720 HUD önizlemesi. Sol altta kale arması, üstte para ikonları ve boss nişanı, sağ altta üç başlangıç büyüsü.](concepts/forest_v2_hud_720.png)
