@@ -289,9 +289,9 @@ ImageGen için onaylı Orman tablosunun mat kumtaşı, meşe ve sol üst ışı�
 | `wall_front_x` | `216` |
 | `moat_x` | `278` |
 
-1280×720 kompozit, mevcut `bg_forest.png`, arbalet, balista ve V4 piyade dokularını kullanıyor. Kuleler ve yarığın dış kıyısı onaylandı. Orta burcun düz taş yüzeyi yaklaşık `y = 435..645` aralığına büyütüldü. Arbaletin merkezi `(112, 540)`. Yarığın içine turuncu-kızıl eriyik ve koyu bazalt adaları boyandı, iç kayalara sıcak ışık eklendi. Bu iki rötuş **sahip onayı bekliyor**. Onaydan sonra sur `360×1080`, sabit kıyı ve lav yatağı ayrı ayrı `160×1080` olarak dışa aktarılacak.
+1280×720 kompozit, mevcut `bg_forest.png`, arbalet, balista ve V4 piyade dokularını kullanıyor. Kuleler ve yarığın dış kıyısı onaylandı. Orta burcun düz taş yüzeyi yaklaşık `y = 435..645` aralığına büyütüldü. Arbaletin merkezi `(112, 540)`. Yarığın içine turuncu-kızıl eriyik ve koyu bazalt adaları boyandı, iç kayalara sıcak ışık eklendi. Bu rötuşlar sahip tarafından onaylandı; sur `360×1080`, sabit kıyı ve lav yatağı ayrı ayrı `160×1080` olarak dışa aktarıldı.
 
-Son sahip yönlendirmesiyle hendeğin kale tarafı surla birleşen daha düz bir taş hat, harita tarafı hafif doğal kıvrımlı kıyı olarak yeniden resmedildi. Koordinatlar aynı kaldı. Güncel kompozit inceleme amaçlıdır ve bu yeni kıyı biçimi onay bekliyor.
+Son sahip yönlendirmesiyle hendeğin kale tarafı surla birleşen daha düz bir taş hat, harita tarafı hafif doğal kıvrımlı kıyı olarak yeniden resmedildi. Koordinatlar aynı kaldı. Güncel kompozitteki kıyı biçimi sahip tarafından onaylandı.
 
 ### V2-Art — Savaş HUD İkon Teslimi
 
