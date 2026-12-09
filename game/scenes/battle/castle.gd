@@ -116,14 +116,14 @@ func _apply_v3_grounding(realm_id: String, layout: Dictionary) -> void:
 
 
 func get_mount_layout() -> Dictionary:
-	# Painted Defender-scale Forest pilot (Codex V3 layered delivery)
+	# Painted Defender-scale 3/4 Forest fortress (Codex V3 final export 2b3f915)
 	if painted_pilot_wall_active:
 		return {
-			"archer": Vector2(120.0, 520.0),
-			"turret_top": Vector2(118.0, 175.0),
-			"turret_bottom": Vector2(118.0, 885.0),
-			"moat_x": 265.0,
-			"wall_front_x": 220.0,
+			"archer": Vector2(112.0, 540.0),
+			"turret_top": Vector2(116.0, 210.0),
+			"turret_bottom": Vector2(116.0, 870.0),
+			"moat_x": 278.0,
+			"wall_front_x": 216.0,
 		}
 	# Unified top-down 8-realm wall blueprint (360x1080, matched to wall_forest.png)
 	if realm_wall_active:
