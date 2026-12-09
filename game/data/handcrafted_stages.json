@@ -322,5 +322,113 @@
       { "encounters": ["snow_jotun_guard"], "elite_affix": "shielded", "gap_after": 3.0 },
       { "encounters": ["snow_peak_vanguard"], "gap_after": 2.8 }
     ]
+  },
+  {
+    "stage_id": 31,
+    "title": "Kül Kapısı",
+    "tactical_hint": "Sıçrayan kül tazılarını ve orta sahada kök salan alev tarikatçılarını erken temizle.",
+    "waves": [
+      { "encounters": ["volcano_ember_hounds"], "gap_after": 3.0 },
+      { "encounters": ["volcano_ember_hounds", "volcano_gargoyle_swarm"], "gap_after": 3.0 },
+      { "encounters": ["volcano_lava_mortar_line"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 32,
+    "title": "Gargoyl Tepesi",
+    "tactical_hint": "Üst ve alt tepelerden dalan gargoylları indirirken alev büyücülerinin birikmesine izin verme.",
+    "waves": [
+      { "encounters": ["volcano_gargoyle_swarm"], "gap_after": 3.0 },
+      { "encounters": ["volcano_cinder_cultists"], "gap_after": 3.0 },
+      { "encounters": ["volcano_gargoyle_swarm", "volcano_ember_hounds"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 33,
+    "title": "Kaldera Kıskacı",
+    "tactical_hint": "Üstte gargoyllar altta sıçrayan tazılar: alt hattı Buz Patlaması ile yavaşlatıp üstü tara.",
+    "waves": [
+      { "encounters": ["volcano_ember_hounds", "volcano_cinder_cultists"], "gap_after": 3.0 },
+      { "encounters": ["volcano_caldera_pincer"], "gap_after": 3.0 },
+      { "encounters": ["volcano_caldera_pincer", "volcano_lava_mortar_line"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 34,
+    "title": "Bazalt Cephe",
+    "tactical_hint": "Üçlü bazalt dev duvarına karşı zırh delici ok veya buz/yıldırım kombosu kullan.",
+    "waves": [
+      { "encounters": ["volcano_lava_mortar_line"], "gap_after": 3.0 },
+      { "encounters": ["volcano_ash_barrage"], "gap_after": 3.0 },
+      { "encounters": ["volcano_basalt_wall"], "gap_after": 3.2 },
+      { "encounters": ["volcano_basalt_wall", "volcano_gargoyle_swarm"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 35,
+    "title": "Piroklastik Baskın",
+    "tactical_hint": "Kısa ama kavurucu 2 dalgalık tazı akını! Alan büyüsü ve çoklu okla sürüyü kır.",
+    "waves": [
+      { "encounters": ["volcano_pyroclast_rush", "volcano_caldera_pincer"], "gap_after": 2.4 },
+      { "encounters": ["volcano_pyroclast_rush", "volcano_gargoyle_swarm", "volcano_ember_hounds"], "elite_affix": "fast", "gap_after": 2.4 }
+    ]
+  },
+  {
+    "stage_id": 36,
+    "title": "Kül Bombardımanı",
+    "tactical_hint": "Gargoyllar dikkatini dağıtırken orta sahaya yerleşen alev kulelerini öncelikli indir.",
+    "waves": [
+      { "encounters": ["volcano_cinder_cultists", "volcano_gargoyle_swarm"], "gap_after": 3.0 },
+      { "encounters": ["volcano_ash_barrage", "volcano_lava_mortar_line"], "gap_after": 3.0 },
+      { "encounters": ["volcano_caldera_pincer", "volcano_ash_barrage"], "gap_after": 3.2 },
+      { "encounters": ["volcano_magma_escort"], "elite_affix": "shielded", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 37,
+    "title": "Magma Muhafızları",
+    "tactical_hint": "İki kanatlı bazalt devlerinin arkasındaki büyücü hattını şerit büyüsüyle yar.",
+    "waves": [
+      { "encounters": ["volcano_pyroclast_rush", "volcano_cinder_cultists"], "gap_after": 3.0 },
+      { "encounters": ["volcano_basalt_wall", "volcano_ash_barrage"], "gap_after": 3.0 },
+      { "encounters": ["volcano_magma_escort"], "gap_after": 3.2 },
+      { "encounters": ["volcano_magma_escort", "volcano_caldera_pincer"], "elite_affix": "regen", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 38,
+    "title": "Yanardağ Kuşatması",
+    "tactical_hint": "Sürpriz mancınıklara büyü sakla; ön hat zırhlı, kanatlar sıçrayan tazılarla dolu.",
+    "waves": [
+      { "encounters": ["volcano_caldera_pincer", "volcano_cinder_cultists"], "gap_after": 3.0 },
+      { "encounters": ["volcano_basalt_wall", "volcano_gargoyle_swarm"], "gap_after": 3.0 },
+      { "encounters": ["volcano_pyroclast_rush", "volcano_ash_barrage"], "gap_after": 3.0 },
+      { "encounters": ["volcano_magma_escort"], "elite_affix": "shielded", "gap_after": 3.2 },
+      { "encounters": ["volcano_lord_vanguard"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 39,
+    "title": "Krater Nöbeti",
+    "tactical_hint": "6 dalgalık yanardağ dayanıklılık sınavı: tohum-kuleler ve mancınıklar birikmeden temizle.",
+    "waves": [
+      { "encounters": ["volcano_ember_hounds", "volcano_gargoyle_swarm"], "gap_after": 2.8 },
+      { "encounters": ["volcano_lava_mortar_line", "volcano_cinder_cultists"], "gap_after": 2.8 },
+      { "encounters": ["volcano_pyroclast_rush", "volcano_caldera_pincer"], "gap_after": 3.0 },
+      { "encounters": ["volcano_basalt_wall", "volcano_ash_barrage"], "gap_after": 3.0 },
+      { "encounters": ["volcano_magma_escort", "volcano_gargoyle_swarm"], "elite_affix": "resilient", "gap_after": 3.0 },
+      { "encounters": ["volcano_lord_vanguard", "volcano_pyroclast_rush"], "elite_affix": "fast", "gap_after": 2.8 }
+    ]
+  },
+  {
+    "stage_id": 40,
+    "title": "Magma Lordu",
+    "tactical_hint": "Atılgan Magma Lordu'nun ileri hücumunu Buz veya Rüzgâr büyüsüyle kes!",
+    "waves": [
+      { "encounters": ["volcano_ember_hounds", "volcano_gargoyle_swarm"], "gap_after": 2.8 },
+      { "encounters": ["volcano_lava_mortar_line", "volcano_ash_barrage"], "gap_after": 3.0 },
+      { "encounters": ["volcano_magma_escort"], "elite_affix": "shielded", "gap_after": 3.0 },
+      { "encounters": ["volcano_lord_vanguard"], "gap_after": 2.8 }
+    ]
   }
 ]
