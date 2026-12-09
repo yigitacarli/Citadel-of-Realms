@@ -430,5 +430,113 @@
       { "encounters": ["volcano_magma_escort"], "elite_affix": "shielded", "gap_after": 3.0 },
       { "encounters": ["volcano_lord_vanguard"], "gap_after": 2.8 }
     ]
+  },
+  {
+    "stage_id": 41,
+    "title": "Kemik Kapısı",
+    "tactical_hint": "Sıçrayan gölge tazılarını ve ölüçevirmen kulelerini iki koridorda erken kes.",
+    "waves": [
+      { "encounters": ["shadow_bone_march"], "gap_after": 3.0 },
+      { "encounters": ["shadow_bone_march", "shadow_wraith_gliders"], "gap_after": 3.0 },
+      { "encounters": ["shadow_necro_coven"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 42,
+    "title": "Hayalet Kanatları",
+    "tactical_hint": "İki kanattan süzülen hayaletleri indirirken mahzen lanetçilerinin yaylımını boz.",
+    "waves": [
+      { "encounters": ["shadow_wraith_gliders"], "gap_after": 3.0 },
+      { "encounters": ["shadow_crypt_hexers"], "gap_after": 3.0 },
+      { "encounters": ["shadow_wraith_gliders", "shadow_bone_march"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 43,
+    "title": "Mezarlık Kıskacı",
+    "tactical_hint": "Üstten hayaletler alttan sıçrayan gölge tazıları: alt koridoru önce temizle.",
+    "waves": [
+      { "encounters": ["shadow_bone_march", "shadow_crypt_hexers"], "gap_after": 3.0 },
+      { "encounters": ["shadow_graveyard_pincer"], "gap_after": 3.0 },
+      { "encounters": ["shadow_graveyard_pincer", "shadow_necro_coven"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 44,
+    "title": "Kemik Taburu",
+    "tactical_hint": "Üçlü zırhlı kemik taburunu hendek ve zırh delici oklarla parçala.",
+    "waves": [
+      { "encounters": ["shadow_necro_coven"], "gap_after": 3.0 },
+      { "encounters": ["shadow_eclipse_volley"], "gap_after": 3.0 },
+      { "encounters": ["shadow_iron_ossuary"], "gap_after": 3.2 },
+      { "encounters": ["shadow_iron_ossuary", "shadow_wraith_gliders"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 45,
+    "title": "Hayalet İzdihamı",
+    "tactical_hint": "Kısa ama yoğun 2 dalgalık sıçrayan gölge tazısı baskını! Buz Patlaması hayat kurtarır.",
+    "waves": [
+      { "encounters": ["shadow_phantom_stampede", "shadow_graveyard_pincer"], "gap_after": 2.4 },
+      { "encounters": ["shadow_phantom_stampede", "shadow_wraith_gliders", "shadow_bone_march"], "elite_affix": "fast", "gap_after": 2.4 }
+    ]
+  },
+  {
+    "stage_id": 46,
+    "title": "Tutulma Yaylımı",
+    "tactical_hint": "Hayalet dalgasına karşı koyarken alt koridorda kök salan lanetçileri hızla sustur.",
+    "waves": [
+      { "encounters": ["shadow_crypt_hexers", "shadow_wraith_gliders"], "gap_after": 3.0 },
+      { "encounters": ["shadow_eclipse_volley", "shadow_necro_coven"], "gap_after": 3.0 },
+      { "encounters": ["shadow_graveyard_pincer", "shadow_eclipse_volley"], "gap_after": 3.2 },
+      { "encounters": ["shadow_lich_retinue"], "elite_affix": "shielded", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 47,
+    "title": "Liç Maiyeti",
+    "tactical_hint": "Elit koruma kıtasını ve arkadaki büyücü duvarını zincir şimşek veya ateş yağmuruyla kır.",
+    "waves": [
+      { "encounters": ["shadow_phantom_stampede", "shadow_crypt_hexers"], "gap_after": 3.0 },
+      { "encounters": ["shadow_iron_ossuary", "shadow_eclipse_volley"], "gap_after": 3.0 },
+      { "encounters": ["shadow_lich_retinue"], "gap_after": 3.2 },
+      { "encounters": ["shadow_lich_retinue", "shadow_graveyard_pincer"], "elite_affix": "regen", "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 48,
+    "title": "Karanlık Kuşatma",
+    "tactical_hint": "Sürpriz mancınıklar, hayaletler ve ölüçevirmen kuleleri aynı anda bastırır.",
+    "waves": [
+      { "encounters": ["shadow_graveyard_pincer", "shadow_crypt_hexers"], "gap_after": 3.0 },
+      { "encounters": ["shadow_iron_ossuary", "shadow_wraith_gliders"], "gap_after": 3.0 },
+      { "encounters": ["shadow_phantom_stampede", "shadow_eclipse_volley"], "gap_after": 3.0 },
+      { "encounters": ["shadow_lich_retinue"], "elite_affix": "shielded", "gap_after": 3.2 },
+      { "encounters": ["shadow_dread_vanguard"], "gap_after": 3.0 }
+    ]
+  },
+  {
+    "stage_id": 49,
+    "title": "Ölüler Geçidi",
+    "tactical_hint": "Büyük Boss öncesi 6 dalgalık karanlık dayanıklılık sınavı!",
+    "waves": [
+      { "encounters": ["shadow_bone_march", "shadow_wraith_gliders"], "gap_after": 2.8 },
+      { "encounters": ["shadow_necro_coven", "shadow_crypt_hexers"], "gap_after": 2.8 },
+      { "encounters": ["shadow_phantom_stampede", "shadow_graveyard_pincer"], "gap_after": 3.0 },
+      { "encounters": ["shadow_iron_ossuary", "shadow_eclipse_volley"], "gap_after": 3.0 },
+      { "encounters": ["shadow_lich_retinue", "shadow_wraith_gliders"], "elite_affix": "resilient", "gap_after": 3.0 },
+      { "encounters": ["shadow_dread_vanguard", "shadow_phantom_stampede"], "elite_affix": "fast", "gap_after": 2.8 }
+    ]
+  },
+  {
+    "stage_id": 50,
+    "title": "Büyük Liç Hükümdarı",
+    "tactical_hint": "Bölüm 50 BÜYÜK BOSS! Öncüleri temizle, Liç'in çağırdığı takviyelere alan büyüsü sakla!",
+    "waves": [
+      { "encounters": ["shadow_bone_march", "shadow_wraith_gliders"], "gap_after": 2.8 },
+      { "encounters": ["shadow_necro_coven", "shadow_eclipse_volley"], "gap_after": 3.0 },
+      { "encounters": ["shadow_lich_retinue"], "elite_affix": "shielded", "gap_after": 3.0 },
+      { "encounters": ["shadow_dread_vanguard"], "gap_after": 2.8 }
+    ]
   }
 ]
